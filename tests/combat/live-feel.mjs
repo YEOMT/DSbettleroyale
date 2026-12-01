@@ -1,6 +1,7 @@
 // Three independent render surfaces, actual student key presses, uninterrupted 60/20 Hz authority.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
+import {installDeliveryProbe} from './delivery-probe.mjs';
 import {auditHarness,delay} from '../fidelity-v33-2/harness.mjs';
 const renderer=process.argv[2]||'canvas',viewport={width:800,height:520},started=Date.now();
 const pixiRole=process.env.COMBAT_PIXI_ROLE||'',roles=['attacker','opponent','host'];
@@ -10,7 +11,7 @@ if(pixiRole&&(renderer!=='pixi'||!roles.includes(pixiRole)))throw Error('INVALID
 // for one GPU process. Every run retains all three real clients/assertions.
 const modeFor=role=>pixiRole&&pixiRole!==role?'canvas':renderer;
 const h=await auditHarness({renderer,hostRenderer:modeFor('host'),studentRenderer:modeFor('attacker'),quality:'low',players:1,mode:'team-elim',viewport,studentContext:{hasTouch:true,isMobile:true}});
-const checks=[],metrics=[],videoPages=[];
+const checks=[],metrics=[],videoPages=[],serverTrace=[];
 const label=process.env.COMBAT_LABEL||'candidate';
 try{
  const ctx=await h.browser.newContext({viewport,hasTouch:true,isMobile:true});h.contexts.push(ctx);await ctx.route(/dropbox/,r=>r.abort());
@@ -18,19 +19,27 @@ try{
  await rival.goto(h.url+'/?renderer='+modeFor('opponent')+'&room='+h.room.code);await rival.locator('#br-player-name').fill('Target');await rival.locator('#br-join-btn').click();await rival.locator('#br-student-wait').waitFor();
  videoPages.push(['attacker',h.student],['opponent',rival],['host',h.host]);
  await h.battle();const pages=[h.student,rival,h.host],w=h.room.world,[a,b]=h.room.students().map(m=>w.byId.get(m.id));
+ for(const [alias,member]of [...h.room.members.values()].entries()){
+  const peer=member.peer,send=peer.send.bind(peer),wire=peer.socket.send.bind(peer.socket);
+  const record=(stage,e)=>{if(!e||!['FX','SHOT_SPAWN','SHOT_TURN'].includes(e.type))return;serverTrace.push({stage,alias,wall:Date.now(),tick:e.serverTick,type:e.type,kind:e.data?.geometry?.kind,seq:e.data?.geometry?.seq||e.data?.actionSeq,life:e.data?.geometry?.lifeSeq||e.data?.life,targetLife:e.data?.geometry?.targetLife});if(serverTrace.length>256)serverTrace.shift();};
+  peer.send=(type,payload,...rest)=>{if(type==='EVENT')record('enqueue',payload);return send(type,payload,...rest);};
+  peer.socket.send=(data,...rest)=>{try{const packet=JSON.parse(data.toString());for(const message of packet.type==='EVENT_BATCH'?packet.payload.messages:[packet])if(message.type==='EVENT')record('wire',message.payload);}catch{}return wire(data,...rest);};
+ }
  const steps=[],step=w.brMoveBasicStep;w.brMoveBasicStep=(pos,aim,distance,...rest)=>{
   const x=pos.x,y=pos.y,end=step(pos,aim,distance,...rest);steps.push({requested:distance,actual:Math.hypot(end.x-x,end.y-y)});return end;
  };
  w.brFarm.dispose(w.game);w.game.walls=[];w.game.smokes=[];h.staticState();
  for(const page of pages){
-  await page.evaluate(async()=>{
-   window.m=await import('/src/main.js');const r=m.renderer,body=r.actorBody.bind(r),image=r.image.bind(r);
+  if(process.env.COMBAT_CLOSURE_LAG==='1'){const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});}
+  await page.evaluate(async injected=>{
+   window.m=await import('/src/main.js');window.closureTrace=[];window.closureWire={received:0,lastAt:0,delayed:injected};if(injected){const receive=m.net.receive.bind(m.net);let due=0;const gaps=[25,110,40,160];m.net.receive=message=>{const now=performance.now();due=Math.max(due+1,now+gaps[closureWire.received++%gaps.length]);setTimeout(()=>{closureWire.lastAt=performance.now();receive(message);},due-now);};}const r=m.renderer,body=r.actorBody.bind(r),image=r.image.bind(r);
    const objects=()=>[...r.sprites.values(),...r.textures.values()];let previous=new Set(objects());window.objectCounts={created:0,removed:0};
-   window.drawMs=[];window.bodyPeak={};const draw=r.draw.bind(r);r.draw=(view,now)=>{const start=performance.now();draw(view,now);drawMs.push(performance.now()-start);if(drawMs.length>1800)drawMs.shift();const next=new Set(objects());for(const o of next)if(!previous.has(o))objectCounts.created++;for(const o of previous)if(!next.has(o))objectCounts.removed++;previous=next;};
-   window.contactDraws=[];window.sfxCalls=[];const attack=r.paint.brPaintAttack,fx=m.audio.controller.sfx;m.audio.controller.sfx=(kind,level)=>{sfxCalls.push({kind,level,tick:m.timeline.samples.at(-1)?.state.serverTick});if(sfxCalls.length>80)sfxCalls.shift();return fx(kind,level);};r.paint.brPaintAttack=(p,row,...args)=>{const out=attack(p,row,...args);if(out&&row[1]==='hit'&&row[13]?.confirmed){contactDraws.push({x:row[2],y:row[3],level:row[12],life:row[13].lifeSeq,targetLife:row[13].targetLife,cast:row[13].castId});if(contactDraws.length>80)contactDraws.shift();}return out;};
+   window.drawMs=[];window.bodyPeak={};const draw=r.draw.bind(r);r.draw=(view,now)=>{const start=performance.now();window.closureClipRecord?.('view',{renderTick:view.renderTick,effects:view.effects.filter(e=>e.kind==='hit').slice(-12).map(e=>({tick:e.tick,receivedAt:e.receivedAt,displayTick:e.displayTick,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife}))});draw(view,now);drawMs.push(performance.now()-start);if(drawMs.length>1800)drawMs.shift();const next=new Set(objects());for(const o of next)if(!previous.has(o))objectCounts.created++;for(const o of previous)if(!next.has(o))objectCounts.removed++;previous=next;};
+   window.contactDraws=[];window.sfxCalls=[];const attack=r.paint.brPaintAttack,fx=m.audio.controller.sfx;m.audio.controller.sfx=(kind,level)=>{sfxCalls.push({kind,level,tick:m.timeline.samples.at(-1)?.state.serverTick});if(sfxCalls.length>80)sfxCalls.shift();return fx(kind,level);};r.paint.brPaintAttack=(p,row,...args)=>{const out=attack(p,row,...args);if(row[1]==='hit')window.closureClipRecord?.('paint-hit',{painted:!!out,life:row[13]?.lifeSeq,targetLife:row[13]?.targetLife,confirmed:!!row[13]?.confirmed});if(out&&row[1]==='hit'&&row[13]?.confirmed){contactDraws.push({x:row[2],y:row[3],level:row[12],life:row[13].lifeSeq,targetLife:row[13].targetLife,cast:row[13].castId});if(contactDraws.length>80)contactDraws.shift();}return out;};
    window.bodyDraws=[];window.castEvents=[];window.poseSamples=[];let current=null;
    const channels=['active','hurts','walls'];
-   const accept=r.poses.accept.bind(r.poses);r.poses.accept=(e,actors,now)=>{accept(e,actors,now);if(['SHOT_SPAWN','FX'].includes(e.type))castEvents.push([e.type,e.data.kind,e.data.geometry?.seq,e.data.actionSeq,e.serverTick,channels.flatMap(k=>[...(r.poses[k]?.values()||[])].map(s=>[s.family,s.tick,s.id]))]);if(castEvents.length>32)castEvents.shift();};
+   const update=r.poses.update.bind(r.poses);r.poses.update=(...args)=>{const [map,actor,z,tick,now]=args,before=map.get(actor.id),shown=before?.shownAt,out=update(...args);if(before&&(before.life!==actor.lifeSeq||shown==null&&before.shownAt!=null||!map.has(actor.id))){closureTrace.push({kind:'sample',at:now,tick,eventTick:before.tick,id:actor.id,actorLife:actor.lifeSeq,poseLife:before.life,family:before.family,age:now-before.born,shown:before.shownAt??null,kept:map.has(actor.id),output:!!out});if(closureTrace.length>128)closureTrace.shift();}return out;};
+   const accept=r.poses.accept.bind(r.poses);r.poses.accept=(e,actors,now)=>{accept(e,actors,now);if(['SHOT_SPAWN','FX'].includes(e.type))castEvents.push([e.type,e.data.kind,e.data.geometry?.seq,e.data.actionSeq,e.serverTick,channels.flatMap(k=>[...(r.poses[k]?.values()||[])].map(s=>[s.family,s.tick,s.id])),{wall:Date.now(),receivedAt:performance.now(),authorityTick:m.timeline.samples.at(-1)?.state.serverTick}]);if(castEvents.length>32)castEvents.shift();};
    // Forward host LOD and every future argument. Observer wrappers must not
    // change the production transform or hide v35.6's independent hurt channel.
    const sample=r.poses.sample.bind(r.poses);r.poses.sample=(...args)=>{const [a,z,t,n,rm]=args,out=sample(...args);for(const key of channels){const s=r.poses[key]?.get(a.id);if(s){poseSamples.push([s.family,a.lifeSeq,s.life,s.tick,t,Math.round(n-s.born),rm,!!out]);if(poseSamples.length>24)poseSamples.shift();}}return out;};
@@ -47,7 +56,27 @@ try{
      }
     }
    };
-  });
+  },process.env.COMBAT_CLOSURE_LAG==='1');
+  if(process.env.COMBAT_CLOSURE_DIAGNOSTICS==='1'){
+   await installDeliveryProbe(page);
+   await page.evaluate(()=>{
+    const turn=m.renderer.frameTurn;window.turnTrace=[];window.closureClips=[];
+    // Freeze bounded event-centred evidence so the assertion's unchanged wait
+    // cannot evict the relevant task/frame turns. No timers or production edits.
+    window.closureClipRecord=(kind,row={})=>{const e={kind,at:performance.now(),...row};for(const clip of closureClips)if(e.at>=clip.at&&e.at<=clip.until&&clip.observed.length<600)clip.observed.push(e);};
+    const retain=(array,key)=>{const push=array.push;array.push=function(...rows){for(const e of rows)for(const clip of closureClips)if(e.at+(key==='longTasks'?(e.ms||0):0)>=clip.at&&e.at<=clip.until&&clip[key].length<600)clip[key].push({...e});return push.apply(this,rows);};};
+    retain(turnTrace,'turn');retain(deliveryObserved.events,'delivery');retain(deliveryObserved.longTasks,'longTasks');
+    if(turn)for(const key of ['request','deliver']){const fn=turn[key];turn[key]=function(...args){turnTrace.push({kind:key,at:performance.now(),pending:this.pending,ticket:args[0]});if(turnTrace.length>256)turnTrace.shift();return fn.apply(this,args);};}
+    const accept=m.renderer.poses.accept.bind(m.renderer.poses);m.renderer.poses.accept=(e,...args)=>{
+     if(e.type==='FX'&&(e.data?.geometry?.confirmed||e.data?.geometry?.seq)){
+      const at=performance.now();
+      closureClips.push({at,until:at+1000,event:{tick:e.serverTick,kind:e.data.kind,seq:e.data.geometry?.seq,life:e.data.geometry?.lifeSeq,targetLife:e.data.geometry?.targetLife},turn:turnTrace.slice(-12).map(t=>({...t})),delivery:deliveryObserved.events.filter(t=>t.at>=at-200).slice(-40).map(t=>({...t})),longTasks:deliveryObserved.longTasks.filter(t=>t.at+t.ms>=at-200).slice(-20).map(t=>({...t})),observed:[]});
+      if(closureClips.length>6)closureClips.shift();
+     }
+     return accept(e,...args);
+    };
+   });
+  }
  }
  for(const [i,page] of pages.entries())assert.equal(await page.evaluate(()=>!!m.renderer.pixi),modeFor(roles[i])==='pixi','actual renderer for '+roles[i]);
  const toggle=h.host.locator('#br-focus-toggle');await toggle.click();assert.match(await toggle.textContent(),/전투 집중/);await toggle.click();assert.match(await toggle.textContent(),/전체 관전/);
@@ -90,4 +119,4 @@ try{
  for(const row of resources){assert.equal(row.retained,0,JSON.stringify(resources));assert.equal(row.poses,0);assert.equal(row.contacts,0);}
  checks.push({afterTwoRematches:resources});
  assert.deepEqual(h.errors,[]);console.log(checks);
-}finally{fs.mkdirSync('artifacts/combat',{recursive:true});fs.writeFileSync('artifacts/combat/feel-'+renderer+'-'+label+(pixiRole?'-'+pixiRole:'')+'.json',JSON.stringify({ms:Date.now()-started,pixiRole:pixiRole||'all',renderers:roles.map(modeFor),checks,metrics},null,2));if(process.env.COMBAT_VIDEO_DIR){const saves=videoPages.filter(([,page])=>page.video()).map(([role,page])=>page.video().saveAs(process.env.COMBAT_VIDEO_DIR+'/'+role+'.webm'));await Promise.all(h.contexts.map(c=>c.close()));await Promise.all(saves);}await h.close();}
+}finally{fs.mkdirSync('artifacts/combat',{recursive:true});fs.writeFileSync('artifacts/combat/feel-'+renderer+'-'+label+(pixiRole?'-'+pixiRole:'')+'.json',JSON.stringify({serverTrace,closureTrace:await Promise.all(videoPages.map(async([role,page])=>({role,...await page.evaluate(()=>({wire:window.closureWire,turn:window.turnTrace,clips:window.closureClips,delivery:window.deliveryObserved,poses:window.closureTrace,draws:window.bodyDraws,events:window.castEvents})).catch(()=>({unavailable:true}))}))),ms:Date.now()-started,pixiRole:pixiRole||'all',renderers:roles.map(modeFor),checks,metrics},null,2));if(process.env.COMBAT_VIDEO_DIR){const saves=videoPages.filter(([,page])=>page.video()).map(([role,page])=>page.video().saveAs(process.env.COMBAT_VIDEO_DIR+'/'+role+'.webm'));await Promise.all(h.contexts.map(c=>c.close()));await Promise.all(saves);}await h.close();}

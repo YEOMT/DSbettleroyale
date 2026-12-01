@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "versions": {
+    "v357": {
+      "ref": "5585c8ca5f262d51e3732fb2115bab6e660fefd5",
+      "hashes": {
+        "timeline": "a6b93c171a0a6de23ea754941925ad7aa3a1d6c130abb16b5e553125217ee694",
+        "snapshot": "37dc2538cc16fda76f0be76b7e3a5473e7a01f56286d71a184060656b5993058",
+        "renderer": "a24ad2e3bbc21c996ce1f4daaed6bbd70bf1e27b2b9c8fb864c6060652c5e68a"
+      }
+    },
+    "v358": {
+      "ref": "213d89a5534e2b9b595717d322edd5a45a0c0e20",
+      "hashes": {
+        "timeline": "1faa0ffbd4c066ad1039ef14d27142c941f79acebbbd2589f597f5d33a7af9b9",
+        "snapshot": "74e190ab9ec0eb1fb3088430e910fcea5a7d64ce21743f1218c5eac7fea7c6bb",
+        "renderer": "f6a3fb90b7a8d862e5648fe6864282ccf8d7b3e4186797e72ae723d0cda9e182",
+        "pool": "e0438f7d22fefda41dd7b74c430bc5aff14e6473174e847b8bb2880faff45913"
+      }
+    },
+    "candidate": {
+      "ref": "candidate",
+      "hashes": {
+        "timeline": "1faa0ffbd4c066ad1039ef14d27142c941f79acebbbd2589f597f5d33a7af9b9",
+        "snapshot": "74e190ab9ec0eb1fb3088430e910fcea5a7d64ce21743f1218c5eac7fea7c6bb",
+        "renderer": "f6a3fb90b7a8d862e5648fe6864282ccf8d7b3e4186797e72ae723d0cda9e182",
+        "pool": "e0438f7d22fefda41dd7b74c430bc5aff14e6473174e847b8bb2880faff45913"
+      }
+    }
+  },
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "exposedGC": true
+  },
+  "scope": "isolated CPU/allocation ablation, no GPU/network/physics; p95/p99 are component cost, NOT live snapshot/WS/frame delay",
+  "protocol": {
+    "trials": 3,
+    "orders": [
+      [
+        "v357",
+        "v358",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "v358",
+        "v357"
+      ],
+      [
+        "v358",
+        "v357",
+        "candidate"
+      ]
+    ],
+    "warmups": {
+      "timelineFrames": 1200,
+      "spriteFrames": 100,
+      "snapshotFrames": 150
+    },
+    "measured": {
+      "timelineFrames": 6000,
+      "spriteFrames": 400,
+      "snapshotFrames": 450
+    },
+    "gc": "Forced collection only outside measured block; natural GC duration filtered by block timestamps; RSS includes process/JIT/native high-water effects, retained heap after GC not leak proof"
+  },
+  "rows": [],
+  "status": "FAIL",
+  "error": "Sprite raw blendMode mismatch: v35.7 inherit versus v35.8 normal. Pre-measurement parity assertion FAIL, rows=0. Both currently resolve to normal under default world; finding sent to root before any runtime edit."
+}

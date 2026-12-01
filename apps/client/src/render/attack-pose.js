@@ -139,6 +139,12 @@ export class AttackPoses{
  update(map,actor,zoom,tick,now){
   const s=map.get(actor.id);if(!s)return null;
   const profile=poses[s.family],ms=s.family==='hit'?hitDuration[s.level]:profile[0],age=(tick-s.tick)*1000/60;
+  // Events validate against the newest authority snapshot, while this actor
+  // can still belong to the previous life in the interpolation buffer. That
+  // older draw must neither display nor retire the accepted new-life event.
+  // Keep the existing freshness bound; authority snapshots still invalidate
+  // genuinely retired lives, and no shown/expired envelope is restarted.
+  if(s.shownAt==null&&actor.lifeSeq<s.life&&tick<s.tick&&now-s.born<=500)return null;
   if(!actor.alive||actor.lifeSeq!==s.life||(s.shownAt==null?(now-s.born>500||age>750):now-s.shownAt>=ms)){
    map.delete(actor.id);return null;
   }
@@ -156,7 +162,8 @@ export class AttackPoses{
   const a=this.update(this.active,actor,zoom,tick,now),h=this.update(this.hurts,actor,zoom,tick,now),w=this.update(this.walls,actor,zoom,tick,now);
   const contact=this.contacts.get(actor.id);let compression=0;
   if(contact){const t=(now-contact.born)/100;
-   if(!actor.alive||contact.life!==actor.lifeSeq||t>=1)this.contacts.delete(actor.id);
+   if(actor.lifeSeq<contact.life&&tick<contact.tick&&t<1){/* Wait for this life; the original100ms expiry still applies. */}
+   else if(!actor.alive||contact.life!==actor.lifeSeq||t>=1)this.contacts.delete(actor.id);
    else if(tick>=contact.tick)compression=.12*Math.sin(Math.PI*Math.max(0,t));}
   const rw=actor.rw,force=actor.alive&&rw&&(rw.life==null||rw.life===actor.lifeSeq)&&rw.impulseEnd>Math.max(tick,rw.sourceTick||0)?Math.hypot(rw.impulseX||0,rw.impulseY||0):0;
   const impulse=force>.15?Math.min(1,force/12)*Math.min(1,(rw.impulseEnd-Math.max(tick,rw.sourceTick||0))/6):0;

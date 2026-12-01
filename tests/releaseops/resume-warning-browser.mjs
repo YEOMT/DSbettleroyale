@@ -1,8 +1,8 @@
 // Fault-injected controller test only. Real sealed client/server; do not use against AWS.
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {randomBytes} from 'node:crypto';import {execFileSync} from 'node:child_process';
-import {lifecycle} from '../../tools/deploy/lifecycle.mjs';import {validatePublicSmoke} from '../../tools/deploy/resume-warning.mjs';import {inspectBundle} from '../../tools/deploy/validation.mjs';
+import {lifecycle} from '../../tools/deploy/lifecycle.mjs';import {validatePublicSmoke} from '../../tools/deploy/resume-warning.mjs';import {inspectIsolatedInput} from '../../tools/deploy/ci-fixture.mjs';
 import {launchIsolatedBrowser} from '../../tools/deploy/isolated-browser.mjs';
-const dir=path.resolve(process.env.CANDIDATE_DIR||'artifacts/candidate'),{manifest:m}=inspectBundle(dir),req=createRequire(dir+'/ops/package.json'),{chromium}=req('playwright'),WebSocket=req('ws');
+const dir=path.resolve(process.env.CANDIDATE_DIR||'artifacts/candidate'),{manifest:m}=inspectIsolatedInput(dir),req=createRequire(dir+'/ops/package.json'),{chromium}=req('playwright'),WebSocket=req('ws');
 const secret=randomBytes(24).toString('hex'),admin=randomBytes(24).toString('hex'),origin=new URL(m.targets.pages.http).origin;
 const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:120000,env:{...process.env,HOST_AUTH_SECRET:secret,ADMIN_SECRET:admin,ALLOWED_ORIGINS:origin}}).trim();
 let app,container,base,web,browser,report;const errors=[];

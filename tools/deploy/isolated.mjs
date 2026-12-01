@@ -1,10 +1,10 @@
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';import {randomBytes} from 'node:crypto';import {execFileSync} from 'node:child_process';
-import {inspectBundle} from './validation.mjs';import {lifecycle} from './lifecycle.mjs';
+import {inspectIsolatedInput} from './ci-fixture.mjs';import {lifecycle} from './lifecycle.mjs';
 import {launchIsolatedBrowser} from './isolated-browser.mjs';
-const dir=path.resolve(process.env.CANDIDATE_DIR||'artifacts/candidate'),{manifest:m,manifestSha256}=inspectBundle(dir),req=createRequire(dir+'/ops/package.json'),{chromium}=req('playwright'),WebSocket=req('ws');
+const dir=path.resolve(process.env.CANDIDATE_DIR||'artifacts/candidate'),{manifest:m,manifestSha256}=inspectIsolatedInput(dir),req=createRequire(dir+'/ops/package.json'),{chromium}=req('playwright'),WebSocket=req('ws');
 if(process.env.RELEASE_SHA&&m.releaseId!==process.env.RELEASE_SHA)throw Error('SELECTED_RELEASE_MISMATCH');
 const local=process.env.LOCAL_ISOLATED_FIXTURE==='1',secret=randomBytes(24).toString('hex'),admin=randomBytes(24).toString('hex'),checks=[{name:'bundle',status:'PASS'}],started=Date.now();
-const report={schema:1,kind:local?'local-isolated-fixture':'github-actions-isolated-docker',status:'FAIL',releaseId:m.releaseId,manifestSha256,imageId:m.images.production,fingerprint:m.fingerprint,repository:process.env.GITHUB_REPOSITORY,runId:process.env.GITHUB_RUN_ID,runAttempt:Number(process.env.GITHUB_RUN_ATTEMPT),toolsSha:process.env.GITHUB_SHA,candidateRunId:process.env.CANDIDATE_RUN_ID,checks};
+const report={schema:1,kind:m.ciFixture?'github-actions-ci-fixture':local?'local-isolated-fixture':'github-actions-isolated-docker',status:'FAIL',releaseId:m.releaseId,manifestSha256,imageId:m.images.production,fingerprint:m.fingerprint,repository:process.env.GITHUB_REPOSITORY,runId:process.env.GITHUB_RUN_ID,runAttempt:Number(process.env.GITHUB_RUN_ATTEMPT),toolsSha:process.env.GITHUB_SHA,candidateRunId:process.env.CANDIDATE_RUN_ID,checks};
 const origins=[m.targets.production.http,new URL(m.targets.pages.http).origin],errors=[];let container,app,browser,base;
 const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',timeout:120000,env:{...process.env,HOST_AUTH_SECRET:secret,ADMIN_SECRET:admin,ALLOWED_ORIGINS:origins.join(',')}}).trim();
 const web=http.createServer((request,response)=>{

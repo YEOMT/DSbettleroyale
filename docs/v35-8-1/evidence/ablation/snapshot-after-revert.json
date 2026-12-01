@@ -1,0 +1,1234 @@
+{
+  "schema": 1,
+  "versions": {
+    "v357": {
+      "ref": "5585c8ca5f262d51e3732fb2115bab6e660fefd5",
+      "hashes": {
+        "timeline": "a6b93c171a0a6de23ea754941925ad7aa3a1d6c130abb16b5e553125217ee694",
+        "snapshot": "37dc2538cc16fda76f0be76b7e3a5473e7a01f56286d71a184060656b5993058",
+        "renderer": "a24ad2e3bbc21c996ce1f4daaed6bbd70bf1e27b2b9c8fb864c6060652c5e68a"
+      }
+    },
+    "v358": {
+      "ref": "213d89a5534e2b9b595717d322edd5a45a0c0e20",
+      "hashes": {
+        "timeline": "1faa0ffbd4c066ad1039ef14d27142c941f79acebbbd2589f597f5d33a7af9b9",
+        "snapshot": "74e190ab9ec0eb1fb3088430e910fcea5a7d64ce21743f1218c5eac7fea7c6bb",
+        "renderer": "f6a3fb90b7a8d862e5648fe6864282ccf8d7b3e4186797e72ae723d0cda9e182",
+        "pool": "e0438f7d22fefda41dd7b74c430bc5aff14e6473174e847b8bb2880faff45913"
+      }
+    },
+    "candidate": {
+      "ref": "candidate",
+      "hashes": {
+        "timeline": "1faa0ffbd4c066ad1039ef14d27142c941f79acebbbd2589f597f5d33a7af9b9",
+        "snapshot": "37dc2538cc16fda76f0be76b7e3a5473e7a01f56286d71a184060656b5993058",
+        "renderer": "f6a3fb90b7a8d862e5648fe6864282ccf8d7b3e4186797e72ae723d0cda9e182",
+        "pool": "fe6628d53f592bd7ab7c348c2333f1edd2118b86b498d8db34f31bd3bfbaad34"
+      }
+    }
+  },
+  "rawBlendDefaults": {
+    "v357": "inherit",
+    "v358": "normal",
+    "candidate": "inherit"
+  },
+  "selectedComponents": [
+    "snapshot"
+  ],
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "win32",
+    "exposedGC": true
+  },
+  "scope": "isolated CPU/allocation ablation, no GPU/network/physics; p95/p99 are component cost, NOT live snapshot/WS/frame delay",
+  "protocol": {
+    "trials": 3,
+    "orders": [
+      [
+        "v357",
+        "v358",
+        "candidate"
+      ],
+      [
+        "candidate",
+        "v358",
+        "v357"
+      ],
+      [
+        "v358",
+        "v357",
+        "candidate"
+      ]
+    ],
+    "warmups": {
+      "timelineFrames": 1200,
+      "spriteFrames": 100,
+      "snapshotFrames": 150
+    },
+    "measured": {
+      "timelineFrames": 6000,
+      "spriteFrames": 400,
+      "snapshotFrames": 450
+    },
+    "gc": "Forced collection only outside measured block; natural GC duration filtered by block timestamps; RSS includes process/JIT/native high-water effects, retained heap after GC not leak proof"
+  },
+  "rows": [
+    {
+      "trial": 0,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 2.557600000000093,
+        "p99": 7.2809000000002015,
+        "max": 14.708099999999831
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 725.6612,
+      "cpuMs": 875,
+      "memory": {
+        "before": {
+          "rss": 116088832,
+          "heapTotal": 60366848,
+          "heapUsed": 23086408,
+          "external": 44095381,
+          "arrayBuffers": 472335
+        },
+        "after": {
+          "rss": 127549440,
+          "heapTotal": 59842560,
+          "heapUsed": 26694872,
+          "external": 17356749,
+          "arrayBuffers": 14824735
+        },
+        "retained": {
+          "rss": 116088832,
+          "heapTotal": 59842560,
+          "heapUsed": 22596384,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -490024
+      },
+      "gc": {
+        "count": 17,
+        "totalMs": 22.120399713516235,
+        "p95": 3.1318999528884888,
+        "p99": 3.1318999528884888,
+        "max": 4.955199956893921,
+        "kinds": [
+          1,
+          8,
+          4,
+          8,
+          4,
+          1,
+          8,
+          4,
+          1,
+          8,
+          4,
+          1,
+          8,
+          4,
+          1,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 0,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 3.61830000000009,
+        "p99": 10.590500000000247,
+        "max": 17.88169999999991
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 1106.991,
+      "cpuMs": 1422,
+      "memory": {
+        "before": {
+          "rss": 116178944,
+          "heapTotal": 59318272,
+          "heapUsed": 22626896,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 140013568,
+          "heapTotal": 92872704,
+          "heapUsed": 30825576,
+          "external": 24958925,
+          "arrayBuffers": 22426911
+        },
+        "retained": {
+          "rss": 122494976,
+          "heapTotal": 92872704,
+          "heapUsed": 22580432,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -46464
+      },
+      "gc": {
+        "count": 16,
+        "totalMs": 62.85289967060089,
+        "p95": 6.697499990463257,
+        "p99": 6.697499990463257,
+        "max": 11.096699953079224,
+        "kinds": [
+          1,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          1,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 0,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 3.411399999999958,
+        "p99": 8.66360000000077,
+        "max": 11.507599999999911
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 921.5384999999997,
+      "cpuMs": 1063,
+      "memory": {
+        "before": {
+          "rss": 122494976,
+          "heapTotal": 92872704,
+          "heapUsed": 22598728,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 185634816,
+          "heapTotal": 92872704,
+          "heapUsed": 44399960,
+          "external": 71423949,
+          "arrayBuffers": 68891935
+        },
+        "retained": {
+          "rss": 129167360,
+          "heapTotal": 92872704,
+          "heapUsed": 22605432,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": 6704
+      },
+      "gc": {
+        "count": 9,
+        "totalMs": 25.839200019836426,
+        "p95": 3.7430999279022217,
+        "p99": 3.7430999279022217,
+        "max": 7.329300045967102,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 3.4711999999999534,
+        "p99": 6.4909999999999854,
+        "max": 14.67870000000039
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 912.6000000000004,
+      "cpuMs": 1016,
+      "memory": {
+        "before": {
+          "rss": 129167360,
+          "heapTotal": 92872704,
+          "heapUsed": 22607424,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 165842944,
+          "heapTotal": 92872704,
+          "heapUsed": 36317264,
+          "external": 47110093,
+          "arrayBuffers": 44578079
+        },
+        "retained": {
+          "rss": 129536000,
+          "heapTotal": 92872704,
+          "heapUsed": 22607176,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -248
+      },
+      "gc": {
+        "count": 8,
+        "totalMs": 20.815099954605103,
+        "p95": 3.1847000122070312,
+        "p99": 3.1847000122070312,
+        "max": 4.912299990653992,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 2.6010999999998603,
+        "p99": 7.638899999999921,
+        "max": 11.240899999999783
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 901.1090999999997,
+      "cpuMs": 1251,
+      "memory": {
+        "before": {
+          "rss": 129593344,
+          "heapTotal": 92872704,
+          "heapUsed": 22610544,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 150458368,
+          "heapTotal": 92872704,
+          "heapUsed": 32266648,
+          "external": 28760013,
+          "arrayBuffers": 26227999
+        },
+        "retained": {
+          "rss": 129732608,
+          "heapTotal": 92872704,
+          "heapUsed": 22605360,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -5184
+      },
+      "gc": {
+        "count": 12,
+        "totalMs": 30.675099968910217,
+        "p95": 5.049000024795532,
+        "p99": 5.049000024795532,
+        "max": 5.3638999462127686,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 2.8009000000001834,
+        "p99": 5.532600000000457,
+        "max": 14.847399999998743
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 833.2552999999998,
+      "cpuMs": 938,
+      "memory": {
+        "before": {
+          "rss": 129167360,
+          "heapTotal": 92872704,
+          "heapUsed": 22623888,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 164667392,
+          "heapTotal": 93134848,
+          "heapUsed": 35966992,
+          "external": 45209549,
+          "arrayBuffers": 42677535
+        },
+        "retained": {
+          "rss": 129908736,
+          "heapTotal": 93134848,
+          "heapUsed": 22621576,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -2312
+      },
+      "gc": {
+        "count": 8,
+        "totalMs": 28.136299967765808,
+        "p95": 5.158100008964539,
+        "p99": 5.158100008964539,
+        "max": 7.564800024032593,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.221199999999953,
+        "p99": 8.368099999999686,
+        "max": 21.45930000000044
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 1040.4869999999992,
+      "cpuMs": 1188,
+      "memory": {
+        "before": {
+          "rss": 129945600,
+          "heapTotal": 93134848,
+          "heapUsed": 22624592,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 144343040,
+          "heapTotal": 93134848,
+          "heapUsed": 28972984,
+          "external": 20436941,
+          "arrayBuffers": 17904927
+        },
+        "retained": {
+          "rss": 130519040,
+          "heapTotal": 93134848,
+          "heapUsed": 22614424,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -10168
+      },
+      "gc": {
+        "count": 12,
+        "totalMs": 62.827799797058105,
+        "p95": 11.174399971961975,
+        "p99": 11.174399971961975,
+        "max": 16.62529993057251,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 2.618899999999485,
+        "p99": 10.196200000000317,
+        "max": 24.21939999999995
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 890.3438999999998,
+      "cpuMs": 1015,
+      "memory": {
+        "before": {
+          "rss": 129916928,
+          "heapTotal": 93134848,
+          "heapUsed": 22632448,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 169631744,
+          "heapTotal": 93134848,
+          "heapUsed": 36947528,
+          "external": 48748493,
+          "arrayBuffers": 46216479
+        },
+        "retained": {
+          "rss": 130441216,
+          "heapTotal": 93134848,
+          "heapUsed": 22631064,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": -1384
+      },
+      "gc": {
+        "count": 8,
+        "totalMs": 58.187000155448914,
+        "p95": 10.090099930763245,
+        "p99": 10.090099930763245,
+        "max": 19.451600074768066,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 20,
+      "bytes": 218235090,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 2.73319999999876,
+        "p99": 9.399600000000646,
+        "max": 22.081200000000536
+      },
+      "views": 21,
+      "boxes": 30,
+      "wallMs": 909.8461000000007,
+      "cpuMs": 1125,
+      "memory": {
+        "before": {
+          "rss": 130498560,
+          "heapTotal": 93134848,
+          "heapUsed": 22632896,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "after": {
+          "rss": 169418752,
+          "heapTotal": 93134848,
+          "heapUsed": 37279664,
+          "external": 49534925,
+          "arrayBuffers": 47002911
+        },
+        "retained": {
+          "rss": 129978368,
+          "heapTotal": 93134848,
+          "heapUsed": 22633400,
+          "external": 2938829,
+          "arrayBuffers": 406815
+        },
+        "retainedHeapDelta": 504
+      },
+      "gc": {
+        "count": 9,
+        "totalMs": 58.57900023460388,
+        "p95": 10.401800036430359,
+        "p99": 10.401800036430359,
+        "max": 19.210100054740906,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8
+        ]
+      }
+    },
+    {
+      "trial": 0,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 5.683600000000297,
+        "p99": 13.466200000000754,
+        "max": 19.323499999998603
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1488.9328999999998,
+      "cpuMs": 1858,
+      "memory": {
+        "before": {
+          "rss": 164499456,
+          "heapTotal": 94445568,
+          "heapUsed": 23793040,
+          "external": 34294202,
+          "arrayBuffers": 3457650
+        },
+        "after": {
+          "rss": 209870848,
+          "heapTotal": 94445568,
+          "heapUsed": 40277752,
+          "external": 61968582,
+          "arrayBuffers": 59436568
+        },
+        "retained": {
+          "rss": 151601152,
+          "heapTotal": 94445568,
+          "heapUsed": 22966400,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "retainedHeapDelta": -826640
+      },
+      "gc": {
+        "count": 14,
+        "totalMs": 67.80539977550507,
+        "p95": 9.064499974250793,
+        "p99": 9.064499974250793,
+        "max": 9.628100037574768,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 0,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 5.186600000000908,
+        "p99": 12.239900000000489,
+        "max": 27.553200000000288
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1563.732,
+      "cpuMs": 1843,
+      "memory": {
+        "before": {
+          "rss": 151592960,
+          "heapTotal": 93921280,
+          "heapUsed": 22983960,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 202817536,
+          "heapTotal": 93921280,
+          "heapUsed": 31748104,
+          "external": 27135035,
+          "arrayBuffers": 24603021
+        },
+        "retained": {
+          "rss": 152182784,
+          "heapTotal": 93921280,
+          "heapUsed": 22947024,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "retainedHeapDelta": -36936
+      },
+      "gc": {
+        "count": 20,
+        "totalMs": 87.98800027370453,
+        "p95": 8.983200073242188,
+        "p99": 8.983200073242188,
+        "max": 14.046900033950806,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 0,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.507799999999406,
+        "p99": 10.873500000001513,
+        "max": 20.05420000000231
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1346.3246,
+      "cpuMs": 1609,
+      "memory": {
+        "before": {
+          "rss": 151379968,
+          "heapTotal": 93921280,
+          "heapUsed": 22966280,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 215752704,
+          "heapTotal": 93659136,
+          "heapUsed": 42289216,
+          "external": 67768295,
+          "arrayBuffers": 65236281
+        },
+        "retained": {
+          "rss": 151183360,
+          "heapTotal": 93659136,
+          "heapUsed": 22949288,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "retainedHeapDelta": -16992
+      },
+      "gc": {
+        "count": 14,
+        "totalMs": 52.44219970703125,
+        "p95": 5.935099959373474,
+        "p99": 5.935099959373474,
+        "max": 6.430699944496155,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.770599999999831,
+        "p99": 8.909700000000157,
+        "max": 25.112600000000384
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1320.4386000000013,
+      "cpuMs": 1734,
+      "memory": {
+        "before": {
+          "rss": 151257088,
+          "heapTotal": 93659136,
+          "heapUsed": 22967424,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 159969280,
+          "heapTotal": 93659136,
+          "heapUsed": 24989792,
+          "external": 11092997,
+          "arrayBuffers": 8560983
+        },
+        "retained": {
+          "rss": 158986240,
+          "heapTotal": 93659136,
+          "heapUsed": 22939416,
+          "external": 11092997,
+          "arrayBuffers": 2893112
+        },
+        "retainedHeapDelta": -28008
+      },
+      "gc": {
+        "count": 16,
+        "totalMs": 36.817999958992004,
+        "p95": 4.375800013542175,
+        "p99": 4.375800013542175,
+        "max": 4.869699954986572,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.3641999999999825,
+        "p99": 8.330599999997503,
+        "max": 23.113600000000588
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1309.0396,
+      "cpuMs": 1734,
+      "memory": {
+        "before": {
+          "rss": 151662592,
+          "heapTotal": 93659136,
+          "heapUsed": 22962896,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 199426048,
+          "heapTotal": 93659136,
+          "heapUsed": 40932384,
+          "external": 51528307,
+          "arrayBuffers": 48996293
+        },
+        "retained": {
+          "rss": 151482368,
+          "heapTotal": 93659136,
+          "heapUsed": 22954176,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "retainedHeapDelta": -8720
+      },
+      "gc": {
+        "count": 18,
+        "totalMs": 49.920300126075745,
+        "p95": 5.295599937438965,
+        "p99": 5.295599937438965,
+        "max": 5.567199945449829,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 1,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.78519999999844,
+        "p99": 8.31039999999848,
+        "max": 24.150399999998626
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1265.7839000000022,
+      "cpuMs": 1579,
+      "memory": {
+        "before": {
+          "rss": 151429120,
+          "heapTotal": 93659136,
+          "heapUsed": 22971144,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 160366592,
+          "heapTotal": 93659136,
+          "heapUsed": 25047496,
+          "external": 11523146,
+          "arrayBuffers": 8991132
+        },
+        "retained": {
+          "rss": 158785536,
+          "heapTotal": 93659136,
+          "heapUsed": 22947088,
+          "external": 11523146,
+          "arrayBuffers": 2594425
+        },
+        "retainedHeapDelta": -24056
+      },
+      "gc": {
+        "count": 16,
+        "totalMs": 57.957499980926514,
+        "p95": 7.103299975395203,
+        "p99": 7.103299975395203,
+        "max": 8.674700021743774,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "v358",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 4.365499999999884,
+        "p99": 7.989099999998871,
+        "max": 9.87449999999808
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1331.1267000000007,
+      "cpuMs": 1968,
+      "memory": {
+        "before": {
+          "rss": 151470080,
+          "heapTotal": 93659136,
+          "heapUsed": 22968800,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 217931776,
+          "heapTotal": 93921280,
+          "heapUsed": 40533536,
+          "external": 52123883,
+          "arrayBuffers": 49591869
+        },
+        "retained": {
+          "rss": 151855104,
+          "heapTotal": 93659136,
+          "heapUsed": 22958600,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "retainedHeapDelta": -10200
+      },
+      "gc": {
+        "count": 18,
+        "totalMs": 51.483099818229675,
+        "p95": 5.483199954032898,
+        "p99": 5.483199954032898,
+        "max": 5.680000066757202,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "v357",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 3.817800000000716,
+        "p99": 7.388600000002043,
+        "max": 13.815500000000611
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1145.610099999998,
+      "cpuMs": 1578,
+      "memory": {
+        "before": {
+          "rss": 151887872,
+          "heapTotal": 93659136,
+          "heapUsed": 22976160,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 157315072,
+          "heapTotal": 93659136,
+          "heapUsed": 24005072,
+          "external": 8275152,
+          "arrayBuffers": 5743138
+        },
+        "retained": {
+          "rss": 156090368,
+          "heapTotal": 93659136,
+          "heapUsed": 22951024,
+          "external": 8275152,
+          "arrayBuffers": 3688496
+        },
+        "retainedHeapDelta": -25136
+      },
+      "gc": {
+        "count": 16,
+        "totalMs": 34.433899998664856,
+        "p95": 3.6750999689102173,
+        "p99": 3.6750999689102173,
+        "max": 3.683799982070923,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "trial": 2,
+      "label": "candidate",
+      "component": "snapshot",
+      "players": 30,
+      "bytes": 463070440,
+      "snapshotMs": {
+        "count": 450,
+        "p95": 3.736300000000483,
+        "p99": 6.806700000001001,
+        "max": 9.15089999999691
+      },
+      "views": 31,
+      "boxes": 44,
+      "wallMs": 1208.6065999999992,
+      "cpuMs": 1702,
+      "memory": {
+        "before": {
+          "rss": 151531520,
+          "heapTotal": 93659136,
+          "heapUsed": 22973304,
+          "external": 2906586,
+          "arrayBuffers": 374572
+        },
+        "after": {
+          "rss": 222269440,
+          "heapTotal": 93921280,
+          "heapUsed": 24543496,
+          "external": 10196930,
+          "arrayBuffers": 7664916
+        },
+        "retained": {
+          "rss": 221134848,
+          "heapTotal": 93921280,
+          "heapUsed": 22951488,
+          "external": 10196930,
+          "arrayBuffers": 1004409
+        },
+        "retainedHeapDelta": -21816
+      },
+      "gc": {
+        "count": 16,
+        "totalMs": 37.90700006484985,
+        "p95": 4.74400007724762,
+        "p99": 4.74400007724762,
+        "max": 4.9842000007629395,
+        "kinds": [
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4,
+          8,
+          4
+        ]
+      }
+    }
+  ],
+  "correctnessStatus": "PASS",
+  "performanceStatus": "PARTIAL",
+  "decision": "Only farm tuple cache selectively removed by root after repeated20-player CPU regression. Candidate serializer source hash matches production v35.7 exactly. No other snapshot, scope, privacy, ordering,20Hz or protection change.",
+  "limitations": [
+    "One prescribed3-trial alternating followup per20/30 after actual code change, all18 samples retained; original36 samples remain separate.",
+    "Some p95/p99 metrics remain worse even against byte-identical production implementation; not a whole-game latency or deterministic CPU guarantee.",
+    "No GPU/WS/physics is included. Encoded bytes equal; no network send measurement in this component benchmark.",
+    "Keep live30 SAFE_PAUSED and resource-contention diagnosis separate; this cannot prove the original overload root cause."
+  ]
+}

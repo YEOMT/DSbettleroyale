@@ -1,0 +1,50 @@
+name: v35.8.1 stability closure
+on:
+  pull_request:
+    paths:
+      - 'apps/client/**'
+      - 'apps/server/**'
+      - 'tests/combat/**'
+      - 'tools/ci/closure3581*.mjs'
+      - 'tests/unit/closure3581-comparison.test.mjs'
+      - '.github/workflows/closure3581.yml'
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: closure3581-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  triple:
+    runs-on: ubuntu-24.04
+    # Three builds/runs instead of the older two-version job. Each underlying
+    # scenario retains its original ten-minute process/assertion deadlines.
+    timeout-minutes: 20
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {renderer: canvas, quality: low, players: 20}
+          - {renderer: pixi, quality: balanced, players: 20}
+          - {renderer: pixi, quality: high, players: 30}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/ci/closure3581-triple.mjs ${{ matrix.renderer }} ${{ matrix.quality }}
+        env:
+          POLISH_PLAYERS: ${{ matrix.players }}
+          POLISH_ROUNDS: '5'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closure3581-${{ matrix.renderer }}-${{ matrix.players }}-${{ github.sha }}
+          path: |
+            artifacts/v35-8-1/*/comparison.json
+            artifacts/v35-8-1/*/*.log
+            artifacts/v35-8-1/*/live-*/
+          retention-days: 30

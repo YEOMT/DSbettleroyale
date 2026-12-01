@@ -119,27 +119,47 @@ jobs:
       actions: read
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-node@v4
-        with: {node-version-file: .nvmrc}
+        with: {node-version-file: .nvmrc, cache: npm}
       - id: fixture
         run: node tools/deploy/select-validation-fixture.mjs
         env:
           FIXTURE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
           GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v4
+        if: steps.fixture.outputs.mode == 'candidate'
         with:
           name: release-${{ steps.fixture.outputs.sha }}
           run-id: ${{ steps.fixture.outputs.run }}
           github-token: ${{ github.token }}
           path: artifacts/candidate
+      - name: Build exact-base non-deployable CI fixture when no candidate exists
+        if: steps.fixture.outputs.mode == 'ci-fixture'
+        run: node tools/deploy/build-ci-fixture.mjs prepare
+        env:
+          FIXTURE_SHA: ${{ steps.fixture.outputs.sha }}
       - name: Start preinstalled Chromium on the isolated runner
         run: node tools/ci/isolated-browser.mjs start
+      - name: Verify all three exact-base client variants
+        if: steps.fixture.outputs.mode == 'ci-fixture'
+        run: node tests/releaseops/variants.mjs
+      - name: Seal CI-only checksums without certifying the failed base CI
+        if: steps.fixture.outputs.mode == 'ci-fixture'
+        run: node tools/deploy/build-ci-fixture.mjs seal
+        env:
+          FIXTURE_SHA: ${{ steps.fixture.outputs.sha }}
       - run: node tools/deploy/isolated.mjs
         env:
           RELEASE_SHA: ${{ steps.fixture.outputs.sha }}
           CANDIDATE_RUN_ID: ${{ steps.fixture.outputs.run }}
+          CI_VALIDATION_FIXTURE: ${{ steps.fixture.outputs.mode == 'ci-fixture' && '1' || '0' }}
+          FIXTURE_SHA: ${{ steps.fixture.outputs.sha }}
       - name: Inject observer loss and require Results and Rematch after the warning
         run: node tests/releaseops/resume-warning-browser.mjs
+        env:
+          CI_VALIDATION_FIXTURE: ${{ steps.fixture.outputs.mode == 'ci-fixture' && '1' || '0' }}
+          FIXTURE_SHA: ${{ steps.fixture.outputs.sha }}
       - name: Stop isolated browser service
         if: always()
         run: node tools/ci/isolated-browser.mjs stop
@@ -150,6 +170,8 @@ jobs:
           path: |
             artifacts/isolated-validation.json
             artifacts/resume-warning-fixture.json
+            artifacts/variant-smoke.json
+            artifacts/candidate/manifest.json
           retention-days: 30
   combat:
     needs: quick

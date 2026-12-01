@@ -1,0 +1,25 @@
+{
+  "scope": "deterministic synthetic Timeline lifecycle reproduction, before any Timeline runtime change",
+  "status": "FAIL",
+  "snapshots": [
+    {"tick": 60, "life": 1, "receivedAtMs": 850},
+    {"tick": 63, "life": 1, "receivedAtMs": 900},
+    {"tick": 66, "life": 1, "receivedAtMs": 950},
+    {"tick": 69, "life": 2, "receivedAtMs": 1000}
+  ],
+  "event": {"kind": "hit", "tick": 69, "sourceLife": 2, "targetLife": 2, "confirmed": true, "receivedAtMs": 1000},
+  "expected": {"retainedBeforeEvent": 1, "visibleAtNewLife": 1},
+  "observed": {
+    "frameAt1003Ms": {"renderTick": 64.68, "actorLife": 1, "retainedEffects": 0},
+    "frameAt1100Ms": {"renderTick": 70.5, "actorLife": 2, "visibleEffects": 0}
+  },
+  "finding": "An interpolated old life removes a fresh future-tick FX for the latest authority life. This reproduces independently of rAF, network jitter, GPU or test waits. It is distinct from the CPU6 stress contact-expiry failures.",
+  "fixValidation": {
+    "status": "PASS",
+    "passed": 9,
+    "failed": 0,
+    "elapsedMs": 192.4469,
+    "command": "node --test tests/unit/closure3581-timeline.test.mjs tests/unit/contact-clock.test.mjs tests/unit/smooth358-timeline.test.mjs",
+    "preserved": ["event tick and coordinates", "no mismatched-life output", "240ms contact freshness", "expired event removal", "newer authority life invalidation"]
+  }
+}
