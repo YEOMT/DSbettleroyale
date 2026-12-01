@@ -1,9 +1,10 @@
-import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {chromium} from 'playwright';
-import {createGameServer} from '../../dist/server/main.js';
-import WebSocket from 'ws';
-const m=JSON.parse(fs.readFileSync('artifacts/candidate/manifest.json')),report=[],browser=await chromium.launch({headless:true,...(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{})});
+import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';import {createRequire} from 'node:module';import {pathToFileURL} from 'node:url';
+import {launchIsolatedBrowser} from '../../tools/deploy/isolated-browser.mjs';
+const candidate=path.resolve(process.env.CANDIDATE_DIR||'artifacts/candidate'),req=createRequire(candidate+'/ops/package.json'),{chromium}=req('playwright'),WebSocket=req('ws');
+const {createGameServer}=await import(pathToFileURL(candidate+'/production/server/main.js'));
+const m=JSON.parse(fs.readFileSync(candidate+'/manifest.json')),report=[],browser=await launchIsolatedBrowser(chromium);
 try{for(const name of ['staging','production','pages']){
- const t=performance.now(),c=m.targets[name],dir=path.resolve('artifacts/candidate/'+name+(name==='pages'?'':'/client'));
+ const t=performance.now(),c=m.targets[name],dir=path.join(candidate,name+(name==='pages'?'':'/client'));
  const app=await createGameServer({port:0,hostSecret:'test-host',adminSecret:'test-admin',origins:[]});
  const web=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let rel=url.pathname;if(!rel.startsWith(c.base)){res.writeHead(404);res.end();return;}rel=rel.slice(c.base.length)||'index.html';const f=path.resolve(dir,rel);if(!f.startsWith(dir+path.sep)||!fs.existsSync(f)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',f.endsWith('.js')?'application/javascript':f.endsWith('.css')?'text/css':f.endsWith('.json')?'application/json':'text/html');res.end(fs.readFileSync(f));});
  await new Promise(r=>web.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+web.address().port;app.config.origins.push(origin);

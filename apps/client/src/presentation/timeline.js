@@ -84,7 +84,15 @@ export class Timeline{
   const frameActors=this.frameActors;frameActors.clear();if(this.effects.length)for(const a of actors)frameActors.set(a.id,a);
   this.effects=this.effects.filter(e=>{
    const target=frameActors.get(e.targetId),source=frameActors.get(e.sourceId);
-   if(target&&e.geometry?.targetLife!=null&&target.lifeSeq!==e.geometry.targetLife||source&&e.geometry?.lifeSeq!=null&&source.lifeSeq!==e.geometry.lifeSeq)return false;
+   const targetLife=e.geometry?.targetLife,sourceLife=e.geometry?.lifeSeq;
+   const targetMismatch=target&&targetLife!=null&&target.lifeSeq!==targetLife,sourceMismatch=source&&sourceLife!=null&&source.lifeSeq!==sourceLife;
+   if(targetMismatch||sourceMismatch){
+    // Buffered old actors cannot retire an event accepted for the newest life.
+    // Keep it hidden until its tick; the existing freshness/expiry gates below
+    // still apply, and an actually newer authority life always invalidates it.
+    const newest=indexes(this,last).actors;
+    if(this.renderTick>=e.tick||targetMismatch&&(target.lifeSeq>targetLife||newest.get(e.targetId)?.lifeSeq!==targetLife)||sourceMismatch&&(source.lifeSeq>sourceLife||newest.get(e.sourceId)?.lifeSeq!==sourceLife))return false;
+   }
    // A busy first paint must not discard a newly received confirmed contact.
    // Only its display clock is adjusted, once; server tick/position and all
    // attack/warning timings remain authoritative. Old/replayed FX never renew.

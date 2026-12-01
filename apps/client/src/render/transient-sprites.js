@@ -9,7 +9,7 @@ export class TransientSprites {
  take(texture){
   const sprite=this.free.pop()||new Sprite(texture);
   sprite.texture=texture;sprite.anchor.set(.5);sprite.position.set(0,0);sprite.scale.set(1);sprite.skew.set(0,0);sprite.pivot.set(0,0);sprite.rotation=0;
-  sprite.alpha=1;sprite.tint=0xffffff;sprite.blendMode='normal';sprite.visible=true;sprite.renderable=true;
+  sprite.alpha=1;sprite.tint=0xffffff;sprite.blendMode='inherit';sprite.visible=true;sprite.renderable=true;
   return sprite;
  }
  release(sprite){

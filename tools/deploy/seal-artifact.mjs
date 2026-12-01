@@ -1,5 +1,6 @@
 import fs from 'node:fs';import path from 'node:path';import {createHash} from 'node:crypto';import {execFileSync} from 'node:child_process';
 const root='artifacts/candidate',m=JSON.parse(fs.readFileSync(root+'/manifest.json'));
+if(m.ciFixture||m.fixtureChecks||m.status==='CI_FIXTURE_NOT_DEPLOYABLE')throw Error('CI_FIXTURE_NOT_DEPLOYABLE');
 if(m.sourceDirty)throw Error('DIRTY_FIXTURE_NOT_DEPLOYABLE');
 for(const target of ['production','staging'])m.images[target]=execFileSync('docker',['image','inspect','--format','{{.Id}}',`dsbr-${target}:${m.releaseId}`],{encoding:'utf8'}).trim();
 if([...m.checks.quick.results,...m.checks.targeted.results].some(r=>r.status!=='PASS'))throw Error('REQUIRED_CHECK_FAILED');

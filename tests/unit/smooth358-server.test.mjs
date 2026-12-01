@@ -14,7 +14,7 @@ test('farm tuple encoding preserves selected rows, order, UTF-8, fields and priv
  }
 });
 
-test('shared farm tuples serialize once per snapshot and changes never reuse a previous frame',()=>{
+test('native farm encoding preserves recipient updates without a cross-frame cache',()=>{
  let calls=0;const row=[1,10,20,100,'xp',48];Object.defineProperty(row,'toJSON',{value(){calls++;return Array.from(this);}});
  const teacher={actors:[],shots:[],farm:{r:1,b:[row],x:[]}};
  for(let snapshot=0;snapshot<5;snapshot++){
@@ -26,7 +26,7 @@ test('shared farm tuples serialize once per snapshot and changes never reuse a p
    assert.equal(message.payload.farm.b[0][3],100-snapshot);assert.equal(message.payload.farm.r,snapshot);
    assert.equal(message.payload.self.lifeSeq,snapshot);assert.equal(message.connectionEpoch,snapshot+1);
   }
-  assert.equal(calls-before,1,'one serialization instead of 30 repeated tuples');
+  assert.equal(calls-before,30,'native JSON path per recipient after measured v35.8 cache rollback');
  }
 });
 

@@ -79,6 +79,7 @@ def memory_status():
         result['psi']={line.split()[0]:{k:float(v) for k,v in (item.split('=') for item in line.split()[1:])} for line in pathlib.Path('/proc/pressure/memory').read_text().splitlines()}
     return result
 def validate_isolated(receipt,manifest,digest):
+    if manifest.get('ciFixture') or manifest.get('fixtureChecks') or manifest.get('status')=='CI_FIXTURE_NOT_DEPLOYABLE':raise RuntimeError('CI_FIXTURE_NOT_DEPLOYABLE')
     if receipt.get('schema')!=1 or receipt.get('kind')!='github-actions-isolated-docker' or receipt.get('status')!='PASS' or receipt.get('oomKilled') is not False or receipt.get('verifiedWorkflow')!='.github/workflows/promote.yml':raise RuntimeError('UNTRUSTED_ISOLATED_RECEIPT')
     if receipt.get('releaseId')!=manifest['releaseId'] or receipt.get('manifestSha256')!=digest or receipt.get('imageId')!=manifest['images']['production']:raise RuntimeError('ISOLATED_CANDIDATE_MISMATCH')
     fingerprint(receipt.get('fingerprint',{}),manifest['fingerprint'])
@@ -154,6 +155,7 @@ class Host:
     def bundle(self,release):
         if not re.fullmatch('[0-9a-f]{40}',release):raise RuntimeError('INVALID_RELEASE')
         folder=self.root/'releases'/release;m=read(folder/'manifest.json')
+        if m.get('ciFixture') or m.get('fixtureChecks') or m.get('status')=='CI_FIXTURE_NOT_DEPLOYABLE':raise RuntimeError('CI_FIXTURE_NOT_DEPLOYABLE')
         if m['releaseId']!=release or m['sourceSha']!=release:raise RuntimeError('ARTIFACT_IDENTITY')
         for f,digest in m['checksums'].items():
             path=(folder/f).resolve()
