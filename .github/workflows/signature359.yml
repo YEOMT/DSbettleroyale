@@ -16,6 +16,10 @@ concurrency:
 jobs:
   identity:
     runs-on: ubuntu-24.04
+    # Use the regular Chromium compositor, not the separate legacy headless shell.
+    # Same Chromium version, viewport, quality, deadlines and assertions.
+    env:
+      PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
     # Two exact builds where compare=true; every child remains bounded at8min.
     timeout-minutes: 16
     container: mcr.microsoft.com/playwright:v1.56.1-noble

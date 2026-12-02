@@ -430,7 +430,9 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 - Draft PR31 HEAD4cf33488 pushed. Local Pixi balanced15×2×3 PASS76.386s. First mandatoryCI46859273163 21PASS/1scopeSKIP incl required-checks; v3555PASS; v35717PASS/2FAIL (shortwall/AMPLIFY window on softwareGPU). IdentityCI46859273373 11PASS/7FAIL: capture teardown infrastructure errors and actual contact observations missing on both baseline/candidate. Preserve raw outcomes.
 - A/B46859273166 all30matches functionalPASS; performancePARTIAL. WeightedCPU Canvas20 204.17→214.79,Pixi20 168.92→199.63,Pixi30 214.80→214.49ms/s; per-windowCPU+47.2/+38.4%, Pixi30heap+79.1%, frame/input tails unresolved. Full measurements and cause limits in docs/v35-9/evidence and performance-analysis.md. No server/gameplay source changes.
 - Test-only ordered batch latency, strict launch provenance, async bounded PNG and context-before-browser video flush fixes;6unitPASS0.120s. Exactb2/candidate Pixi balanced5×2×3 diagnostic bothPASS36.856/37.360s incl media. CorrectedCPU6+lag CanvasFAIL63.490s contact/PixiPASS74.759s; overallPARTIAL, priorbadinjectorFAILs preserved asINFRA_FAILURE. Final followupCI pending; no test deadline/quality/expiry relaxed.
-# v35.9 PR #31 최종 안정화 후속
+
+## v35.9 PR #31 최종 안정화 후속
 
 기준6c9685e의 점령 HUD를 RO 전달 전후 한 프레임 지연 없이 배치하도록 수정했다. 실제 Pixi 데스크톱·모바일 전환/크기 변경/재경기 검사 PASS31.577초, 집중11개 PASS1.274초, 쌍 빌드 PASS(Vite18.61초). 로컬 Quick300.032초 TIMEOUT은 보존한다. 접촉 연출 누락은 여전히 FAIL이며 기존 만료/생명/품질 규칙은 유지한다. 동일20/30인5경기 A/B에 구간별 inputApply 및 fixture pause, 기존 CPU/retained-allocation 계측을 추가한다. 새 CI/Identity/회귀/A/B는 실행 대기이며 최종 판정은 PR #31에 기록한다. 상세 [안정화 기록](v35-9/stability.md). main/운영 배포 없음.
-
+- c2c780d 필수 CI21PASS/1scopeSKIP, v3544PASS/v3555PASS. Identity14PASS/4FAIL, v35715PASS/4FAIL(30인 후보PASS/기준REMATCH응답FAIL 포함). 20/30인5경기 A/B30경기 기능PASS·성능PARTIAL. 새 input window는 큰 누적 tail의 fixture suspend 중첩을 확인했고 live100ms 초과0. GC 후 Pixi30heap22.21→22.41MiB; CPU330.89→360.73ms/s 등 악화는 보존.
+- 같은 실패 장면 실제 Intel GPU low first/high second 각각10장면 PASS72.838/60.304초. 동일 Chromium141+SwiftShader의 정식 new headless high second10장면 PASS85.348초. 실행 경로만 Pixi 집중 CI에서 전환하며 시간/품질/인원/assertion/수명은 그대로다. 관련 YAML/계약/불변14PASS0.405초. 새 HEAD 전체 결과 대기, 게임의 저FPS 개선으로 주장하지 않음.

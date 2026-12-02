@@ -18,6 +18,8 @@ concurrency:
 jobs:
   paired:
     runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
     timeout-minutes: 15
     container: mcr.microsoft.com/playwright:v1.56.1-noble
     strategy:

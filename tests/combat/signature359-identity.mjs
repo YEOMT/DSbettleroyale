@@ -12,6 +12,8 @@ const desktop={width:1024,height:720},mobile={width:800,height:520};
 if(capture){process.env.COMBAT_VIDEO_DIR=dir+'/video';fs.mkdirSync(process.env.COMBAT_VIDEO_DIR,{recursive:true});}
 const report={status:'FAIL',label,renderer,quality,group,selected:scenes.map(s=>s.id),rows:[],environment:{browser:process.env.PLAYWRIGHT_CHANNEL||'chromium',built:process.env.LOAD_BUILT==='1',desktop,mobile,physicalDevices:false,cpuThrottle:lag?6:1,orderedReceiveDelay:lag?[25,110,40,160]:[],captureAddsReadbackCost:capture},scope:'manually stepped exact-contact real-browser fixture; continuous30-player performance is a separate suite'};
 const h=await auditHarness({players:2,renderer,quality,mode:'solo',viewport:desktop,studentContext:{viewport:mobile,hasTouch:true,isMobile:true}});
+report.environment.browserVersion=h.browser.version();
+report.environment.browserMode=process.env.PLAYWRIGHT_CHANNEL==='chromium'?'chromium-new-headless':process.env.PLAYWRIGHT_CHANNEL||'chromium-headless-shell';
 let pages=[],authority=()=>null;
 try{
  const bot=h.clients.shift(),context=await h.browser.newContext({viewport:desktop,hasTouch:true,...(capture?{recordVideo:{dir:dir+'/video',size:desktop}}:{})});h.contexts.push(context);
@@ -21,6 +23,7 @@ try{
  const w=h.room.world,g=w.game,R=w.BRRework,ps=g.participants,v=(x,y=1200)=>new w.Vec2(x,y);
  authority=()=>({tick:g.frame,actors:ps.map((p,index)=>({index,abilityId:p.ability.id,x:p.pos.x,y:p.pos.y,hp:p.hp,life:p.lifeSeq,stun:p.stunned,firedAttack:p.firedAttackSeq,firedSkill:p.firedSkillSeq})),entities:g.rw?.entities?.map(e=>({kind:e.kind,dead:e.dead})),fault:h.room.lastFault});
  for(const page of pages){await page.waitForFunction(async()=>{const a=window.auditApp;return a.renderer.enabled&&a.timeline.samples.length>0;});await installSignatureObserver(page,{capture,lag});assert.equal(await page.evaluate(()=>!!m.renderer.pixi),renderer==='pixi','no fallback renderer');}
+ report.environment.graphics=await Promise.all(pages.map(page=>page.evaluate(()=>{const r=m.renderer,gl=r.app?.renderer?.gl,e=gl?.getExtension('WEBGL_debug_renderer_info');return {size:[r.canvas.width,r.canvas.height],renderer:e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL),attributes:gl?.getContextAttributes()};})));
  async function ticks(n){for(let i=0;i<n;i++){
   batchFixture(h.room,()=>stepWorld(w));if(i%3!==2&&i!==n-1)continue;h.publish();await delay(55);
   // Identical to the existing exact-contact identity harness. Do not consume

@@ -13,6 +13,8 @@ const dir=(process.env.SMOOTH358==='1'?'artifacts/v35-8/live-':overdrive357?'art
 process.env.POLISH_DIAGNOSTICS='1';
 const traceActions=process.env.POLISH_ACTION_TRACE==='1';
 const h=await auditHarness({players,renderer,quality,mode,viewport:{width:844,height:640},studentContext:{hasTouch:true},initScript:lifetimeProbe,serverProcess:true});let timer,attackLoad=false;
+report.environment.browserVersion=h.browser.version();
+report.environment.browserMode=process.env.PLAYWRIGHT_CHANNEL==='chromium'?'chromium-new-headless':process.env.PLAYWRIGHT_CHANNEL||'chromium-headless-shell';
 const stats=a=>{a=a.slice().sort((a,b)=>a-b);return {n:a.length,p50:a[Math.floor((a.length-1)*.5)]||0,p95:a[Math.floor((a.length-1)*.95)]||0,p99:a[Math.floor((a.length-1)*.99)]||0,max:a.at(-1)||0,over100:a.filter(x=>x>100).length,over200:a.filter(x=>x>200).length};};
 try{
  const bot=h.clients.pop(),context=await h.browser.newContext({viewport:{width:390,height:844},hasTouch:true});await context.addInitScript(lifetimeProbe);await context.addInitScript(browserTransportProbe);await context.addInitScript(token=>sessionStorage.setItem('dsbr-resume',token),bot.session.token);await context.route(/dropbox/,r=>r.abort());const dead=await context.newPage();dead.on('pageerror',e=>h.errors.push(e.message));await dead.goto(h.url+'/?renderer='+renderer);await dead.locator('#br-student-wait').waitFor();await bot.close();const pages=[h.host,h.student,dead];

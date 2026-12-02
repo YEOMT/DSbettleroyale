@@ -42,3 +42,29 @@ Pixi A/B에는 기존1ms CPU/512KiB retained-allocation profiler를 동일하게
 - 실물 태블릿/모바일, 분리된 장비, AWS 장시간: NOT_RUN.
 
 점령 HUD 외에 접촉 누락과 Pixi 성능 위험이 아직 남아 있다. Draft 유지, 전체 안정화 완료 또는 정식 배포 준비 완료로 선언하지 않는다.
+
+## c2c780d CI 및 실행 환경 분리
+
+- 필수46888986859: **21 PASS / 범위 SKIPPED1**, required-checks 및 isolated-release 포함. Quick 및 Targeted도 PASS. 로컬 Quick TIMEOUT을 이 성공으로 삭제하지 않는다.
+- v35.4 46888986685:4/4 PASS, v35.5 46888986731:5/5 PASS.
+- Signature46888986786: **14 PASS /4 FAIL**. Pixi balanced first/second, low first, high second. 실제 수신 후 짧은 접촉 첫 frame을 놓침. 일부 기준 버전도 실패. 취소/timeout0.
+- v35.7 46888986651: **15 PASS /4 FAIL**. Pixi balanced 반사, low/high AMPLIFY, 기존 v35.6 기준30인3경기 RESULTS에서 REMATCH 응답 timeout. 같은30인 후보는3경기 PASS. 실패를 범위 제외하거나 기준을 최신으로 바꾸지 않는다.
+- A/B46888986629:세 환경 기준/후보 각5경기 **총30경기 기능 PASS**, 성능 **PARTIAL**.
+
+새 계측에서 Pixi30 inputApply의 기존 누적 p99는 기준1100.43/후보1150.41ms지만 실제 R3 전투 구간 p99는18.93/32.02ms다.100ms 이상 준비 구간 표본은 시험 전용 suspend와 겹쳤으며 전투 구간100ms 이상 표본은0이다. 해당 실행의 큰 누적 꼬리는 fixture 준비에 귀속할 수 있다. 이전 실행 또는 실물 지연 전체가 해결됐다는 뜻은 아니다.
+
+|환경|CPU ms/s 기준→후보|기능|성능|
+|---|---:|---|---|
+|Canvas20|276.42→276.28|5경기씩 PASS|PARTIAL|
+|Pixi20|261.72→245.40|5경기씩 PASS|PARTIAL|
+|Pixi30|330.89→360.73|5경기씩 PASS|PARTIAL|
+
+Pixi에는 동일 sampling profiler가 켜져 있으므로 이전 비계측 CPU 수치와 직접 개선율을 계산하지 않는다. Pixi30의 서버 상위 표본은 writev, JSON 직렬화, Buffer 작업과 GC이며 몸체 코드는 서버에 없다. 각 브라우저의 actorBody 전체 비용은8초 구간 약2.1~13.2ms, 한 호출 최대4.7ms였다. 수백ms compositor/프레임 지연을 새 몸체 곡선만으로 설명할 수 없다. R5 후보 GC166.15ms(기준93.16), host draw p9943.6ms(28.5), 학생 frame gap p99725.5ms(633) 악화도 남는다.
+
+다섯 경기 후 GC heapUsed: Pixi20 기준21.29/후보21.61MiB, Pixi30 기준22.21/후보22.41MiB. 큰 경기 중 heap 차이를 그대로 지속 보유 누수로 해석할 수 없다. 다만 fixture weak-reference 관측에는 양쪽3world/3game이 남으며, 이것만으로 누수 부재를 선언하지 않는다. 모든 명시적 경기 자원/입력/송신 큐는0이다.
+
+동일 실패 장면을 로컬 Intel Iris Xe GPU/Edge에서1회씩 실행: low first10장면 PASS72.838초, high second10장면 PASS60.304초. 이것으로 SwiftShader CI FAIL을 대체하지 않는다.
+
+추가로 **같은 Chromium141, 같은 SwiftShader, 같은high second10장면/3화면**에서 정식 Chromium new headless 경로만 비교했다. 기존 headless shell FAIL(1장면 후125.931초)과 달리10장면 PASS85.348초였다. [Playwright의 공식 new headless 선택](https://playwright.dev/docs/browsers#chromium-new-headless-mode)을 사용해 Pixi 집중 CI만 `PLAYWRIGHT_CHANNEL=chromium`으로 통일한다. quality/해상도/인원/시간/모든 assertion은 그대로다. 이는 CI 실행기 경로 변경이며 게임의 저FPS 동작이 개선됐다는 주장이 아니다. Canvas와 이미 통과한 필수 전투 CI의 실행 경로는 유지한다.
+
+이 환경 변경 후 새 전체 Identity/기존 관련 회귀/동일20·30인5경기 A/B 결과는 PR 본문에 이어 기록한다. renderer/브라우저 버전/mode/실제 context 속성도 결과에 남긴다. 실패했던 모든 실행은 보존하며 전체 통과 전에는 완료로 표시하지 않는다.
