@@ -35,6 +35,7 @@ jobs:
       - run: node tools/ci/signature359-identity.mjs ${{ matrix.renderer }} ${{ matrix.quality }} ${{ matrix.group }}
         env:
           SIGNATURE_COMPARE: ${{ (matrix.renderer == 'canvas' && matrix.quality == 'low' || matrix.renderer == 'pixi' && matrix.quality == 'balanced') && '1' || '0' }}
+          SIGNATURE_TRACE: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

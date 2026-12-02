@@ -10,6 +10,7 @@ export const signatureOverlays=Object.freeze([
  'tests/combat/recovery356-live.mjs','tests/combat/recovery356-browser-meter.mjs',
  'tests/combat/recovery357-probe.mjs','tests/combat/transport-probe.mjs','tests/combat/delivery-probe.mjs',
  'tests/combat/recovery356-profiler.mjs','tests/v35-7/scenario.mjs','tests/combat/polish354-authority.mjs',
+ 'tests/combat/input-window-probe.mjs',
 ]);
 const measuredResources=['sprites','textures','labels','poses','effects','pooledSprites','samples','pending'];
 const signatureMetrics=['eventEnvelopesPerSecond',...['host','student','secondStudent'].flatMap(role=>measuredResources.map(key=>role+'_'+key))];

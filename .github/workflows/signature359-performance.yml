@@ -38,6 +38,11 @@ jobs:
         env:
           POLISH_PLAYERS: ${{ matrix.players }}
           POLISH_ROUNDS: '5'
+          # Same opt-in diagnostic cost in A and B. Explicit GC occurs only
+          # after the fifth rematch, never inside a measured combat window.
+          RECOVERY356_PROFILE: ${{ matrix.renderer == 'pixi' && '1' || '0' }}
+          LOAD_MEMORY_DIAGNOSTIC: '1'
+          NODE_OPTIONS: '--expose-gc'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

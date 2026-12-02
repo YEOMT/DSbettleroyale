@@ -77,7 +77,7 @@ try{
     }
    }
    if(kind==='skill'&&scene.nonDamaging){assert.equal(hits.length,0,'non-damaging utility never invents HP hurt');assert.equal(hurt.length,0);}
-   return {role,launch,draws,contacts:r.contacts,confirmedHits:hits.map(e=>({tick:e.serverTick,amount:e.data.amount,absorbed:e.data.geometry.absorbed,style:e.data.style,life:e.data.geometry.lifeSeq,targetLife:e.data.geometry.targetLife})),hurt,received:r.events.length,frames:r.frames.length,captures:r.captures,shots:r.frames.flatMap(f=>f.shots).filter(s=>s.owner===a.remoteId).slice(0,150)};
+   return {role,launch,draws,contacts:r.contacts,confirmedHits:hits.map(e=>({tick:e.serverTick,amount:e.data.amount,absorbed:e.data.geometry.absorbed,style:e.data.style,life:e.data.geometry.lifeSeq,targetLife:e.data.geometry.targetLife})),hurt,received:r.events.length,frames:r.frames.length,captures:r.captures,scheduling:r.scheduling,longTasks:r.longTasks,shots:r.frames.flatMap(f=>f.shots).filter(s=>s.owner===a.remoteId).slice(0,150)};
   });
   if(kind==='attack')assert.ok(b.hp<hp,'basic attack really damages victim');
   if(kind==='skill'&&!scene.nonDamaging)assert.ok(b.hp<hp,`${scene.id}: real skill damage`);
@@ -88,7 +88,7 @@ try{
  await h.command('END');await h.command('REMATCH');
  report.rematch=[];for(const page of pages){await page.waitForFunction(()=>m.ui.room.phase==='LOBBY'&&!m.renderer.enabled);const resources=await page.evaluate(()=>({poses:['active','hurts','walls','contacts','fired','hurtLedger','wallLedger','contactLedger','outputs'].reduce((n,k)=>n+(m.renderer.poses[k]?.size||0),0),sprites:m.renderer.sprites.size,textures:m.renderer.textures.size,effects:m.timeline.effects.length,samples:m.timeline.samples.length,pool:m.renderer.transientSprites.free.length}));assert.ok(Object.values(resources).every(n=>n===0),JSON.stringify(resources));report.rematch.push(resources);}
  assert.deepEqual(h.errors,[]);assert.equal(report.rows.length,scenes.length*2);report.status='PASS';
-}catch(error){report.error=error.stack;report.authority=authority();report.failedViews=await Promise.all(pages.map(p=>p.evaluate(()=>({events:signatureObserved.events.slice(-30),draws:signatureObserved.draws.slice(-30),accepted:signatureObserved.accepted.slice(-20),contacts:signatureObserved.contacts,captureErrors:signatureObserved.captureErrors,effectTrace:signatureObserved.effectTrace,frames:signatureObserved.frames.slice(-20)})).catch(()=>null)));process.exitCode=1;}
+}catch(error){report.error=error.stack;report.authority=authority();report.failedViews=await Promise.all(pages.map(p=>p.evaluate(()=>({events:signatureObserved.events.slice(-30),draws:signatureObserved.draws.slice(-30),accepted:signatureObserved.accepted.slice(-20),contacts:signatureObserved.contacts,captureErrors:signatureObserved.captureErrors,effectTrace:signatureObserved.effectTrace,frames:signatureObserved.frames.slice(-20),scheduling:signatureObserved.scheduling,longTasks:signatureObserved.longTasks})).catch(()=>null)));process.exitCode=1;}
 finally{
  report.functionalStatus=report.status;report.errors=h.errors;
  const videos=pages.flatMap((page,role)=>page.video()?[{role:['attacker','opponent','host'][role],video:page.video()}]:[]);

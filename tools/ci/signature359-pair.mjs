@@ -47,7 +47,7 @@ try{
   report.builds??=[];report.builds.push({label:version.label,...release});
   if(report.builds.length===2)for(const key of ['protocolVersion','contentHash','engineRevision'])if(release[key]!==report.builds[0][key])throw Error('GAMEPLAY_FINGERPRINT_CHANGED '+key);
   const result=run(version.label,version.cwd,['tests/combat/recovery356-live.mjs',version.label,renderer,quality],{
-   SMOOTH358:'1',OVERDRIVE357:'1',CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',POLISH_ACTION_TRACE:'1',
+   SMOOTH358:'1',OVERDRIVE357:'1',CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',POLISH_ACTION_TRACE:'1',SIGNATURE_INPUT_WINDOWS:'1',
    POLISH_PLAYERS:String(players),POLISH_ROUNDS:String(rounds),POLISH_RUN_TAG:tag,
   });
   const dir=path.join(version.cwd,'artifacts/v35-8',name(version.label));

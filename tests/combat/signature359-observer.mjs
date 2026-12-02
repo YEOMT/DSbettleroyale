@@ -17,14 +17,23 @@ export function installOrderedReceiveDelay({net=globalThis.auditApp.net,now=()=>
   schedule(()=>{dispatching=true;try{receive(message);}finally{dispatching=false;}},Math.max(0,due-now()));
  };
 }
-export async function installSignatureObserver(page,{capture=false,lag=false}={}){
+export async function installSignatureObserver(page,{capture=false,lag=false,trace=process.env.SIGNATURE_TRACE==='1'}={}){
  if(lag){const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:6});}
+ if(trace)await page.waitForFunction(()=>!!auditApp.renderer.frameTurn);
  await page.evaluate(installSignatureCaptureQueue);
- await page.evaluate(async({capture,lag})=>{
+ await page.evaluate(async({capture,lag,trace})=>{
   window.m=await import('/src/main.js');const r=m.renderer;
   const push=(array,row,cap)=>{array.push(row);if(array.length>cap)array.shift();};
   window.signatureObserved={events:[],draws:[],contacts:[],frames:[],accepted:[],captures:[],captureErrors:[],effectTrace:[],caseKey:'',captureBins:[],capturePending:null};
   const o=signatureObserved;
+  if(trace){
+   o.scheduling=[];o.longTasks=[];
+   new PerformanceObserver(list=>{for(const e of list.getEntries())push(o.longTasks,{at:e.startTime,ms:e.duration},120);}).observe({type:'longtask',buffered:true});
+   const turn=r.frameTurn,request=turn.request.bind(turn),deliver=turn.deliver.bind(turn),frame=r.frame.bind(r);
+   turn.request=()=>{push(o.scheduling,{kind:'request',at:performance.now()},180);return request();};
+   turn.deliver=ticket=>{push(o.scheduling,{kind:'deliver',at:performance.now()},180);return deliver(ticket);};
+   r.frame=t=>{push(o.scheduling,{kind:'frame',at:performance.now(),timestamp:t},180);return frame(t);};
+  }
   m.net.addEventListener('event',e=>push(o.events,{...e.detail,receivedAt:performance.now()},600));
   const accept=r.poses.accept.bind(r.poses);
   r.poses.accept=(event,actors,now)=>{accept(event,actors,now);const id=event.data?.owner||event.data?.sourceId;
@@ -54,9 +63,9 @@ export async function installSignatureObserver(page,{capture=false,lag=false}={}
    const result=sample(...args);if(before.length)push(o.effectTrace,{at,renderTick:result.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,before,visible:result.effects.filter(e=>e.kind==='hit').map(e=>({id:e.id,firstVisibleAt:e.firstVisibleAt,displayTick:e.displayTick})),retained:m.timeline.effects.filter(e=>e.kind==='hit').map(e=>e.id)},100);return result;
   };
   r.draw=(view,t)=>{const start=performance.now();draw(view,t);
-   push(o.frames,{tick:view.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,ms:performance.now()-start,shots:view.shots.map(s=>({id:s.id,owner:s.owner,life:s.life,kind:s.kind,actionKind:s.actionKind,actionSeq:s.actionSeq,start:s.start,returned:s.returned,dx:s.dx,dy:s.dy})),effects:view.effects.map(e=>({kind:e.kind,style:e.style,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife}))},160);
+   push(o.frames,{at:start,tick:view.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,ms:performance.now()-start,shots:view.shots.map(s=>({id:s.id,owner:s.owner,life:s.life,kind:s.kind,actionKind:s.actionKind,actionSeq:s.actionSeq,start:s.start,returned:s.returned,dx:s.dx,dy:s.dy})),effects:view.effects.map(e=>({kind:e.kind,style:e.style,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife}))},160);
    if(o.capturePending){const captureRow=o.capturePending;o.capturePending=null;signatureCaptureQueue.enqueue(r.canvas,captureRow,o.captures,o.captureErrors);}
   };
- },{capture,lag});
+ },{capture,lag,trace});
  if(lag)await page.evaluate(installOrderedReceiveDelay);
 }
