@@ -1,0 +1,47 @@
+name: v35.9 signature identity
+on:
+  pull_request:
+    paths:
+      - 'apps/client/**'
+      - 'tests/combat/signature359*.mjs'
+      - 'tests/unit/signature359*.test.mjs'
+      - 'tools/ci/signature359-identity.mjs'
+      - '.github/workflows/signature359.yml'
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: signature359-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    # Two exact builds where compare=true; every child remains bounded at8min.
+    timeout-minutes: 16
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [canvas, pixi]
+        quality: [low, balanced, high]
+        group: [first, second, third]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/ci/signature359-identity.mjs ${{ matrix.renderer }} ${{ matrix.quality }} ${{ matrix.group }}
+        env:
+          SIGNATURE_COMPARE: ${{ (matrix.renderer == 'canvas' && matrix.quality == 'low' || matrix.renderer == 'pixi' && matrix.quality == 'balanced') && '1' || '0' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signature359-${{ matrix.renderer }}-${{ matrix.quality }}-${{ matrix.group }}-${{ github.sha }}
+          path: |
+            artifacts/v35-9/identity-pair-*/comparison.json
+            artifacts/v35-9/identity-pair-*/*.log
+            artifacts/v35-9/identity-pair-*/frames.html
+            artifacts/v35-9/identity-pair-*/identity-*/
+          retention-days: 30

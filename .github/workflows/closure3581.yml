@@ -1,13 +1,7 @@
 name: v35.8.1 stability closure
 on:
-  pull_request:
-    paths:
-      - 'apps/client/**'
-      - 'apps/server/**'
-      - 'tests/combat/**'
-      - 'tools/ci/closure3581*.mjs'
-      - 'tests/unit/closure3581-comparison.test.mjs'
-      - '.github/workflows/closure3581.yml'
+  # Historical three-version closure comparison is manual, with its complete
+  # matrix and assertions preserved. Current PRs use the exact-base v35.9 pair.
   workflow_dispatch: null
 permissions:
   contents: read

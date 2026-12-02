@@ -1,7 +1,7 @@
 name: v35.8 production-baseline comparison
 on:
-  pull_request:
-    paths: ['apps/client/**', 'apps/server/**', 'tests/combat/recovery356-live.mjs', 'tools/ci/recovery356-pair.mjs', '.github/workflows/smooth358.yml']
+  # Historical v35.7 production comparison remains available on demand.
+  # Current v35.9 PRs compare the exact v35.8.1 base instead.
   workflow_dispatch: null
 permissions:
   contents: read

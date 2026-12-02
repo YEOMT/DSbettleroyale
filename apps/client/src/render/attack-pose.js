@@ -1,4 +1,5 @@
 import {manifest} from '../../../../packages/content/src/manifest.js';
+import {signatureProfile,signatureForHit,signatureEnvelope} from './visual-signature.js';
 const abilities=new Map(manifest.roster.map(a=>[a.id,a.ability]));
 // CSS pixels, milliseconds, radians. These values only transform the emoji bitmap.
 const poses={
@@ -76,11 +77,11 @@ export class AttackPoses{
    const event={type:'SHOT_SPAWN',data:q,serverTick:q.start};this.accept(event,s.actors,now);onSpawn?.(event);
   }
  }
- entry(event,actor,family,life,id,now){
+ entry(event,actor,family,life,id,now,signature){
   const d=event.data,g=d.geometry,dx=Number(d.dx)||0,dy=Number(d.dy)||0,length=Math.hypot(dx,dy);
   return {family,life,id,dx:length?dx/length:0,dy:length?dy/length:0,born:now,tick:event.serverTick,
    kind:d.actionKind||g?.kind,seq:d.actionSeq||g?.seq,level:clamp(Math.round(d.impactLevel||1),1,4),
-   wave:{shift:0,squash:0},castId:g?.castId||d.id||'',lifeOfSource:g?.lifeSeq};
+   wave:{shift:0,squash:0,turn:0},signature:signature??signatureProfile(actor.abilityId,d.actionKind||g?.kind||'attack'),castId:g?.castId||d.id||'',lifeOfSource:g?.lifeSeq};
  }
  accept(event,actors,now){
   const d=event.data;if(!d)return;
@@ -98,7 +99,7 @@ export class AttackPoses{
    if(source?.alive&&source.lifeSeq===g.lifeSeq&&['heavy','slash','quick'].includes(family)&&
     !(last?.life===source.lifeSeq&&(last.key===contactKey||event.serverTick<last.tick))){
     bounded(this.contactLedger,source.id,{life:source.lifeSeq,key:contactKey,tick:event.serverTick});
-    if(!old||old.life!==source.lifeSeq||now-old.born>=85)bounded(this.contacts,source.id,{life:source.lifeSeq,born:now,tick:event.serverTick});
+    if(!old||old.life!==source.lifeSeq||now-old.born>=85)bounded(this.contacts,source.id,{life:source.lifeSeq,born:now,tick:event.serverTick,weight:signatureForHit(source.abilityId,d.style,g)?.hitWeight||1});
    }
    if(!(d.amount>0))return; // Pure shield absorption has its existing rim, never HP hurt.
   }
@@ -109,7 +110,7 @@ export class AttackPoses{
    if(!g.castId)return;
    const old=this.wallLedger.get(id);
    if(old?.life===life&&(old.castId===g.castId||event.serverTick<=old.tick))return;
-   const entry=this.entry(event,actor,'wall',life,id,now);
+   const entry=this.entry(event,actor,'wall',life,id,now,signatureProfile(actor.abilityId,'wall'));
    bounded(this.wallLedger,id,{life,castId:g.castId,tick:event.serverTick});bounded(this.walls,id,entry);return;
   }
   if(hit||reflect){
@@ -126,7 +127,12 @@ export class AttackPoses{
     bounded(this.hurtLedger,id,{life,key,tick:event.serverTick});return;
    }
    bounded(this.hurtLedger,id,{life,key,tick:event.serverTick});
-   bounded(this.hurts,id,this.entry(event,actor,hit?'hit':'reflection',life,id,now));return;
+   const source=hit&&actors.find(p=>p.id===d.sourceId&&p.lifeSeq===g.lifeSeq);
+   const signature=hit?(source?signatureForHit(source.abilityId,d.style,g):null):signatureProfile(actor.abilityId,'skill');
+   // Unknown/cull-hidden sources retain the neutral confirmed hit. Never bind
+   // incoming damage to the victim's own attack or a different source life.
+   const entry=this.entry(event,actor,hit?'hit':'reflection',life,id,now,signature);entry.signature=signature;
+   bounded(this.hurts,id,entry);return;
   }
   const kind=shot?d.actionKind:g.kind,seq=shot?d.actionSeq:g.seq;
   if(!['skill','attack'].includes(kind)||!seq)return;
@@ -151,10 +157,10 @@ export class AttackPoses{
   if(age<0)return null;
   s.shownAt??=now-Math.min(age,ms*.25);
   const u=Math.max(0,(now-s.shownAt)/ms);if(u>=1){map.delete(actor.id);return null;}
-  const wave=poseEnvelope(s.family,u,s.wave),px=s.family==='hit'?hitOffset[s.level]:profile[1];
+  const wave=s.signature&&s.family!=='reflection'?signatureEnvelope(s.signature,s.family,u,s.wave):poseEnvelope(s.family,u,s.wave),px=s.family==='hit'?hitOffset[s.level]:profile[1];
   s.shift=Math.min(Math.abs(px),actor.radius*zoom*.30)*Math.sign(px)*wave.shift;
   s.squash=(s.family==='hit'?hitSquash[s.level]:profile[3])*wave.squash;
-  s.rotation=(s.family==='hit'?.035*s.level:profile[2])*(s.dx||1)*wave.shift;
+  s.rotation=(s.family==='hit'?.035*s.level:profile[2]||.035)*(s.dx||1)*(s.signature&&s.family!=='reflection'?wave.turn:wave.shift);
   return s;
  }
  sample(actor,zoom,tick,now,reduced,low,host=false){
@@ -164,7 +170,7 @@ export class AttackPoses{
   if(contact){const t=(now-contact.born)/100;
    if(actor.lifeSeq<contact.life&&tick<contact.tick&&t<1){/* Wait for this life; the original100ms expiry still applies. */}
    else if(!actor.alive||contact.life!==actor.lifeSeq||t>=1)this.contacts.delete(actor.id);
-   else if(tick>=contact.tick)compression=.12*Math.sin(Math.PI*Math.max(0,t));}
+   else if(tick>=contact.tick)compression=.12*(contact.weight||1)*Math.sin(Math.PI*Math.max(0,t));}
   const rw=actor.rw,force=actor.alive&&rw&&(rw.life==null||rw.life===actor.lifeSeq)&&rw.impulseEnd>Math.max(tick,rw.sourceTick||0)?Math.hypot(rw.impulseX||0,rw.impulseY||0):0;
   const impulse=force>.15?Math.min(1,force/12)*Math.min(1,(rw.impulseEnd-Math.max(tick,rw.sourceTick||0))/6):0;
   if(reduced||!a&&!h&&!w&&!compression&&!impulse){this.outputs.delete(actor.id);return null;}
