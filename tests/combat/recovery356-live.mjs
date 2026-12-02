@@ -13,6 +13,8 @@ const dir=(process.env.SMOOTH358==='1'?'artifacts/v35-8/live-':overdrive357?'art
 process.env.POLISH_DIAGNOSTICS='1';
 const traceActions=process.env.POLISH_ACTION_TRACE==='1';
 const h=await auditHarness({players,renderer,quality,mode,viewport:{width:844,height:640},studentContext:{hasTouch:true},initScript:lifetimeProbe,serverProcess:true});let timer,attackLoad=false;
+report.environment.browserVersion=h.browser.version();
+report.environment.browserMode=process.env.PLAYWRIGHT_CHANNEL==='chromium'?'chromium-new-headless':process.env.PLAYWRIGHT_CHANNEL||'chromium-headless-shell';
 const stats=a=>{a=a.slice().sort((a,b)=>a-b);return {n:a.length,p50:a[Math.floor((a.length-1)*.5)]||0,p95:a[Math.floor((a.length-1)*.95)]||0,p99:a[Math.floor((a.length-1)*.99)]||0,max:a.at(-1)||0,over100:a.filter(x=>x>100).length,over200:a.filter(x=>x>200).length};};
 try{
  const bot=h.clients.pop(),context=await h.browser.newContext({viewport:{width:390,height:844},hasTouch:true});await context.addInitScript(lifetimeProbe);await context.addInitScript(browserTransportProbe);await context.addInitScript(token=>sessionStorage.setItem('dsbr-resume',token),bot.session.token);await context.route(/dropbox/,r=>r.abort());const dead=await context.newPage();dead.on('pageerror',e=>h.errors.push(e.message));await dead.goto(h.url+'/?renderer='+renderer);await dead.locator('#br-student-wait').waitFor();await bot.close();const pages=[h.host,h.student,dead];
@@ -52,13 +54,13 @@ try{
    const profiled=process.env.RECOVERY356_PROFILE==='1'&&(players===30||mode==='team-elim')||process.env.RECOVERY357_PROFILE==='1'&&players===20&&round===4;
    const profileBefore=profiled?await h.rpc('diagnostic-356-start'):null;
    if(profiled)await bodyMeterBoundary(pages,true);
-   for(const p of pages)await p.evaluate(()=>{probe.draw=[];probe.gap=[];probe.frames=0;probe.last=0;});const before=await h.rpc('polish-state');await h.rpc('status');await delay(players===30?8000:2500);const after=await h.rpc('polish-state'),server=await h.rpc('status'),views=await screens();
+   for(const p of pages)await p.evaluate(()=>{probe.draw=[];probe.gap=[];probe.frames=0;probe.last=0;});const before=await h.rpc('polish-state');await h.rpc('status');const precedingInput=process.env.SIGNATURE_INPUT_WINDOWS==='1'?await h.rpc('polish-input-window'):undefined;await delay(players===30?8000:2500);const after=await h.rpc('polish-state'),server=await h.rpc('status'),inputWindow=process.env.SIGNATURE_INPUT_WINDOWS==='1'?await h.rpc('polish-input-window'):undefined,views=await screens();
    const profile=profiled?{before:profileBefore,server:await h.rpc('diagnostic-356-stop'),body:await bodyMeterBoundary(pages)}:undefined;
    row.connectionObservation={at:Date.now(),connected:after.connected,transport:server.transport,screens:views.map(s=>s.transport),views:views.map(s=>({...s,draw:stats(s.draw),gap:stats(s.gap)}))};assert.equal(after.connected,players);assert.equal(server.paused,false,'SAFE_PAUSED');assert.equal(server.phase,'BATTLE');assert.equal(server.overloads,0);
    const traffic=after.observations.map((v,i)=>({...v,combatBytes:v.combatBytes-before.observations[i].combatBytes,controlBytes:v.controlBytes-before.observations[i].controlBytes,views:v.views-before.observations[i].views,snapshots:v.snapshots-before.observations[i].snapshots,events:v.events-before.observations[i].events}));
    if(!baseline&&alive<players){for(const v of traffic.filter(v=>v.role==='student'&&!v.alive)){assert.equal(v.combatBytes,0);assert.equal(v.views,0);assert.equal(v.snapshots,0);}assert.equal(views[2].frames,0);assert.equal(views[2].raf,null);assert.equal(views[2].resources.samples,0);}
    for(const s of views.slice(0,2)){assert.ok(s.draw.length>0);assert.ok(s.connected);assert.equal(s.renderError,null);assert.equal(s.backend,renderer);}
-   row.stages.push({alive,resources:after.resources,server:server.window,latency:{inputApply:server.inputApply,scope:'cumulative since fixture start'},traffic,profile,screens:views.map(s=>({...s,draw:stats(s.draw),gap:stats(s.gap)}))});
+   row.stages.push({alive,resources:after.resources,server:server.window,latency:{inputApply:server.inputApply,scope:'cumulative since fixture start',precedingInput,inputWindow},traffic,profile,screens:views.map(s=>({...s,draw:stats(s.draw),gap:stats(s.gap)}))});
    if(!baseline&&alive===3){await dead.screenshot({path:dir+'/eliminated-mobile.png'});await h.host.screenshot({path:dir+'/host.png'});await h.student.screenshot({path:dir+'/student.png'});}
   }
   if(!baseline&&mode==='team-capture'){

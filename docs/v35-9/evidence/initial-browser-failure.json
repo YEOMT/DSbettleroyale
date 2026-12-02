@@ -1,0 +1,53 @@
+{
+  "status": "FAIL",
+  "ms": 49876.7333,
+  "error": "AssertionError [ERR_ASSERTION]: emoji-004: skill contact profile on actual paint",
+  "rows": [
+    {
+      "id": "emoji-006",
+      "kind": "attack",
+      "status": "PASS",
+      "actualDamage": 22.044959999999264
+    },
+    {
+      "id": "emoji-006",
+      "kind": "skill",
+      "status": "PASS",
+      "actualDamage": 34
+    },
+    {
+      "id": "emoji-004",
+      "kind": "attack",
+      "status": "PASS",
+      "actualDamage": 23.808556800000588
+    }
+  ],
+  "authority": {
+    "tick": 168,
+    "actors": [
+      {
+        "index": 0,
+        "abilityId": "emoji-004",
+        "x": 1995.2,
+        "y": 1200,
+        "hp": 10000,
+        "life": 4,
+        "stun": 0,
+        "firedAttack": 2,
+        "firedSkill": 2
+      },
+      {
+        "index": 1,
+        "abilityId": "emoji-004",
+        "x": 1871.658727450752,
+        "y": 1200,
+        "hp": 9932,
+        "life": 4,
+        "stun": 0
+      }
+    ],
+    "entities": [],
+    "fault": null
+  },
+  "note": "Before exact native skill style aliases; synthetic local fixture, no credentials or classroom data"
+}

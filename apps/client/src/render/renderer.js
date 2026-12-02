@@ -13,6 +13,7 @@ import {effectLife} from '../presentation/effect-life.js';
 import {createScene} from './original-scene.js';
 import {StudentCamera} from './viewport.js';
 import {AttackPoses} from './attack-pose.js';
+import {signatureForHit} from './visual-signature.js';
 import {FrameTurn} from './frame-turn.js';
 import {TransientSprites} from './transient-sprites.js';
 import {HostCamera} from './camera.js';
@@ -201,7 +202,11 @@ export class Renderer{
    this.name(a,a.x,a.y-a.radius-26/zoom,zoom,a.id===self?.id);this.level(a,a.x,a.y-a.radius-(a.stunned||a.rw?.capture?70:52)/zoom,zoom,now);
    this.paint.brPaintReworkStatus(p,a.x,a.y,a.radius,zoom,a.rw,a.statusTick??view.renderTick,a.maxHp);
   }
-  for(const fx of view.effects){const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];if(!this.paint.brPaintAttack(foreground,row,alpha,zoom)){if(this.pixi)drawFallback(this,foreground,fx,alpha,zoom);else this.canvasFx(this.ctx,row,age/0.06,effectLife(fx),zoom);}}
+  for(const fx of view.effects){const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
+   // Reuse Timeline's current-life actor index; no per-frame map or actor scan.
+   // Unknown or retired sources retain the original contact instead of guessing.
+   const source=fx.kind==='hit'&&this.timeline.frameActors.get(fx.sourceId),signature=source&&source.lifeSeq===fx.geometry?.lifeSeq?signatureForHit(source.abilityId,fx.style,fx.geometry):null;
+   if(!this.paint.brPaintAttack(foreground,row,alpha,zoom,signature)){if(this.pixi)drawFallback(this,foreground,fx,alpha,zoom);else this.canvasFx(this.ctx,row,age/0.06,effectLife(fx),zoom);}}
   if(this.teacher&&!this.pixi&&pose.lod!=='performance'&&!view.capture)hostEffects(this.ctx,view.hostEffects,'over');
   if(!view.capture&&view.ring){const ring={...view.ring,calibrated:true,running:!this.timeline.paused,stale:now-(this.timeline.samples.at(-1)?.at||now)>750};this.scene.boundary(foreground,ring,zoom);this.scene.preview(foreground,ring,zoom);if(self&&!this.teacher){const displaySelf={...self,row:{7:self.alive}};this.scene.self(foreground,displaySelf,ring,zoom);this.scene.ringHud(displaySelf,{_ring:ring},now);}}
   if(!this.teacher&&self?.alive)this.objectives.draw(map.captureMap,view.capture,this.cam,w,h,zoom,this.paint.brTeamKillColor);else this.objectives.hide();

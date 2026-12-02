@@ -1,0 +1,594 @@
+[
+  {
+    "id": "emoji-006",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 34,
+    "stun": 0,
+    "styles": [
+      "ORBIT:SWORD_ORBIT"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "ORBIT:SWORD_ORBIT",
+        "amount": 17,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 3,
+          "castId": "signature-style-emoji-006:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": true,
+          "feel": "sustain",
+          "displayMs": 110
+        }
+      },
+      {
+        "kind": "hit",
+        "style": "ORBIT:SWORD_ORBIT",
+        "amount": 17,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 27,
+          "castId": "signature-style-emoji-006:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": true,
+          "feel": "sustain",
+          "displayMs": 110
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-004",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 68,
+    "stun": 0,
+    "styles": [
+      "finisher"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "finisher",
+        "amount": 68,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 1,
+          "castId": "signature-style-emoji-004:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-133",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 59.79999999999927,
+    "stun": 28,
+    "styles": [
+      "MELEE:SOUL_CLEAVE"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "MELEE:SOUL_CLEAVE",
+        "amount": 59.800000000000004,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 29,
+          "castId": "signature-style-emoji-133:1:owner:0:1",
+          "projectileId": "signature-style-emoji-133:1:owner:0:1:3",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-025",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 150.14999999999964,
+    "stun": 0,
+    "styles": [
+      "MELEE:HEAVY_PUNCH"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "MELEE:HEAVY_PUNCH",
+        "amount": 150.15,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 13,
+          "castId": "signature-style-emoji-025:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "heavy": "fist",
+          "stage": "contact",
+          "displayMs": 160
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-140",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 66,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 11,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 25,
+          "castId": "signature-style-emoji-140:1:owner:0:1",
+          "projectileId": "signature-style-emoji-140:1:owner:0:1:8",
+          "ordinal": 5,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "displayMs": 170
+        }
+      },
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 11,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 25,
+          "castId": "signature-style-emoji-140:1:owner:0:1",
+          "projectileId": "signature-style-emoji-140:1:owner:0:1:9",
+          "ordinal": 6,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "displayMs": 170
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-033",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 31.200000000000728,
+    "stun": 0,
+    "styles": [
+      "DASH:BULLDOZER_DASH"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "DASH:BULLDOZER_DASH",
+        "amount": 31.2,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 6,
+          "castId": "signature-style-emoji-033:1:owner:0:1",
+          "projectileId": "signature-style-emoji-033:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-023",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 104.72799999999916,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 104.72800000000001,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 29,
+          "castId": "signature-style-emoji-023:1:owner:0:1",
+          "projectileId": "signature-style-emoji-023:1:owner:0:1:3",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-087",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 30.316000000000713,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 30.316000000000003,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 7,
+          "castId": "signature-style-emoji-087:1:owner:0:1",
+          "projectileId": "signature-style-emoji-087:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-034",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 27.299999999999272,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 27.3,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 8,
+          "castId": "signature-style-emoji-034:1:owner:0:1",
+          "projectileId": "signature-style-emoji-034:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "heavy": "bowling",
+          "stage": "contact",
+          "displayMs": 160
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-003",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 167.9999999999909,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 11.55,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 18,
+          "castId": "signature-style-emoji-003:1:owner:0:1",
+          "projectileId": "signature-style-emoji-003:1:owner:0:1:15",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "displayMs": 170
+        }
+      },
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 11.55,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 22,
+          "castId": "signature-style-emoji-003:1:owner:0:1",
+          "projectileId": "signature-style-emoji-003:1:owner:0:1:16",
+          "ordinal": 1,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "displayMs": 170
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-000",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 93.65999999999985,
+    "stun": 0,
+    "styles": [
+      "fire-impact",
+      "PROJ:GIANT_FIREBALL"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "fire-impact",
+        "amount": 79.8,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 11,
+          "castId": "signature-style-emoji-000:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      },
+      {
+        "kind": "hit",
+        "style": "PROJ:GIANT_FIREBALL",
+        "amount": 13.860000000000001,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 41,
+          "castId": "signature-style-emoji-000:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": true,
+          "feel": "sustain",
+          "displayMs": 110
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-026",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 36.85499999999956,
+    "stun": 48,
+    "styles": [
+      "PROJ:ICE_SHARD"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "PROJ:ICE_SHARD",
+        "amount": 36.855000000000004,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 19,
+          "castId": "signature-style-emoji-026:1:owner:0:1",
+          "projectileId": "",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-022",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 88.20000000000073,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 44.1,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 6,
+          "castId": "signature-style-emoji-022:1:owner:0:1",
+          "projectileId": "signature-style-emoji-022:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      },
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 44.1,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 86,
+          "castId": "signature-style-emoji-022:1:owner:0:1",
+          "projectileId": "signature-style-emoji-022:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "heavy",
+          "displayMs": 210
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-056",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 12.875,
+    "stun": 0,
+    "styles": [
+      "rw-projectile"
+    ],
+    "hits": [
+      {
+        "kind": "hit",
+        "style": "rw-projectile",
+        "amount": 12.875,
+        "geometry": {
+          "shape": "contact",
+          "confirmed": true,
+          "matchKey": "local:1",
+          "lifeSeq": 0,
+          "targetLife": 0,
+          "hostFrame": 10,
+          "castId": "signature-style-emoji-056:1:owner:0:1",
+          "projectileId": "signature-style-emoji-056:1:owner:0:1:1",
+          "ordinal": 0,
+          "absorbed": 0,
+          "periodic": false,
+          "feel": "ranged",
+          "displayMs": 170
+        }
+      }
+    ]
+  },
+  {
+    "id": "emoji-152",
+    "accepted": {
+      "accepted": true
+    },
+    "fired": 1,
+    "damage": 0,
+    "stun": 169,
+    "styles": [],
+    "hits": []
+  }
+]

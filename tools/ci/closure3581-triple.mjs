@@ -30,7 +30,7 @@ function archive({label,sha}){
  // Test-only overlays: every version uses the same observation/fixture code.
  for(const file of ['tests/combat/recovery356-live.mjs','tests/combat/recovery356-browser-meter.mjs',
   'tests/combat/recovery357-probe.mjs','tests/combat/transport-probe.mjs','tests/combat/delivery-probe.mjs',
-  'tests/combat/recovery356-profiler.mjs','tests/v35-7/scenario.mjs','tests/combat/polish354-authority.mjs']){
+  'tests/combat/recovery356-profiler.mjs','tests/v35-7/scenario.mjs','tests/combat/polish354-authority.mjs','tests/combat/input-window-probe.mjs']){
   fs.mkdirSync(path.dirname(path.join(base,file)),{recursive:true});fs.copyFileSync(file,path.join(base,file));
  }
  return base;

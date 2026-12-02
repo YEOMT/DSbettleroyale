@@ -3,10 +3,13 @@ import * as engine from '../../packages/engine/src/index.js';
 import {snapshotEncoder} from '../../apps/server/src/ws/snapshot.js';
 import {prepare357,finish357} from '../v35-7/scenario.mjs';
 import {authorityActionProbe} from './recovery357-probe.mjs';
+import {inputWindowProbe} from './input-window-probe.mjs';
 let observations=new Map(),previous;
+const inputWindows=new WeakMap();
 export function polishFixture(app,m){
  const room=[...app.manager.rooms.values()][0],w=room?.world;
  if(m.type==='polish-prepare'){
+  if(process.env.SIGNATURE_INPUT_WINDOWS==='1'&&!inputWindows.has(app))inputWindows.set(app,inputWindowProbe(app));
   app.simulation.suspend();const ids=room.rules.EMOJI_DB.filter(a=>(room.config.drawRule==='f-only'?a.t==='F':room.config.drawRule==='s-only'?a.t==='S':true)&&!(room.config.mode==='solo'&&a.teamOnly));
   const focus=m.focus||['emoji-025','emoji-042','emoji-034','emoji-019','emoji-000','emoji-007','emoji-010','emoji-014','emoji-122','emoji-031','emoji-128','emoji-144'];
   const pool=m.sOnly?ids.filter(a=>a.t==='S'):room.config.drawRule&&room.config.drawRule!=='normal'?ids:focus.map(id=>ids.find(a=>a.id===id)).filter(Boolean);
@@ -34,6 +37,7 @@ export function polishFixture(app,m){
   finally{g.emitStudentFx=emit;}return {accepted,fx};
  }
  if(m.type==='polish-overdrive2-growth')return finish357(w);
+ if(m.type==='polish-input-window')return inputWindows.get(app)();
  if(m.type==='polish-action-trace')return w?.actionObserved||previous?.actionObserved||[];
  if(m.type==='polish-population'){
   const g=w.game;for(const p of g.participants.slice(m.alive))if(p.alive){p.spawnProtectionUntilFrame=0;p.takeDamage(1e8,g.participants[0]);}return true;

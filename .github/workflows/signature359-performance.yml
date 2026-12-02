@@ -1,0 +1,56 @@
+name: v35.9 signature performance
+on:
+  pull_request:
+    paths:
+      - 'apps/client/**'
+      - 'apps/server/**'
+      - 'packages/**'
+      - 'tests/combat/**'
+      - 'tools/ci/signature359-*.mjs'
+      - 'tests/unit/signature359-comparison.test.mjs'
+      - '.github/workflows/signature359-performance.yml'
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: signature359-performance-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  paired:
+    runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {renderer: canvas, quality: low, players: 20}
+          - {renderer: pixi, quality: balanced, players: 20}
+          - {renderer: pixi, quality: high, players: 30}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node tools/ci/signature359-pair.mjs ${{ matrix.renderer }} ${{ matrix.quality }}
+        env:
+          POLISH_PLAYERS: ${{ matrix.players }}
+          POLISH_ROUNDS: '5'
+          # Same opt-in diagnostic cost in A and B. Explicit GC occurs only
+          # after the fifth rematch, never inside a measured combat window.
+          RECOVERY356_PROFILE: ${{ matrix.renderer == 'pixi' && '1' || '0' }}
+          LOAD_MEMORY_DIAGNOSTIC: '1'
+          NODE_OPTIONS: '--expose-gc'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: signature359-performance-${{ matrix.renderer }}-${{ matrix.players }}-${{ github.sha }}
+          path: |
+            artifacts/v35-9/*/comparison.json
+            artifacts/v35-9/*/*.log
+            artifacts/v35-9/*/live-*/
+          retention-days: 30

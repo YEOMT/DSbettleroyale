@@ -31,7 +31,7 @@ try{
  for(const file of ['tests/combat/recovery357-probe.mjs','tests/combat/transport-probe.mjs','tests/combat/delivery-probe.mjs','tests/combat/recovery356-profiler.mjs'])fs.copyFileSync(file,base+'/'+file);
  if(overdrive357){
   fs.mkdirSync(base+'/tests/v35-7',{recursive:true});
-  for(const file of ['tests/v35-7/scenario.mjs','tests/combat/polish354-authority.mjs'])fs.copyFileSync(file,base+'/'+file);
+  for(const file of ['tests/v35-7/scenario.mjs','tests/combat/polish354-authority.mjs','tests/combat/input-window-probe.mjs'])fs.copyFileSync(file,base+'/'+file);
  }
  const built=run('baseline-build',base,['tools/build.mjs']);
  if(built.status!=='PASS')throw Error('BASELINE_BUILD_FAILED');
