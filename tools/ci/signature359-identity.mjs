@@ -2,7 +2,9 @@
 import fs from 'node:fs';import path from 'node:path';import {execFileSync,spawnSync} from 'node:child_process';
 import {sourceHash} from '../build-id.mjs';
 const root=process.cwd(),baseSha='b2cc565cb747036c4aae2acd04eeef410cb67642',renderer=process.argv[2]||'canvas',quality=process.argv[3]||'low',group=process.argv[4]||'first',compare=process.env.SIGNATURE_COMPARE==='1';
-const lag=process.env.SIGNATURE_LAG==='1',out=path.resolve('artifacts/v35-9',`identity-pair-${renderer}-${quality}-${group}${lag?'-lag':''}`);
+const lag=process.env.SIGNATURE_LAG==='1',runTag=process.env.SIGNATURE_RUN_TAG||'';
+if(runTag&&!/^[a-zA-Z0-9_-]+$/.test(runTag))throw Error('INVALID_SIGNATURE_RUN_TAG');
+const out=path.resolve('artifacts/v35-9',`identity-pair-${renderer}-${quality}-${group}${lag?'-lag':''}${runTag?'-'+runTag:''}`);
 if(fs.existsSync(path.join(out,'comparison.json')))throw Error('PRESERVE_EXISTING_ATTEMPT '+out);
 fs.mkdirSync(out,{recursive:true});
 const report={baseSha,renderer,quality,group,attempts:[],status:'NOT_RUN',visualJudgment:'NOT_VERIFIED',scope:'fixed authority fixtures, actual browser draws/filmstrips; not continuous-play or subjective feel proof'};
@@ -23,7 +25,7 @@ try{
  for(const [label,cwd]of versions){
   paired(cwd,label);const attempt=run(label,cwd,['tests/combat/signature359-identity.mjs',renderer,quality,group],{CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',SIGNATURE_LABEL:label,SIGNATURE_CAPTURE:compare?'1':'0'});
   const dir=path.join(cwd,'artifacts/v35-9',liveName(label));
-  if(fs.existsSync(dir+'/report.json')&&fs.statSync(dir+'/report.json').mtimeMs>=attempt.startedAt){attempt.report=liveName(label)+'/report.json';const data=JSON.parse(fs.readFileSync(dir+'/report.json'));attempt.rows=data.rows.length;attempt.reportStatus=data.status;fs.cpSync(dir,path.join(out,liveName(label)),{recursive:true});if(data.status!=='PASS')attempt.status='FAIL';}
+  if(fs.existsSync(dir+'/report.json')&&fs.statSync(dir+'/report.json').mtimeMs>=attempt.startedAt){attempt.report=liveName(label)+'/report.json';const data=JSON.parse(fs.readFileSync(dir+'/report.json'));attempt.rows=data.rows.length;attempt.reportStatus=data.status;fs.cpSync(dir,path.join(out,liveName(label)),{recursive:true});if(data.status!=='PASS')attempt.status=data.status==='INFRA_FAILURE'?'INFRA_FAILURE':'FAIL';}
   else if(attempt.status==='PASS'){attempt.status='INFRA_FAILURE';attempt.error='MISSING_FRESH_REPORT';}
  }
  report.status=report.attempts.length===(compare?3:1)&&report.attempts.every(a=>a.status==='PASS')?'PASS':'FAIL';

@@ -4,7 +4,7 @@ import fs from 'node:fs';import assert from 'node:assert/strict';
 import {auditHarness,delay} from '../fidelity-v33-2/harness.mjs';
 import {batchFixture} from '../simulation-fixture.mjs';
 import {stepWorld} from '../../packages/engine/src/index.js';
-import {selectedSignatureScenes,signatureLaunchEvidence} from './signature359-scenes.mjs';
+import {selectedSignatureScenes,signatureLaunchEvidence,finalizeSignatureMedia} from './signature359-scenes.mjs';
 import {installSignatureObserver} from './signature359-observer.mjs';
 const renderer=process.argv[2]||'canvas',quality=process.argv[3]||'low',group=process.argv[4]||'all',label=process.env.SIGNATURE_LABEL||'candidate',capture=process.env.SIGNATURE_CAPTURE==='1',lag=process.env.SIGNATURE_LAG==='1',started=performance.now();
 const scenes=selectedSignatureScenes(group),dir=`artifacts/v35-9/identity-${label}-${renderer}-${quality}-${group}${lag?'-lag':''}`;fs.mkdirSync(dir,{recursive:true});
@@ -35,7 +35,7 @@ try{
    w.brInitRun(p);w.session.inputs[id]={};
   }
   g.rebuildSpatialGrid();h.staticState();await ticks(6);
-  for(const page of pages)await page.evaluate(({key,id})=>{const o=signatureObserved;o.events=[];o.draws=[];o.contacts=[];o.frames=[];o.accepted=[];o.captures=[];o.caseKey=key;o.captureActor=id;o.captureBins=[];o.capturePending=null;},{key:scene.id+'-'+kind,id:ps[0].remoteId});
+  for(const page of pages)await page.evaluate(async({key,id})=>{await signatureCaptureQueue.drain();const o=signatureObserved;o.events=[];o.draws=[];o.contacts=[];o.frames=[];o.accepted=[];o.captures=[];o.captureErrors=[];o.effectTrace=[];o.caseKey=key;o.captureActor=id;o.captureBins=[];o.capturePending=null;},{key:scene.id+'-'+kind,id:ps[0].remoteId});
  }
  async function saveEvidence(key,data){
   for(const [role,row]of data.entries())for(const [i,c]of row.captures.entries()){
@@ -50,9 +50,10 @@ try{
   assert.ok(w.actionPending.get(a.remoteId)?.length,'one browser release reaches server');
   await ticks(kind==='attack'?42:scene.ticks);
   assert.equal(a[kind==='attack'?'firedAttackSeq':'firedSkillSeq'],seq,'authority executes exact submitted sequence');
-  const data=await Promise.all(pages.map(p=>p.evaluate(()=>signatureObserved)));
+  const data=await Promise.all(pages.map(p=>p.evaluate(async()=>{await signatureCaptureQueue.drain();return signatureObserved;})));
   await saveEvidence(scene.id+'-'+kind,data);
   const rows=data.map((r,role)=>{
+   assert.deepEqual(r.captureErrors,[],'actual frame encoding succeeds');
    const draws=r.draws.filter(d=>d.id===a.remoteId&&d.life===a.lifeSeq&&d.channel==='active'&&d.seq===seq&&d.kind===kind);
    assert.ok(draws.some(d=>Math.abs(d.squash)+Math.abs(d.angle)+Math.hypot(d.dxCss,d.dyCss)>1e-5),`${scene.id} ${kind}: real body output role${role}`);
    // Native dash/channel launches use the existing authoritative snapshot
@@ -64,15 +65,15 @@ try{
    for(const d of r.draws){assert.ok(Number.isFinite(d.dxCss+d.dyCss+d.angle+d.squash));assert.ok(Math.abs(d.angle)<=.4);assert.ok(Math.abs(d.squash)<=.4);}
    const hits=r.events.filter(e=>e.type==='FX'&&e.data.kind==='hit'&&e.data.geometry?.confirmed&&e.data.targetId===b.remoteId&&e.data.geometry?.targetLife===b.lifeSeq&&e.data.amount>0&&!e.data.geometry.periodic);
    const hurt=r.draws.filter(d=>d.id===b.remoteId&&d.life===b.lifeSeq&&d.hurt);
-   if(kind==='attack'){assert.ok(hits.length,'actual non-periodic basic hit event');assert.ok(hurt.length,'confirmed basic victim body on all3 surfaces');assert.ok(r.contacts.some(c=>c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),'confirmed contact actually painted');if(label!=='baseline')assert.ok(r.contacts.some(c=>c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&c.signatureId===scene.id&&c.signatureKind==='attack'),'correct signature contact on actual painting path');}
+   if(kind==='attack'){assert.ok(hits.length,'actual non-periodic basic hit event');assert.ok(hurt.length,'confirmed basic victim body on all3 surfaces');assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),'confirmed contact actually painted');if(label!=='baseline')assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&c.signatureId===scene.id&&c.signatureKind==='attack'),'correct signature contact on actual painting path');}
    if(kind==='skill'&&!scene.nonDamaging){
     if(scene.id==='emoji-006'){
      assert.ok(r.events.some(e=>e.type==='FX'&&e.data.kind==='hit'&&e.data.targetId===b.remoteId&&e.data.geometry?.periodic&&e.data.amount>0),'real periodic orbit damage before its finisher');
      assert.equal(hurt.length,0,'periodic orbit hits do not repeatedly shake the whole body');
     }else{
      assert.ok(hits.length,`${scene.id}: real non-periodic skill hit`);assert.ok(hurt.length,`${scene.id}: skill victim body on all3 surfaces`);
-     assert.ok(r.contacts.some(c=>c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),`${scene.id}: real skill contact painted`);
-     if(label!=='baseline')assert.ok(r.contacts.some(c=>c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic&&c.signatureId===scene.id&&c.signatureKind==='skill'),`${scene.id}: correct skill contact profile on actual paint`);
+     assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),`${scene.id}: real skill contact painted`);
+     if(label!=='baseline')assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic&&c.signatureId===scene.id&&c.signatureKind==='skill'),`${scene.id}: correct skill contact profile on actual paint`);
     }
    }
    if(kind==='skill'&&scene.nonDamaging){assert.equal(hits.length,0,'non-damaging utility never invents HP hurt');assert.equal(hurt.length,0);}
@@ -87,11 +88,12 @@ try{
  await h.command('END');await h.command('REMATCH');
  report.rematch=[];for(const page of pages){await page.waitForFunction(()=>m.ui.room.phase==='LOBBY'&&!m.renderer.enabled);const resources=await page.evaluate(()=>({poses:['active','hurts','walls','contacts','fired','hurtLedger','wallLedger','contactLedger','outputs'].reduce((n,k)=>n+(m.renderer.poses[k]?.size||0),0),sprites:m.renderer.sprites.size,textures:m.renderer.textures.size,effects:m.timeline.effects.length,samples:m.timeline.samples.length,pool:m.renderer.transientSprites.free.length}));assert.ok(Object.values(resources).every(n=>n===0),JSON.stringify(resources));report.rematch.push(resources);}
  assert.deepEqual(h.errors,[]);assert.equal(report.rows.length,scenes.length*2);report.status='PASS';
-}catch(error){report.error=error.stack;report.authority=authority();report.failedViews=await Promise.all(pages.map(p=>p.evaluate(()=>({events:signatureObserved.events.slice(-30),draws:signatureObserved.draws.slice(-30),accepted:signatureObserved.accepted.slice(-20),frames:signatureObserved.frames.slice(-3)})).catch(()=>null)));process.exitCode=1;}
+}catch(error){report.error=error.stack;report.authority=authority();report.failedViews=await Promise.all(pages.map(p=>p.evaluate(()=>({events:signatureObserved.events.slice(-30),draws:signatureObserved.draws.slice(-30),accepted:signatureObserved.accepted.slice(-20),contacts:signatureObserved.contacts,captureErrors:signatureObserved.captureErrors,effectTrace:signatureObserved.effectTrace,frames:signatureObserved.frames.slice(-20)})).catch(()=>null)));process.exitCode=1;}
 finally{
- report.ms=performance.now()-started;report.errors=h.errors;
+ report.functionalStatus=report.status;report.errors=h.errors;
  const videos=pages.flatMap((page,role)=>page.video()?[{role:['attacker','opponent','host'][role],video:page.video()}]:[]);
- report.videos=videos.map(v=>'video/'+v.role+'.webm');const saves=videos.map(v=>v.video.saveAs(dir+'/video/'+v.role+'.webm'));
- fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));await h.close();await Promise.all(saves);
+ report.videos=videos.map(v=>'video/'+v.role+'.webm');report.mediaErrors=await finalizeSignatureMedia(h.contexts,videos.map(v=>({...v,path:dir+'/video/'+v.role+'.webm'})),()=>h.close());
+ report.mediaStatus=report.mediaErrors.length?'INFRA_FAILURE':'PASS';if(report.mediaErrors.length){if(report.status==='PASS')report.status='INFRA_FAILURE';process.exitCode=1;}
+ report.ms=performance.now()-started;fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));
  console.log(JSON.stringify({status:report.status,rows:report.rows.length,ms:report.ms,dir}));
 }

@@ -23,8 +23,15 @@ export function selectedSignatureScenes(group='all'){
 }
 export const signatureIdentityMatrix=Object.freeze(['canvas','pixi'].flatMap(renderer=>['low','balanced','high'].flatMap(quality=>['first','second','third'].map(group=>({renderer,quality,group,compare:renderer==='canvas'&&quality==='low'||renderer==='pixi'&&quality==='balanced'})))));
 export function signatureLaunchEvidence(row,{id,life,kind,seq,tick}){
- const event=row.events.find(e=>e.serverTick>=tick&&((e.data?.owner===id&&e.data.life===life&&e.data.actionKind===kind&&e.data.actionSeq===seq)||(e.data?.sourceId===id&&e.data.geometry?.lifeSeq===life&&e.data.geometry?.kind===kind&&e.data.geometry?.seq===seq)));
+ const event=row.events.find(e=>e.serverTick>=tick&&((e.type==='SHOT_SPAWN'&&e.data?.owner===id&&e.data.life===life&&e.data.actionKind===kind&&e.data.actionSeq===seq)||(e.type==='FX'&&e.data?.sourceId===id&&e.data.geometry?.lifeSeq===life&&e.data.geometry?.kind===kind&&e.data.geometry?.seq===seq)));
  if(event)return {provenance:'event',tick:event.serverTick,type:event.type};
  for(const frame of row.frames){const shot=frame.shots.find(s=>s.owner===id&&s.life===life&&s.actionKind===kind&&s.actionSeq===seq&&s.start>=tick&&frame.sourceTick>=s.start);if(shot)return {provenance:'snapshot',tick:shot.start,sourceTick:frame.sourceTick,type:shot.kind};}
  return null;
+}
+export async function finalizeSignatureMedia(contexts,videos,closeHarness){
+ const errors=[];
+ try{await Promise.all(contexts.map(c=>c.close()));await Promise.all(videos.map(v=>v.video.saveAs(v.path)));}
+ catch(error){errors.push({stage:'media-flush',message:String(error.message||error)});}
+ finally{try{await closeHarness();}catch(error){errors.push({stage:'harness-close',message:String(error.message||error)});}}
+ return errors;
 }

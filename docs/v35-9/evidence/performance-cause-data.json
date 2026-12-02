@@ -1,0 +1,2042 @@
+[
+  {
+    "scenario": "pixi-balanced-20",
+    "label": "v3581",
+    "round": 2,
+    "resources": {
+      "shots": 3,
+      "entities": 12,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 251211776,
+      "heap": 52710784
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 2526.224789,
+    "cpu": {
+      "user": 334.597,
+      "system": 57.983,
+      "total": 392.58
+    },
+    "gc": {
+      "count": 3,
+      "ms": 13.51756900001783,
+      "p95": 4.5302040000096895,
+      "max": 7.377632000017911
+    },
+    "memory": {
+      "rss": 251211776,
+      "heapTotal": 169586688,
+      "heapUsed": 58001528,
+      "external": 15413188,
+      "arrayBuffers": 8441201
+    },
+    "simTime": 10533.333333333308,
+    "objects": {
+      "projectiles": 3,
+      "particles": 0,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 0,
+      "swings": 0,
+      "walls": 45,
+      "smokes": 10,
+      "signatures": 0,
+      "rings": 0
+    },
+    "roster10": {
+      "retained": 12,
+      "active": 12,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 2,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 21,
+      "tokens": 21,
+      "peers": 21,
+      "commandLedgers": 226,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 11444,
+      "replayJsonBytes": 8507606,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 9808,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 20,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 41,
+      "activeSpatialCells": 18,
+      "captureRecords": 0,
+      "farmBoxes": 27,
+      "farmFlash": 0,
+      "attackContexts": 12
+    },
+    "step": {
+      "n": 152,
+      "mean": 0.7558256973679818,
+      "total": 114.88550599993323,
+      "p95": 2.235304999994696,
+      "p99": 4.227039999997942
+    },
+    "snapshot": {
+      "n": 51,
+      "mean": 2.176538588235488,
+      "total": 111.0034680000099,
+      "p95": 3.6412010000058217,
+      "p99": 4.7528780000066035
+    },
+    "send": {
+      "n": 484,
+      "total": 215.6349039999477,
+      "p95": 3.7030910000030417,
+      "p99": 5.138007999994443
+    },
+    "eventLoop": {
+      "p95": 14.458879,
+      "p99": 19.529727,
+      "max": 24.313855
+    },
+    "machine": 94.4055944055944,
+    "traffic": {
+      "SNAPSHOT": {
+        "messages": 1071,
+        "jsonBytes": 30780933
+      },
+      "EVENT_BATCH": {
+        "messages": 582,
+        "jsonBytes": 2839278
+      },
+      "COMMAND_RESULT": {
+        "messages": 108,
+        "jsonBytes": 28462
+      },
+      "PRIVATE_STATE": {
+        "messages": 108,
+        "jsonBytes": 281262
+      },
+      "EVENT": {
+        "messages": 235,
+        "jsonBytes": 235972
+      },
+      "LEADERBOARD": {
+        "messages": 84,
+        "jsonBytes": 187908
+      },
+      "PONG": {
+        "messages": 3,
+        "jsonBytes": 600
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 27,
+          "pooledSprites": 5,
+          "sprites": 93,
+          "textures": 61,
+          "labels": 1,
+          "samples": 40,
+          "effects": 6,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 105
+        },
+        "heap": 37300000,
+        "frames": 11,
+        "gap": {
+          "n": 10,
+          "p50": 283,
+          "p95": 297.69999999995343,
+          "p99": 297.69999999995343,
+          "max": 301.30000000004657,
+          "over100": 10,
+          "over200": 10
+        },
+        "draw": {
+          "n": 11,
+          "p50": 6.2999999999883585,
+          "p95": 10.5,
+          "p99": 10.5,
+          "max": 10.700000000011642,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 22,
+          "pooledSprites": 6,
+          "sprites": 99,
+          "textures": 74,
+          "labels": 2,
+          "samples": 40,
+          "effects": 18,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 97
+        },
+        "heap": 35100000,
+        "frames": 10,
+        "gap": {
+          "n": 9,
+          "p50": 283.30000000004657,
+          "p95": 284.5999999999767,
+          "p99": 284.5999999999767,
+          "max": 298.5999999999767,
+          "over100": 9,
+          "over200": 9
+        },
+        "draw": {
+          "n": 10,
+          "p50": 7.2000000000116415,
+          "p95": 10.700000000011642,
+          "p99": 10.700000000011642,
+          "max": 11.200000000011642,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 27,
+          "pooledSprites": 0,
+          "sprites": 99,
+          "textures": 74,
+          "labels": 1,
+          "samples": 40,
+          "effects": 36,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 93
+        },
+        "heap": 56800000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 280.4000000000233,
+          "p95": 316.20000000001164,
+          "p99": 316.20000000001164,
+          "max": 332.79999999998836,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 9,
+          "p95": 12.600000000034925,
+          "p99": 12.600000000034925,
+          "max": 17.70000000001164,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-balanced-20",
+    "label": "v3581",
+    "round": 3,
+    "resources": {
+      "shots": 5,
+      "entities": 3,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 271704064,
+      "heap": 58369952
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 2524.6626099999994,
+    "cpu": {
+      "user": 474.96,
+      "system": 12.303,
+      "total": 487.263
+    },
+    "gc": {
+      "count": 5,
+      "ms": 30.509213000012096,
+      "p95": 10.43274499999825,
+      "max": 12.430292000004556
+    },
+    "memory": {
+      "rss": 271704064,
+      "heapTotal": 172208128,
+      "heapUsed": 64303672,
+      "external": 15853243,
+      "arrayBuffers": 8881256
+    },
+    "simTime": 10033.333333333327,
+    "objects": {
+      "projectiles": 5,
+      "particles": 45,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 4,
+      "swings": 0,
+      "walls": 8,
+      "smokes": 4,
+      "signatures": 0,
+      "rings": 6
+    },
+    "roster10": {
+      "retained": 3,
+      "active": 3,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 2,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 21,
+      "tokens": 21,
+      "peers": 21,
+      "commandLedgers": 190,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 9941,
+      "replayJsonBytes": 7362312,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 9363,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 20,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 30,
+      "activeSpatialCells": 18,
+      "captureRecords": 20,
+      "farmBoxes": 28,
+      "farmFlash": 1,
+      "attackContexts": 3
+    },
+    "step": {
+      "n": 151,
+      "mean": 0.8770519072849678,
+      "total": 132.43483800003014,
+      "p95": 1.9285519999975804,
+      "p99": 7.656468000001041
+    },
+    "snapshot": {
+      "n": 50,
+      "mean": 2.6407064200000603,
+      "total": 132.03532100000302,
+      "p95": 5.57402600000205,
+      "p99": 5.900316999992356
+    },
+    "send": {
+      "n": 467,
+      "total": 178.5952240001643,
+      "p95": 3.0550959999964107,
+      "p99": 5.721290000001318
+    },
+    "eventLoop": {
+      "p95": 14.770175,
+      "p99": 23.085055,
+      "max": 35.717119
+    },
+    "machine": 97.12015888778551,
+    "traffic": {
+      "SNAPSHOT": {
+        "messages": 1050,
+        "jsonBytes": 31393035
+      },
+      "COMMAND_RESULT": {
+        "messages": 108,
+        "jsonBytes": 28512
+      },
+      "PRIVATE_STATE": {
+        "messages": 108,
+        "jsonBytes": 307742
+      },
+      "PONG": {
+        "messages": 4,
+        "jsonBytes": 822
+      },
+      "EVENT_BATCH": {
+        "messages": 395,
+        "jsonBytes": 2598465
+      },
+      "EVENT": {
+        "messages": 253,
+        "jsonBytes": 266492
+      },
+      "LEADERBOARD": {
+        "messages": 105,
+        "jsonBytes": 1705725
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 28,
+          "pooledSprites": 9,
+          "sprites": 52,
+          "textures": 26,
+          "labels": 10,
+          "samples": 40,
+          "effects": 6,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 76
+        },
+        "heap": 37300000,
+        "frames": 10,
+        "gap": {
+          "n": 9,
+          "p50": 316.79999999998836,
+          "p95": 349.4000000000233,
+          "p99": 349.4000000000233,
+          "max": 389.79999999998836,
+          "over100": 9,
+          "over200": 8
+        },
+        "draw": {
+          "n": 10,
+          "p50": 9.099999999976717,
+          "p95": 13.200000000011642,
+          "p99": 13.200000000011642,
+          "max": 13.299999999988358,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 24,
+          "pooledSprites": 2,
+          "sprites": 59,
+          "textures": 40,
+          "labels": 10,
+          "samples": 40,
+          "effects": 26,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 101
+        },
+        "heap": 35100000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 300.29999999998836,
+          "p95": 316.29999999998836,
+          "p99": 316.29999999998836,
+          "max": 333.30000000004657,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 8.400000000023283,
+          "p95": 12.400000000023283,
+          "p99": 12.400000000023283,
+          "max": 19.70000000001164,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 16,
+          "pooledSprites": 4,
+          "sprites": 33,
+          "textures": 39,
+          "labels": 10,
+          "samples": 40,
+          "effects": 9,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 62
+        },
+        "heap": 56800000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 284.6000000000349,
+          "p95": 332.70000000001164,
+          "p99": 332.70000000001164,
+          "max": 349.5,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 7,
+          "p95": 10.299999999988358,
+          "p99": 10.299999999988358,
+          "max": 13.600000000034925,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-balanced-20",
+    "label": "candidate",
+    "round": 2,
+    "resources": {
+      "shots": 9,
+      "entities": 2,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 220450816,
+      "heap": 56771248
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 2529.3789830000023,
+    "cpu": {
+      "user": 544.833,
+      "system": 33.626,
+      "total": 578.459
+    },
+    "gc": {
+      "count": 10,
+      "ms": 45.31761300005019,
+      "p95": 9.909681999997701,
+      "max": 12.034831000026315
+    },
+    "memory": {
+      "rss": 221106176,
+      "heapTotal": 168013824,
+      "heapUsed": 62100632,
+      "external": 16047195,
+      "arrayBuffers": 9075208
+    },
+    "simTime": 10249.999999999985,
+    "objects": {
+      "projectiles": 9,
+      "particles": 0,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 0,
+      "swings": 7,
+      "walls": 45,
+      "smokes": 10,
+      "signatures": 0,
+      "rings": 0
+    },
+    "roster10": {
+      "retained": 2,
+      "active": 2,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 2,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 21,
+      "tokens": 21,
+      "peers": 21,
+      "commandLedgers": 190,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 9717,
+      "replayJsonBytes": 7146834,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 9769,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 20,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 40,
+      "activeSpatialCells": 18,
+      "captureRecords": 0,
+      "farmBoxes": 27,
+      "farmFlash": 0,
+      "attackContexts": 2
+    },
+    "step": {
+      "n": 152,
+      "mean": 0.7725001315789805,
+      "total": 117.42002000000502,
+      "p95": 1.2263750000056461,
+      "p99": 4.343463999997766
+    },
+    "snapshot": {
+      "n": 51,
+      "mean": 2.00862515686287,
+      "total": 102.43988300000638,
+      "p95": 2.2269369999994524,
+      "p99": 2.9350130000020727
+    },
+    "send": {
+      "n": 492,
+      "total": 173.75132899999153,
+      "p95": 2.2767619999940507,
+      "p99": 7.262660999993386
+    },
+    "eventLoop": {
+      "p95": 14.032895,
+      "p99": 17.956863,
+      "max": 26.034175
+    },
+    "machine": 94.5273631840796,
+    "traffic": {
+      "SNAPSHOT": {
+        "messages": 1071,
+        "jsonBytes": 30720977
+      },
+      "EVENT": {
+        "messages": 145,
+        "jsonBytes": 151298
+      },
+      "EVENT_BATCH": {
+        "messages": 416,
+        "jsonBytes": 2445128
+      },
+      "LEADERBOARD": {
+        "messages": 105,
+        "jsonBytes": 234885
+      },
+      "COMMAND_RESULT": {
+        "messages": 108,
+        "jsonBytes": 28420
+      },
+      "PRIVATE_STATE": {
+        "messages": 108,
+        "jsonBytes": 281528
+      },
+      "PONG": {
+        "messages": 3,
+        "jsonBytes": 614
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 24,
+          "pooledSprites": 8,
+          "sprites": 89,
+          "textures": 58,
+          "labels": 1,
+          "samples": 40,
+          "effects": 29,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 85
+        },
+        "heap": 33100000,
+        "frames": 10,
+        "gap": {
+          "n": 9,
+          "p50": 300,
+          "p95": 315.30000000004657,
+          "p99": 315.30000000004657,
+          "max": 318.20000000001164,
+          "over100": 9,
+          "over200": 9
+        },
+        "draw": {
+          "n": 10,
+          "p50": 5.7000000000116415,
+          "p95": 9.799999999988358,
+          "p99": 9.799999999988358,
+          "max": 10.399999999965075,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 20,
+          "pooledSprites": 9,
+          "sprites": 99,
+          "textures": 74,
+          "labels": 2,
+          "samples": 40,
+          "effects": 24,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 77
+        },
+        "heap": 53500000,
+        "frames": 10,
+        "gap": {
+          "n": 9,
+          "p50": 299.9000000000233,
+          "p95": 300.5,
+          "p99": 300.5,
+          "max": 316.0999999999767,
+          "over100": 9,
+          "over200": 9
+        },
+        "draw": {
+          "n": 10,
+          "p50": 6.300000000046566,
+          "p95": 9.799999999988358,
+          "p99": 9.799999999988358,
+          "max": 13.099999999976717,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 18,
+          "pooledSprites": 8,
+          "sprites": 91,
+          "textures": 74,
+          "labels": 1,
+          "samples": 40,
+          "effects": 0,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 51
+        },
+        "heap": 27600000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 299.5999999999767,
+          "p95": 300.20000000001164,
+          "p99": 300.20000000001164,
+          "max": 301.1000000000349,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 9.099999999976717,
+          "p95": 12.399999999965075,
+          "p99": 12.399999999965075,
+          "max": 16.20000000001164,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-balanced-20",
+    "label": "candidate",
+    "round": 3,
+    "resources": {
+      "shots": 5,
+      "entities": 2,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 243699712,
+      "heap": 57236088
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 2545.2730630000005,
+    "cpu": {
+      "user": 661.467,
+      "system": 18.578,
+      "total": 680.045
+    },
+    "gc": {
+      "count": 11,
+      "ms": 59.95202399994014,
+      "p95": 8.288738999981433,
+      "max": 10.462770999991335
+    },
+    "memory": {
+      "rss": 244224000,
+      "heapTotal": 170635264,
+      "heapUsed": 37027016,
+      "external": 16706776,
+      "arrayBuffers": 1294241
+    },
+    "simTime": 10066.666666666659,
+    "objects": {
+      "projectiles": 5,
+      "particles": 27,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 1,
+      "swings": 0,
+      "walls": 8,
+      "smokes": 4,
+      "signatures": 0,
+      "rings": 3
+    },
+    "roster10": {
+      "retained": 2,
+      "active": 2,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 2,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 21,
+      "tokens": 21,
+      "peers": 21,
+      "commandLedgers": 190,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 9981,
+      "replayJsonBytes": 7386904,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 9593,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 20,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 31,
+      "activeSpatialCells": 18,
+      "captureRecords": 20,
+      "farmBoxes": 28,
+      "farmFlash": 1,
+      "attackContexts": 2
+    },
+    "step": {
+      "n": 152,
+      "mean": 0.8493708815791539,
+      "total": 129.10437400003138,
+      "p95": 1.42251099999703,
+      "p99": 5.941616000010981
+    },
+    "snapshot": {
+      "n": 50,
+      "mean": 3.3277558399995906,
+      "total": 166.38779199997953,
+      "p95": 6.158213999995496,
+      "p99": 7.9817110000003595
+    },
+    "send": {
+      "n": 465,
+      "total": 182.5901889998495,
+      "p95": 2.9684420000121463,
+      "p99": 4.731763999996474
+    },
+    "eventLoop": {
+      "p95": 15.359999,
+      "p99": 23.478271,
+      "max": 36.896767
+    },
+    "machine": 97.43589743589743,
+    "traffic": {
+      "COMMAND_RESULT": {
+        "messages": 108,
+        "jsonBytes": 28512
+      },
+      "PRIVATE_STATE": {
+        "messages": 108,
+        "jsonBytes": 306746
+      },
+      "EVENT_BATCH": {
+        "messages": 468,
+        "jsonBytes": 2667616
+      },
+      "SNAPSHOT": {
+        "messages": 1050,
+        "jsonBytes": 31319104
+      },
+      "EVENT": {
+        "messages": 217,
+        "jsonBytes": 247650
+      },
+      "LEADERBOARD": {
+        "messages": 84,
+        "jsonBytes": 1398537
+      },
+      "PONG": {
+        "messages": 4,
+        "jsonBytes": 823
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 28,
+          "pooledSprites": 6,
+          "sprites": 53,
+          "textures": 26,
+          "labels": 10,
+          "samples": 40,
+          "effects": 5,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 106
+        },
+        "heap": 33100000,
+        "frames": 10,
+        "gap": {
+          "n": 9,
+          "p50": 310.80000000004657,
+          "p95": 349.69999999995343,
+          "p99": 349.69999999995343,
+          "max": 401.79999999998836,
+          "over100": 9,
+          "over200": 9
+        },
+        "draw": {
+          "n": 10,
+          "p50": 7,
+          "p95": 18.20000000001164,
+          "p99": 18.20000000001164,
+          "max": 24.5,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 21,
+          "pooledSprites": 7,
+          "sprites": 55,
+          "textures": 40,
+          "labels": 10,
+          "samples": 40,
+          "effects": 16,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 99
+        },
+        "heap": 53500000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 317.20000000001164,
+          "p95": 331.69999999995343,
+          "p99": 331.69999999995343,
+          "max": 333.70000000001164,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 6,
+          "p95": 8.100000000034925,
+          "p99": 8.100000000034925,
+          "max": 13.5,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 16,
+          "pooledSprites": 2,
+          "sprites": 37,
+          "textures": 39,
+          "labels": 10,
+          "samples": 40,
+          "effects": 3,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 54
+        },
+        "heap": 27600000,
+        "frames": 9,
+        "gap": {
+          "n": 8,
+          "p50": 299.8999999999651,
+          "p95": 334.3999999999651,
+          "p99": 334.3999999999651,
+          "max": 348.9000000000233,
+          "over100": 8,
+          "over200": 8
+        },
+        "draw": {
+          "n": 9,
+          "p50": 8.5,
+          "p95": 15.600000000034925,
+          "p99": 15.600000000034925,
+          "max": 18.79999999998836,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-high-30",
+    "label": "v3581",
+    "round": 4,
+    "resources": {
+      "shots": 3,
+      "entities": 5,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 410734592,
+      "heap": 116506960
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 8041.301049999995,
+    "cpu": {
+      "user": 1507.527,
+      "system": 110.745,
+      "total": 1618.272
+    },
+    "gc": {
+      "count": 16,
+      "ms": 67.44549899999402,
+      "p95": 7.195799000008265,
+      "max": 8.687432000006083
+    },
+    "memory": {
+      "rss": 410734592,
+      "heapTotal": 204197888,
+      "heapUsed": 123132888,
+      "external": 23036113,
+      "arrayBuffers": 16064126
+    },
+    "simTime": 16416.66666666643,
+    "objects": {
+      "projectiles": 3,
+      "particles": 0,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 0,
+      "swings": 0,
+      "walls": 45,
+      "smokes": 10,
+      "signatures": 0,
+      "rings": 0
+    },
+    "roster10": {
+      "retained": 5,
+      "active": 5,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 3,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 31,
+      "tokens": 31,
+      "peers": 31,
+      "commandLedgers": 570,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 39476,
+      "replayJsonBytes": 30711676,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 10031,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 30,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 69,
+      "activeSpatialCells": 24,
+      "captureRecords": 0,
+      "farmBoxes": 51,
+      "farmFlash": 0,
+      "attackContexts": 5
+    },
+    "step": {
+      "n": 483,
+      "mean": 1.1439302712212525,
+      "total": 552.518320999865,
+      "p95": 2.528353000001516,
+      "p99": 6.280228999996325
+    },
+    "snapshot": {
+      "n": 161,
+      "mean": 3.9209425279494448,
+      "total": 631.2717469998606,
+      "p95": 7.135188000000198,
+      "p99": 8.064786000002641
+    },
+    "send": {
+      "n": 1400,
+      "total": 766.9886959998548,
+      "p95": 3.8609920000017155,
+      "p99": 6.47223899999517
+    },
+    "eventLoop": {
+      "p95": 15.425535,
+      "p99": 20.971519,
+      "max": 34.308095
+    },
+    "machine": 94.3313498277482,
+    "traffic": {
+      "SNAPSHOT": {
+        "messages": 4991,
+        "jsonBytes": 208497683
+      },
+      "EVENT_BATCH": {
+        "messages": 3883,
+        "jsonBytes": 22728859
+      },
+      "COMMAND_RESULT": {
+        "messages": 448,
+        "jsonBytes": 118272
+      },
+      "PRIVATE_STATE": {
+        "messages": 448,
+        "jsonBytes": 1168616
+      },
+      "EVENT": {
+        "messages": 1145,
+        "jsonBytes": 1171038
+      },
+      "PONG": {
+        "messages": 12,
+        "jsonBytes": 2418
+      },
+      "LEADERBOARD": {
+        "messages": 465,
+        "jsonBytes": 1519155
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 46,
+          "pooledSprites": 14,
+          "sprites": 122,
+          "textures": 64,
+          "labels": 6,
+          "samples": 40,
+          "effects": 22,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 105
+        },
+        "heap": 37300000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 347.9000000000233,
+          "p95": 367.1000000000058,
+          "p99": 369.8999999999942,
+          "max": 382,
+          "over100": 23,
+          "over200": 23
+        },
+        "draw": {
+          "n": 24,
+          "p50": 12.5,
+          "p95": 25.10000000000582,
+          "p99": 26.79999999998836,
+          "max": 28.20000000001164,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 25,
+          "pooledSprites": 22,
+          "sprites": 104,
+          "textures": 84,
+          "labels": 2,
+          "samples": 40,
+          "effects": 4,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 96
+        },
+        "heap": 24500000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 349.80000000001746,
+          "p95": 366.6000000000058,
+          "p99": 367.69999999998254,
+          "max": 380.79999999998836,
+          "over100": 23,
+          "over200": 23
+        },
+        "draw": {
+          "n": 24,
+          "p50": 12.099999999976717,
+          "p95": 17.599999999976717,
+          "p99": 17.79999999998836,
+          "max": 19,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 17,
+          "pooledSprites": 12,
+          "sprites": 77,
+          "textures": 85,
+          "labels": 3,
+          "samples": 40,
+          "effects": 3,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 23
+        },
+        "heap": 31200000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 349.3999999999942,
+          "p95": 375.70000000001164,
+          "p99": 388.69999999998254,
+          "max": 398.19999999998254,
+          "over100": 23,
+          "over200": 23
+        },
+        "draw": {
+          "n": 24,
+          "p50": 5.7999999999883585,
+          "p95": 12.39999999999418,
+          "p99": 14.10000000000582,
+          "max": 16.10000000000582,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-high-30",
+    "label": "v3581",
+    "round": 5,
+    "resources": {
+      "shots": 15,
+      "entities": 35,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 416800768,
+      "heap": 118746344
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 8083.633607999989,
+    "cpu": {
+      "user": 1704.812,
+      "system": 115.945,
+      "total": 1820.757
+    },
+    "gc": {
+      "count": 19,
+      "ms": 74.36843999993289,
+      "p95": 9.109966999996686,
+      "max": 9.501079999987269
+    },
+    "memory": {
+      "rss": 416800768,
+      "heapTotal": 213463040,
+      "heapUsed": 126158576,
+      "external": 21723073,
+      "arrayBuffers": 14751086
+    },
+    "simTime": 15966.666666666444,
+    "objects": {
+      "projectiles": 15,
+      "particles": 122,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 3,
+      "swings": 0,
+      "walls": 8,
+      "smokes": 4,
+      "signatures": 0,
+      "rings": 4
+    },
+    "roster10": {
+      "retained": 34,
+      "active": 34,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 3,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 31,
+      "tokens": 31,
+      "peers": 31,
+      "commandLedgers": 626,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 37253,
+      "replayJsonBytes": 29101756,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 10013,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 30,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 46,
+      "activeSpatialCells": 23,
+      "captureRecords": 30,
+      "farmBoxes": 40,
+      "farmFlash": 0,
+      "attackContexts": 34
+    },
+    "step": {
+      "n": 484,
+      "mean": 1.3758890000001185,
+      "total": 665.9302760000573,
+      "p95": 2.844269000008353,
+      "p99": 9.515451999992365
+    },
+    "snapshot": {
+      "n": 162,
+      "mean": 5.057329104938325,
+      "total": 819.2873150000087,
+      "p95": 8.444089000011445,
+      "p99": 10.361841999998433
+    },
+    "send": {
+      "n": 1283,
+      "total": 826.0889470002294,
+      "p95": 3.8856760000053328,
+      "p99": 9.550204999992275
+    },
+    "eventLoop": {
+      "p95": 20.365311,
+      "p99": 29.540351,
+      "max": 54.362111
+    },
+    "machine": 96.6355140186916,
+    "traffic": {
+      "LEADERBOARD": {
+        "messages": 496,
+        "jsonBytes": 11914323
+      },
+      "SNAPSHOT": {
+        "messages": 5022,
+        "jsonBytes": 241658940
+      },
+      "PONG": {
+        "messages": 12,
+        "jsonBytes": 2455
+      },
+      "EVENT_BATCH": {
+        "messages": 4211,
+        "jsonBytes": 22309203
+      },
+      "EVENT": {
+        "messages": 769,
+        "jsonBytes": 839419
+      },
+      "COMMAND_RESULT": {
+        "messages": 448,
+        "jsonBytes": 118272
+      },
+      "PRIVATE_STATE": {
+        "messages": 448,
+        "jsonBytes": 1276042
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 58,
+          "pooledSprites": 10,
+          "sprites": 83,
+          "textures": 25,
+          "labels": 11,
+          "samples": 40,
+          "effects": 34,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 153
+        },
+        "heap": 37300000,
+        "frames": 25,
+        "gap": {
+          "n": 24,
+          "p50": 333.20000000001164,
+          "p95": 396.1000000000058,
+          "p99": 414,
+          "max": 580.3000000000175,
+          "over100": 24,
+          "over200": 23
+        },
+        "draw": {
+          "n": 25,
+          "p50": 11,
+          "p95": 24.29999999998836,
+          "p99": 24.800000000017462,
+          "max": 29.60000000000582,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 34,
+          "pooledSprites": 6,
+          "sprites": 79,
+          "textures": 50,
+          "labels": 11,
+          "samples": 40,
+          "effects": 36,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 136
+        },
+        "heap": 24500000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 333.20000000001164,
+          "p95": 400.3999999999942,
+          "p99": 426.5,
+          "max": 517.5,
+          "over100": 23,
+          "over200": 23
+        },
+        "draw": {
+          "n": 24,
+          "p50": 9.39999999999418,
+          "p95": 13.700000000011642,
+          "p99": 15.599999999976717,
+          "max": 22.60000000000582,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 37,
+          "pooledSprites": 17,
+          "sprites": 60,
+          "textures": 50,
+          "labels": 13,
+          "samples": 40,
+          "effects": 14,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 100
+        },
+        "heap": 31200000,
+        "frames": 25,
+        "gap": {
+          "n": 24,
+          "p50": 332.9000000000233,
+          "p95": 386.69999999998254,
+          "p99": 412.69999999998254,
+          "max": 457.30000000001746,
+          "over100": 24,
+          "over200": 23
+        },
+        "draw": {
+          "n": 25,
+          "p50": 9.300000000017462,
+          "p95": 15,
+          "p99": 16,
+          "max": 18.5,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-high-30",
+    "label": "candidate",
+    "round": 4,
+    "resources": {
+      "shots": 10,
+      "entities": 4,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 388689920,
+      "heap": 167433624
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 8019.060559999998,
+    "cpu": {
+      "user": 1519.924,
+      "system": 102.889,
+      "total": 1622.813
+    },
+    "gc": {
+      "count": 16,
+      "ms": 55.50383699988015,
+      "p95": 5.731402000004891,
+      "max": 11.507043000019621
+    },
+    "memory": {
+      "rss": 388689920,
+      "heapTotal": 275501056,
+      "heapUsed": 173985760,
+      "external": 18546841,
+      "arrayBuffers": 11569384
+    },
+    "simTime": 17149.999999999818,
+    "objects": {
+      "projectiles": 10,
+      "particles": 0,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 0,
+      "swings": 0,
+      "walls": 45,
+      "smokes": 10,
+      "signatures": 0,
+      "rings": 0
+    },
+    "roster10": {
+      "retained": 4,
+      "active": 4,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 3,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 31,
+      "tokens": 31,
+      "peers": 31,
+      "commandLedgers": 570,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 39675,
+      "replayJsonBytes": 30676539,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 9538,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 30,
+      "inputPending": 28,
+      "actionPending": 0,
+      "spatialCells": 68,
+      "activeSpatialCells": 26,
+      "captureRecords": 0,
+      "farmBoxes": 51,
+      "farmFlash": 0,
+      "attackContexts": 4
+    },
+    "step": {
+      "n": 481,
+      "mean": 1.2312908316012463,
+      "total": 592.2508900001994,
+      "p95": 3.2128150000062305,
+      "p99": 7.486662999988766
+    },
+    "snapshot": {
+      "n": 160,
+      "mean": 4.036277599999721,
+      "total": 645.8044159999554,
+      "p95": 6.665863999995054,
+      "p99": 8.754819999987376
+    },
+    "send": {
+      "n": 1394,
+      "total": 731.1921980000188,
+      "p95": 4.119133000000147,
+      "p99": 6.501507000008132
+    },
+    "eventLoop": {
+      "p95": 17.268735,
+      "p99": 24.018943,
+      "max": 32.784383
+    },
+    "machine": 96.82888540031396,
+    "traffic": {
+      "EVENT_BATCH": {
+        "messages": 3786,
+        "jsonBytes": 22570562
+      },
+      "SNAPSHOT": {
+        "messages": 4960,
+        "jsonBytes": 210045219
+      },
+      "EVENT": {
+        "messages": 1272,
+        "jsonBytes": 1341063
+      },
+      "PONG": {
+        "messages": 12,
+        "jsonBytes": 2455
+      },
+      "LEADERBOARD": {
+        "messages": 465,
+        "jsonBytes": 1519155
+      },
+      "COMMAND_RESULT": {
+        "messages": 448,
+        "jsonBytes": 118272
+      },
+      "PRIVATE_STATE": {
+        "messages": 448,
+        "jsonBytes": 1173722
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 49,
+          "pooledSprites": 9,
+          "sprites": 127,
+          "textures": 64,
+          "labels": 6,
+          "samples": 40,
+          "effects": 60,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 171
+        },
+        "heap": 44700000,
+        "frames": 27,
+        "gap": {
+          "n": 26,
+          "p50": 312.6000000000349,
+          "p95": 348.6000000000349,
+          "p99": 397.6000000000349,
+          "max": 419.0999999999767,
+          "over100": 26,
+          "over200": 26
+        },
+        "draw": {
+          "n": 27,
+          "p50": 8.900000000023283,
+          "p95": 22.70000000001164,
+          "p99": 23.5,
+          "max": 31,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 25,
+          "pooledSprites": 17,
+          "sprites": 100,
+          "textures": 84,
+          "labels": 2,
+          "samples": 40,
+          "effects": 23,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 132
+        },
+        "heap": 39600000,
+        "frames": 27,
+        "gap": {
+          "n": 26,
+          "p50": 300.5,
+          "p95": 363.5,
+          "p99": 366.19999999995343,
+          "max": 385.20000000001164,
+          "over100": 26,
+          "over200": 26
+        },
+        "draw": {
+          "n": 27,
+          "p50": 10.300000000046566,
+          "p95": 15.899999999965075,
+          "p99": 16.099999999976717,
+          "max": 21.900000000023283,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 16,
+          "pooledSprites": 13,
+          "sprites": 74,
+          "textures": 85,
+          "labels": 3,
+          "samples": 40,
+          "effects": 21,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 40
+        },
+        "heap": 50400000,
+        "frames": 26,
+        "gap": {
+          "n": 25,
+          "p50": 305.79999999998836,
+          "p95": 336,
+          "p99": 414.20000000001164,
+          "max": 531.7999999999884,
+          "over100": 24,
+          "over200": 24
+        },
+        "draw": {
+          "n": 26,
+          "p50": 6.5,
+          "p95": 13.699999999953434,
+          "p99": 15.300000000046566,
+          "max": 18.100000000034925,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  },
+  {
+    "scenario": "pixi-high-30",
+    "label": "candidate",
+    "round": 5,
+    "resources": {
+      "shots": 1,
+      "entities": 0,
+      "fragments": 0,
+      "contexts": 0,
+      "rss": 447057920,
+      "heap": 227660504
+    },
+    "input": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "windowMs": 8074.901543,
+    "cpu": {
+      "user": 1620.949,
+      "system": 116.809,
+      "total": 1737.758
+    },
+    "gc": {
+      "count": 18,
+      "ms": 87.06281299999682,
+      "p95": 8.4019139999873,
+      "max": 9.812704000039957
+    },
+    "memory": {
+      "rss": 447057920,
+      "heapTotal": 329375744,
+      "heapUsed": 234365776,
+      "external": 22731097,
+      "arrayBuffers": 15753640
+    },
+    "simTime": 16483.333333333103,
+    "objects": {
+      "projectiles": 1,
+      "particles": 18,
+      "zones": 0,
+      "turrets": 0,
+      "texts": 1,
+      "swings": 0,
+      "walls": 8,
+      "smokes": 4,
+      "signatures": 0,
+      "rings": 3
+    },
+    "roster10": {
+      "retained": 0,
+      "active": 0,
+      "decoy": 0,
+      "grapple": 0,
+      "mushroom": 0,
+      "poison": 0,
+      "ring-wall": 0,
+      "wallSegments": 0,
+      "wallRevision": 0
+    },
+    "ownership": {
+      "rooms": 1,
+      "members": 31,
+      "tokens": 31,
+      "peers": 31,
+      "commandLedgers": 570,
+      "commandLedgerCapPerMember": 512,
+      "replayEntries": 39248,
+      "replayJsonBytes": 30334528,
+      "replayMaxEntriesPerMember": 2048,
+      "replayMaxJsonBytesPerMember": 1048576,
+      "replayAgeMaxMs": 10020,
+      "queuedMessages": 0,
+      "queueBytes": 0,
+      "profileStates": 30,
+      "inputPending": 0,
+      "actionPending": 0,
+      "spatialCells": 44,
+      "activeSpatialCells": 22,
+      "captureRecords": 30,
+      "farmBoxes": 40,
+      "farmFlash": 0,
+      "attackContexts": 0
+    },
+    "step": {
+      "n": 485,
+      "mean": 1.221499777319583,
+      "total": 592.4273919999978,
+      "p95": 2.613771000003908,
+      "p99": 7.441936000002897
+    },
+    "snapshot": {
+      "n": 162,
+      "mean": 4.592683320987469,
+      "total": 744.0146979999699,
+      "p95": 8.686917999992147,
+      "p99": 12.444670999990194
+    },
+    "send": {
+      "n": 1326,
+      "total": 815.4655240001739,
+      "p95": 4.184278000000631,
+      "p99": 9.496693999986746
+    },
+    "eventLoop": {
+      "p95": 19.496959,
+      "p99": 33.079295,
+      "max": 50.397183
+    },
+    "machine": 96.63236669784845,
+    "traffic": {
+      "LEADERBOARD": {
+        "messages": 496,
+        "jsonBytes": 12245062
+      },
+      "SNAPSHOT": {
+        "messages": 5022,
+        "jsonBytes": 226290556
+      },
+      "EVENT": {
+        "messages": 871,
+        "jsonBytes": 902121
+      },
+      "COMMAND_RESULT": {
+        "messages": 448,
+        "jsonBytes": 118272
+      },
+      "PRIVATE_STATE": {
+        "messages": 448,
+        "jsonBytes": 1270452
+      },
+      "EVENT_BATCH": {
+        "messages": 4107,
+        "jsonBytes": 22029165
+      },
+      "PONG": {
+        "messages": 12,
+        "jsonBytes": 2464
+      }
+    },
+    "stalls": [],
+    "overloads": [],
+    "screens": [
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 44,
+          "pooledSprites": 9,
+          "sprites": 78,
+          "textures": 27,
+          "labels": 11,
+          "samples": 40,
+          "effects": 4,
+          "inputs": 0,
+          "pending": 0,
+          "poses": 100
+        },
+        "heap": 44700000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 334.3999999999651,
+          "p95": 448.6000000000349,
+          "p99": 455,
+          "max": 458.5999999999767,
+          "over100": 23,
+          "over200": 22
+        },
+        "draw": {
+          "n": 24,
+          "p50": 9.200000000011642,
+          "p95": 26.100000000034925,
+          "p99": 40.59999999997672,
+          "max": 185.40000000002328,
+          "over100": 1,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 23,
+          "pooledSprites": 19,
+          "sprites": 61,
+          "textures": 50,
+          "labels": 11,
+          "samples": 40,
+          "effects": 1,
+          "inputs": 2,
+          "pending": 0,
+          "poses": 95
+        },
+        "heap": 39600000,
+        "frames": 24,
+        "gap": {
+          "n": 23,
+          "p50": 353.20000000001164,
+          "p95": 399.70000000001164,
+          "p99": 399.8999999999651,
+          "max": 415.79999999998836,
+          "over100": 23,
+          "over200": 23
+        },
+        "draw": {
+          "n": 24,
+          "p50": 7.5,
+          "p95": 11.199999999953434,
+          "p99": 11.399999999965075,
+          "max": 16.099999999976717,
+          "over100": 0,
+          "over200": 0
+        }
+      },
+      {
+        "resources": {
+          "sampleIndexes": 3,
+          "scratchEntries": 21,
+          "pooledSprites": 28,
+          "sprites": 56,
+          "textures": 50,
+          "labels": 13,
+          "samples": 40,
+          "effects": 3,
+          "inputs": 1,
+          "pending": 0,
+          "poses": 78
+        },
+        "heap": 50400000,
+        "frames": 23,
+        "gap": {
+          "n": 22,
+          "p50": 350.6000000000349,
+          "p95": 416.20000000001164,
+          "p99": 543.2999999999884,
+          "max": 555.7000000000116,
+          "over100": 22,
+          "over200": 22
+        },
+        "draw": {
+          "n": 23,
+          "p50": 8.599999999976717,
+          "p95": 14.899999999965075,
+          "p99": 16.800000000046566,
+          "max": 20.599999999976717,
+          "over100": 0,
+          "over200": 0
+        }
+      }
+    ]
+  }
+]
