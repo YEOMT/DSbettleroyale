@@ -9,6 +9,9 @@ function clampPoint(point,map,pad){
 export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=[],ring){
  const profile=actor.aimProfiles?.[kind],spec=profile?.spec;
  if(!spec)return null;
+ const held=kind==='skill'&&actor.rw?.hold;
+ if(held?.kind==='charge'){const {x:dx,y:dy}=gesture.aim;return {...spec,shape:'line',dash:false,range:held.range,width:held.width,x:actor.x+dx*held.range,y:actor.y+dy*held.range,dx,dy};}
+ if(held?.kind==='channel')return {...spec,shape:'circle',range:held.range,radius:held.range,x:actor.x,y:actor.y,dx:gesture.aim.x,dy:gesture.aim.y};
  // Only the owner's private, current recast carries this point. Never infer a
  // missed origin from interpolated movement or expose another player's return.
  if(kind==='skill'&&actor.rw?.recast&&actor.recastTarget){
@@ -22,7 +25,8 @@ export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=
   return {...spec,shape:'target',dash:false,teleport:true,radius:r,width:0,returning:true,blocked,range,x:blocked?actor.x:to.x,y:blocked?actor.y:to.y,dx:range?dx/range:0,dy:range?dy/range:0};
  }
  const fraction=Math.max(0,Math.min(1,(gesture.power-.18)/.82));
- const range=profile.rangeMin+(profile.range-profile.rangeMin)*fraction;
+ let range=profile.rangeMin+(profile.range-profile.rangeMin)*fraction;
+ if(kind==='attack'&&spec.shape==='cone'){const rw=actor.rw,t=rw?.sourceTick||0,combo=rw?.rework360?.hammer;const factor=rw?.gatesEnd>t?2:combo?.count===2&&combo.end>t?1.35:1;if(factor!==1)range=Math.max(actor.radius,(range+(spec.step||0))*factor-(spec.step||0));}
  const {x:dx,y:dy}=gesture.aim;
  if(spec.shape==='circle')return {...spec,range,x:actor.x,y:actor.y,dx,dy};
  let x=actor.x+dx*range,y=actor.y+dy*range;

@@ -309,7 +309,7 @@ __brScope.Participant = class Participant {
                 if(this.playerChaseFrames > 0) this.playerChaseFrames--;
                 if(this.playerAttackHasteFrames > 0) this.playerAttackHasteFrames--;
                 if(this.poisonFrames>0&&this.poisonOwner&&(Number(this.poisonOwner.lifeSeq||0)!==Number(this.poisonOwnerLife||0)||this.poisonAbilityId&&this.poisonOwner.ability.id!==this.poisonAbilityId)){this.poisonFrames=0;this.poisonOwner=null;}
-                if(this.poisonFrames > 0) {
+                if(this.poisonFrames > 0&&!__brScope.BRRework?.isTimeFrozen?.(game,this.poisonOwner)) {
                     this.poisonFrames--;
                     if(this.poisonFrames % 18 === 0 && this.poisonOwner?.alive) {
                         this.takeDamage(2.2*(this.poisonDamageMult||1),this.poisonOwner,false,null,{scaled:true,wangguiPower:this.poisonWangguiPower??1,periodic:true,style:'dot:poison'});

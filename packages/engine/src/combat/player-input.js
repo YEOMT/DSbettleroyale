@@ -353,7 +353,7 @@ __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
             p.attackCommitFrames=Math.max(p.attackCommitFrames,10);
             if(profile.close) {
                 var stepDistance=__brScope.brBasicStepDistance(p.ability,mods,__brScope.brCooldownRate(p,'attack'));
-                var range=Math.max(p.radius,(p.radius+profile.rangeBonus)*Number(mods.basicRange||1)-stepDistance),damage=__brScope.brTierValue(tier,{S:27,A:24,B:21,C:18,F:13})*profile.damageScale*(__brScope.brClosePolish(p.ability)?1.05:1);
+                var range=Math.max(p.radius,(p.radius+profile.rangeBonus)*Number(mods.basicRange||1)*Number(rwBasic?.rangeScale||1)-stepDistance),damage=__brScope.brTierValue(tier,{S:27,A:24,B:21,C:18,F:13})*profile.damageScale*(__brScope.brClosePolish(p.ability)?1.05:1);
                 p.basicContactUntilFrame=g.frame+10;
                 if(stepDistance>0&&p.alive&&p.stunned<=0&&!p.playerDash&&p.dashFrames<=0&&p.launchedFrames<=0) {
                     var stepped=__brScope.brMoveBasicStep(p.pos,aim,stepDistance,p.radius,__brScope.brHostBodyWalls(g),g.worldRadius,g.center,p._combatMoveResult);
@@ -386,9 +386,10 @@ __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
                 }
             } else {
                 var damage=__brScope.brTierValue(tier,{S:21,A:18,B:15,C:12,F:8})*profile.damageScale*p.damageMult*.72*__brScope.brCombatPower(p),size=__brScope.brBasicShotSize(p.ability,false,mods)*Number(mods.basicSize||1);
+                if(rwBasic?.crayonSpecial){size*=1.5;color='#c084fc';}
                 for(var i=0;i<profile.count;i++) {
                     var dir=aim.rotate((i-(profile.count-1)/2)*profile.spread),shot=new __brScope.Projectile(p,p.pos.add(dir.mult(p.radius*.7)),dir,profile.speed,damage,size,profile.type,color,profile.explode,profile.emoji,
-                        {giantScale:Number(mods.basicSize||1),basicSnapshot:rwBasic,basicAttackId:rwAttackId,homingTurnRate:profile.homingTurnRate,knockback:profile.knockback,trailColor:color,impactColor:color,weaponStyle:profile.style,impactStyle:'ranged-basic',basicDamageMultiplier:Number(mods.basicDamage||1)*__brScope.brCombatPower(p),pierce:profile.pierce,bounces:profile.bounces,status:profile.status,statusPower:profile.statusPower,spinRate:profile.spin,faceDir:profile.face,hitOncePerPass:true});
+                        {giantScale:Number(mods.basicSize||1),basicSnapshot:rwBasic,basicAttackId:rwAttackId,homingTurnRate:profile.homingTurnRate,knockback:profile.knockback,trailColor:color,impactColor:color,weaponStyle:rwBasic?.crayonSpecial?'crayon-purple':profile.style,impactStyle:'ranged-basic',basicDamageMultiplier:Number(mods.basicDamage||1)*__brScope.brCombatPower(p),pierce:profile.pierce,bounces:profile.bounces,status:profile.status,statusPower:profile.statusPower,spinRate:profile.spin,faceDir:profile.face,hitOncePerPass:true});
                     var outward=Math.max(8,Math.ceil(profile.range/profile.speed));shot.life=profile.type==='BOOMERANG'?outward+60:outward;shot.returnAfterLife=60;
                     shot.farmDamage=farmUnits;shot.farmToken=farmToken;
                     g.projectiles.push(shot);

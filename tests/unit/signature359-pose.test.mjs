@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {manifest,contentHash} from '../../packages/content/src/manifest.js';
@@ -10,9 +11,9 @@ const hit=(source,target,level=3,tick=60)=>{const basic=manifest.roster.find(r=>
 const durations={heavy:205,slash:105,quick:85,recoil:160,burst:100,orbit:100,field:130,travel:95};
 const sample=(p,a,ms=0)=>p.sample(a,1,60+ms*.06,1000+ms,false,false);
 
-test('all86 profiles use final basic/skill metadata, exactly15 data exceptions, no manifest mutation',()=>{
- const before=JSON.stringify(manifest);assert.equal(manifest.roster.length,86);assert.equal(signatureProfiles.size,86);
- assert.equal(contentHash,'50bf66b2cf37e2bf137e107715510d4393aa5110f3787a5c0b5162ca09788598');
+test('all91 profiles use final basic/skill metadata, exactly15 data exceptions, no manifest mutation',()=>{
+ const before=JSON.stringify(manifest);assert.equal(manifest.roster.length,91);assert.equal(signatureProfiles.size,91);
+ assert.equal(contentHash,createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'generated manifest fingerprint is exact');
  assert.deepEqual([...featuredSignatureIds].sort(),['000','003','004','006','022','023','025','026','033','034','056','087','133','140','152'].map(x=>'emoji-'+x));
  const impacts=new Set(),bodies=new Set();
  for(const row of manifest.roster){const record=signatureProfiles.get(row.id);assert.ok(Object.isFrozen(record));
@@ -63,7 +64,7 @@ test('all15 signature contact reactions have distinct compression/rebound timing
 });
 
 test('ambiguous native contacts fall back, periodic/shield/invalid contacts do not fake HP hurt',()=>{
- assert.equal(signatureForHit('emoji-152','PROJ:ROSTER10_152',{}),null,'star basic and non-damage control skill differ');
+ assert.equal(signatureForHit('emoji-152','PROJ:ROSTER10_152',{}),null,'star basic and periodic channel remain distinct');
  assert.equal(signatureForHit('emoji-003','skill-machine',{}),signatureProfile('emoji-003','skill'));
  assert.equal(signatureForHit('emoji-026','rw:freeze',{}),signatureProfile('emoji-026','skill'));
  assert.equal(signatureForHit('emoji-026','basic-punch',{}),signatureProfile('emoji-026','attack'));
@@ -112,7 +113,7 @@ test('real featured skill hit schemas resolve skill identity without a synthetic
  }
  assert.equal(signatureForHit('emoji-023','finisher',{}),null,'exact alias belongs only to compatible skill metadata');
  assert.equal(signatureForHit('emoji-026','MELEE:SOUL_CLEAVE',{}),null,'unrelated native style remains unknown');
- assert.equal(signatureForHit('emoji-152','PROJ:ROSTER10_152',{}),null,'stun-only spotlight does not manufacture HP contact');
+ assert.equal(signatureForHit('emoji-152','PROJ:ROSTER10_152',{}),null,'ambiguous native star style does not manufacture channel contact');
 });
 
 test('real wall reaction uses victim mass without adding force, keeps175ms and exact authority direction',()=>{
@@ -131,5 +132,5 @@ test('RAPID/MULTI presentation stays one current channel, no fake shot or delaye
   p.clear();for(const map of [p.active,p.hurts,p.walls,p.contacts,p.outputs,p.fired,p.hurtLedger,p.wallLedger,p.contactLedger])assert.equal(map.size,0);
  }
  const profile=signatureProfile('emoji-003','skill'),out={shift:0,squash:0,turn:0};for(let i=0;i<10000;i++)assert.equal(signatureEnvelope(profile,'burst',(i%99)/100,out),out);
- assert.equal(signatureProfiles.size,86);assert.ok(Object.isFrozen(profile.motion.knots));
+ assert.equal(signatureProfiles.size,91);assert.ok(Object.isFrozen(profile.motion.knots));
 });

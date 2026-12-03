@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createWorld,createRuleContext,stepWorld,destroyWorld,getTeacherState,getVisibleState} from '../../packages/engine/src/index.js';
+import {createWorld,createRuleContext,stepWorld,applyCommand,destroyWorld,getTeacherState,getVisibleState} from '../../packages/engine/src/index.js';
 import {ironActive,reflectedDirection,sniperCast,sniperChances,steerReturn} from '../../packages/engine/src/combat/reflection.js';
 import {manifest} from '../../packages/content/src/manifest.js';
 import {Timeline} from '../../apps/client/src/presentation/timeline.js';
@@ -48,17 +48,19 @@ test('front/back, earlier cover, friendly shots, second shield and nonprojectile
  b.cooldown=0;f.cast(b);assert.equal(g.rw.mirrors.length,1);
  b.alive=false;R.cleanup(b,g,'death');assert.equal(g.rw.mirrors.length,0);
 });
-test('spotlight has one warning, no damage, ignores walls, respects teams, range, cancel and CONTROL cap',t=>{
+test('v36 Moonlight replaces spotlight: six damage pulses, no CONTROL stun, teams/range/walls and cancel respected',t=>{
  const f=setup(t,['emoji-152','emoji-114','emoji-114','emoji-114']),{w,g,R,players:[p,q,z,ally]}=f;
- f.place(q,425);f.place(z,580);f.place(ally,240);ally.team=p.team;g.walls=[new w.Wall(310,0,22,300,0)];g.rebuildSpatialGrid();
- for(const [control,expected] of [[1,180],[1.715,216]]){
-  p.cooldown=0;p.run.mods.skillControl=control;q.stunned=0;assert.ok(f.cast(p));f.tick(35);assert.equal(q.stunned,0);
-  assert.equal(getTeacherState(w).shots.filter(e=>e.kind==='spotlight').length,1);
-  f.tick(1);assert.equal(q.stunned,expected);assert.equal(ally.stunned,0);assert.equal(z.stunned,0);assert.equal(q.hp,4000);
-  assert.equal(getVisibleState(w,q.remoteId).self.rw.stunEnd,g.frame+expected);
-  f.tick(expected);assert.equal(q.stunned,0);
+ f.place(q,100);f.place(z,580);f.place(ally,240);ally.team=p.team;g.rebuildSpatialGrid();
+ const held=n=>{for(let i=0;i<n;i++){applyCommand(w,{type:'INPUT',playerId:p.remoteId,lifeSeq:p.lifeSeq,seq:g.frame+1,clientTick:g.frame+1,move:{x:0,y:0},aim:{x:1,y:0},skillHeld:true});f.tick(1);}};
+ for(const control of [1,2.25]){
+  p.cooldown=0;p.run.mods.skillControl=control;q.hp=4000;assert.ok(R.heldSkill(p,g,'PRESS',f.v(1),{seq:1}));held(29);assert.equal(q.hp,4000);
+  held(1);const pulse=4000-q.hp;assert.ok(pulse>0);assert.equal(R.wirePlayer(p,g).rework360.moonlight.pulses,1);
+  held(150);assert.ok(Math.abs(4000-q.hp-pulse*6)<.001);assert.equal(p.rw.held360,null);
+  assert.equal(q.stunned,0);assert.equal(ally.stunned,0);assert.equal(z.stunned,0);assert.equal(ally.hp,4000);assert.equal(z.hp,4000);
+  assert.equal(getVisibleState(w,q.remoteId).self.rw.stunEnd,0);assert.equal(getTeacherState(w).shots.filter(e=>e.kind==='spotlight').length,0);
  }
- p.cooldown=0;f.cast(p);p.stunned=12;f.tick(40);assert.equal(q.stunned,0);assert.equal(getTeacherState(w).shots.filter(e=>e.kind==='spotlight').length,0);
+ p.cooldown=0;g.walls=[new w.Wall(60,0,20,300,0)];g.rebuildSpatialGrid();const hp=q.hp;assert.ok(R.heldSkill(p,g,'PRESS',f.v(1),{seq:2}));held(30);assert.equal(q.hp,hp);
+ p.stunned=12;held(40);assert.equal(p.rw.held360,null);assert.equal(q.hp,hp);assert.equal(R.moveRate(p),1);
 });
 test('fixed-seed sniper rolls are per accepted whitelisted skill; scoped crit persists through a piercing native return',t=>{
  const r=createRuleContext();assert.deepEqual(sniperChances,{S:.6,A:.5,B:.4,C:.3,F:.3});
@@ -86,7 +88,7 @@ test('melee and ranged augment cards agree with their own authoritative profiles
  p.run.paths={wide:3,swift:3,titan:3,regen:3};w.brRecomputeRun(p);assert.equal(p.run.mods.basicRange,3);assert.equal(p.run.mods.maxHp,2.25);assert.equal(p.run.mods.moveSpeed,2);
  p.hp=100;p.run.lastDamageFrame=f.g.frame;f.tick(59);assert.equal(p.hp,100);f.tick(60);
  assert.ok(Math.abs(p.hp-100-p.maxHp*.065)<.001);
- const ids=manifest.roster.map(a=>a.id);assert.equal(ids.length,86);assert.deepEqual(ids.slice(-2),['emoji-152','emoji-153']);
+ const ids=manifest.roster.map(a=>a.id);assert.equal(ids.length,91);assert.deepEqual(ids.slice(-7),['emoji-152','emoji-153','emoji-154','emoji-155','emoji-156','emoji-157','emoji-158']);
 });
 
 test('sword dash stops safely, deals no dash damage and starts exactly one orbit; stun cancels it',t=>{

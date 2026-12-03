@@ -16,8 +16,8 @@ test('shared button/request states preserve hard locks, aimable cooldown, channe
  for(const [expected,self,opts]of cases){const s=actionState(self,'skill',opts);assert.equal(s.state,expected);assert.equal(s.canFire,['READY','RECAST'].includes(expected));assert.equal(s.canAim,['READY','RECAST','COOLDOWN','REQUEST_GUARD','CHANNEL'].includes(expected));}
  assert.equal(actionState(ready,'attack',{now:1100,lastFire:1000}).canFire,true);
 });
-test('all 86 current authority profiles provide finite guides at both power ends and augmented size/range; legal fastest basic interval stays above the unchanged guard',()=>{
- assert.equal(manifest.roster.length,86);const rules=createRuleContext();let fastest=Infinity;
+test('all 91 current authority profiles provide finite guides at both power ends and augmented size/range; legal fastest basic interval stays above the unchanged guard',()=>{
+ assert.equal(manifest.roster.length,91);const rules=createRuleContext();let fastest=Infinity;
  for(const a of manifest.roster){const f=fixture(a.id),{w,p}=f;try{
   for(const modified of [false,true]){
    if(modified){p.run.mods.skillRange=1.3;p.run.mods.skillSize=1.25;p.run.mods.basicSpeed=2.5;p.aimProfileKey=null;}

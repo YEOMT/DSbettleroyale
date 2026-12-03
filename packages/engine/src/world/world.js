@@ -559,17 +559,17 @@ __brScope.GameWorld = class GameWorld {
                         const n=d<0.001?new __brScope.Vec2(p1.id<p2.id?1:-1,0):delta.mult(1/d);
                         if(d<0.001)d=0;
                         const overlap=minD-d;remaining=Math.max(remaining,overlap);
-                        const m1=Math.max(1,p1.radius*p1.radius), m2=Math.max(1,p2.radius*p2.radius);
-                        p1.pos=p1.pos.add(n.mult(overlap*(m2/(m1+m2))));
-                        p2.pos=p2.pos.sub(n.mult(overlap*(m1/(m1+m2))));
+                        const frozen1=__brScope.BRRework?.isTimeFrozen?.(this,p1),frozen2=__brScope.BRRework?.isTimeFrozen?.(this,p2);if(frozen1&&frozen2)continue;const m1=frozen1?Infinity:Math.max(1,p1.radius*p1.radius), m2=frozen2?Infinity:Math.max(1,p2.radius*p2.radius);
+                        if(!frozen1)p1.pos=p1.pos.add(n.mult(overlap*(frozen2?1:m2/(m1+m2))));
+                        if(!frozen2)p2.pos=p2.pos.sub(n.mult(overlap*(frozen1?1:m1/(m1+m2))));
                         // 평상시에는 약한 분리 속도만 주어 서로 계속 비비며 벽에 눌리는 현상을 줄인다.
                         if(pass===0&&(!__brScope.session?.isRespawnMode()||(__brScope.brCanHostileTarget(p1,p2)&&__brScope.brCanHostileTarget(p2,p1)))){
-                            p1.vel=p1.vel.add(n.mult(0.18));p2.vel=p2.vel.sub(n.mult(0.18));
+                            if(!frozen1)p1.vel=p1.vel.add(n.mult(0.18));if(!frozen2)p2.vel=p2.vel.sub(n.mult(0.18));
                         }
                         if(p1._bodyMovedFrame!==this.frame){p1._bodyMovedFrame=this.frame;this.bodyMovedParticipants.push(p1);}
                         if(p2._bodyMovedFrame!==this.frame){p2._bodyMovedFrame=this.frame;this.bodyMovedParticipants.push(p2);}
 
-                        if(pass>0)continue; // No repeated body damage or collision impulses.
+                        if(pass>0||frozen1||frozen2)continue; // No repeated body damage or collision impulses.
                         const enemy = p1.team===0 || p1.team!==p2.team;
                         if(!enemy||!__brScope.brCanHostileTarget(p1,p2)||!__brScope.brCanHostileTarget(p2,p1)) continue;
                         // Player dash damage already uses the swept movement segment, once per victim.
@@ -964,16 +964,16 @@ __brScope.GameWorld = class GameWorld {
                         }
                     }
                     for(let i = this.projectiles.length - 1; i >= 0; i--) {
-                        const shot=this.projectiles[i];__brScope.brBeginProjectileVisual(this,shot);
+                        const shot=this.projectiles[i];if(__brScope.BRRework?.isTimeFrozen?.(this,shot.owner)){__brScope.BRRework.pauseTimed(shot,this);continue;}__brScope.brBeginProjectileVisual(this,shot);
                         shot.update(this);if(this.capture&&shot.type!=='ORBIT'&&!__brScope.brArenaContains(this,shot.pos)){shot.pos=__brScope.brArenaClamp(this,shot.pos);if(shot.type==='BOOMERANG'&&shot.life>60)shot.life=60;else shot.life=0;}__brScope.brEndProjectileVisual(this,shot);
                         if(shot.life <= 0) this.projectiles.splice(i, 1);
                     }
                     for(let i = this.zones.length - 1; i >= 0; i--) {
-                        this.zones[i].update(this);
+                        if(__brScope.BRRework?.isTimeFrozen?.(this,this.zones[i].owner))continue;this.zones[i].update(this);
                         if(this.zones[i].duration <= 0) this.zones.splice(i, 1);
                     }
                     for(let i = this.turrets.length - 1; i >= 0; i--) {
-                        this.turrets[i].update(this);
+                        if(__brScope.BRRework?.isTimeFrozen?.(this,this.turrets[i].owner))continue;this.turrets[i].update(this);
                         if(this.turrets[i].life <= 0) this.turrets.splice(i, 1);
                     }
                     for(let i = this.particles.length - 1; i >= 0; i--) {

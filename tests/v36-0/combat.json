@@ -1,0 +1,14 @@
+{
+  "emoji-020": {
+    "start": {"basic":true,"skill":true,"projectiles":1,"zones":0,"turrets":0,"reworks":["dash"]},
+    "end": {"frame":180,"hp":416.925,"targetHp":357.76800000000003,"x":51.95381759999998,"y":0,"targetX":244.91831093398463,"targetY":11.00591927791608,"damage":92.232,"alive":true,"projectiles":0,"zones":0,"reworks":[],"runtimeFaults":0}
+  },
+  "emoji-113": {
+    "start": {"basic":true,"skill":true,"projectiles":0,"zones":0,"turrets":0,"reworks":["orbit"]},
+    "end": {"frame":180,"hp":460.23862500000007,"targetHp":450,"x":8,"y":0,"targetX":229.56708800234276,"targetY":0,"damage":40.04834400000001,"alive":true,"projectiles":0,"zones":0,"reworks":[],"runtimeFaults":0}
+  },
+  "emoji-052": {
+    "start": {"basic":true,"skill":true,"projectiles":1,"zones":0,"turrets":0,"reworks":[]},
+    "end": {"frame":180,"hp":400,"targetHp":442.8,"x":0,"y":0,"targetX":188.16777408022364,"targetY":0,"damage":7.199999999999999,"alive":true,"projectiles":0,"zones":0,"reworks":[],"runtimeFaults":0}
+  }
+}

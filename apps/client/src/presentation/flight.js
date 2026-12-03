@@ -1,5 +1,6 @@
 // Sample only authoritative path segments. Curved shots never invent a future turn.
 export function sampleFlight(shot,older,sourceTick,targetTick,olderTick=sourceTick){
+ if(shot.paused&&targetTick>=sourceTick)return shot;
  if(older&&shot.type==='ORBIT'&&shot.ownerWarp!==older.ownerWarp)return shot;
  const path=shot.path||[];
  for(let i=4;i<path.length;i+=4){const a=path[i-4],b=path[i];if(targetTick>=a&&targetTick<=b){const t=b>a?(targetTick-a)/(b-a):1;return {...shot,x:path[i-3]+(path[i+1]-path[i-3])*t,y:path[i-2]+(path[i+2]-path[i-2])*t};}}

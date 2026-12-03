@@ -28,7 +28,7 @@ export function attachConnection(socket,manager,config,metrics,transport){
   if(member.peer&&member.peer!==peer)member.peer.close(4009,'SUPERSEDED');
   member.epoch++;member.connected=true;member.peer=peer;peer.room=room;peer.member=member;peer.epoch=member.epoch;clearTimeout(authTimer);
   peer.restore=()=>restore(room,member,false);
-  if(room.world){const p=room.world.byId.get(member.id);if(p){p.connected=true;room.world.session.players[member.id].connected=true;room.world.session.inputs[member.id]={};room.world.inputPending.delete(member.id);room.world.actionPending.delete(member.id);p.pendingAttack=null;p.pendingSkill=null;}}
+  if(room.world){const p=room.world.byId.get(member.id);if(p){room.world.BRRework?.cancelHeld360?.(p,room.world.game,'connection');p.connected=true;room.world.session.players[member.id].connected=true;room.world.session.inputs[member.id]={};room.world.inputPending.delete(member.id);room.world.actionPending.delete(member.id);p.pendingAttack=null;p.pendingSkill=null;}}
   peer.send('SESSION',{token:member.token,playerId:member.id,role:member.role,...fingerprint});
   if(resume){metrics.reconnects++;peer.trimEvents();restore(room,member,!member.events.length||cursor<member.events[0].seq-1);}
   manager.changed(room);
@@ -71,6 +71,6 @@ export function attachConnection(socket,manager,config,metrics,transport){
    if(!['ACTION','AUGMENT_CHOOSE','RESPAWN'].includes(message.type))manager.changed(room);else if(result.reason!=='SAFE_PAUSED')peer.send('PRIVATE_STATE',peer.selfState(getPrivateSelfState(room.world,member.id)));
   }catch(error){metrics.rejected++;if(message?.requestId)peer.send('COMMAND_RESULT',{requestId:message.requestId,accepted:false,reason:error.message});else peer.send('ERROR',{code:error.message});if(['ROOM_EXPIRED','SESSION_REVOKED'].includes(error.message))peer.close(4004,error.message);else if(!['LIFE_MISMATCH','SCOPE_MISMATCH','BATTLE_REQUIRED','PLAYER_ELIMINATED'].includes(error.message)&&++peer.errors>=8)peer.close(4007,'INVALID_MESSAGES');}
  });
- socket.on('close',(code,reason)=>{metrics.lastClose={code,reason:String(reason).slice(0,80)};clearTimeout(authTimer);metrics.closed++;const p=peer.member;if(p?.peer===peer){p.connected=false;p.disconnectedAt=Date.now();p.peer=null;if(peer.room.world?.session.players[p.id])peer.room.world.session.players[p.id].connected=false;manager.changed(peer.room);}peer.queue=[];peer.queueBytes=0;peer.pendingSnapshot=null;peer.profileState=null;peer.restore=null;});
+ socket.on('close',(code,reason)=>{metrics.lastClose={code,reason:String(reason).slice(0,80)};clearTimeout(authTimer);metrics.closed++;const p=peer.member;if(p?.peer===peer){if(peer.room.world){const actor=peer.room.world.byId.get(p.id);if(actor)peer.room.world.BRRework?.cancelHeld360?.(actor,peer.room.world.game,'disconnect');}p.connected=false;p.disconnectedAt=Date.now();p.peer=null;if(peer.room.world?.session.players[p.id])peer.room.world.session.players[p.id].connected=false;manager.changed(peer.room);}peer.queue=[];peer.queueBytes=0;peer.pendingSnapshot=null;peer.profileState=null;peer.restore=null;});
  return peer;
 }

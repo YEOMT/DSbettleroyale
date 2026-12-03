@@ -29,6 +29,7 @@ export const initializers=[
     function liveCount(ctx,s) {return R.count(ctx,s.count,s.countCap);}
     function safePoint(ctx,pos,radius) {return R.safe(ctx.g,pos,radius,ctx.owner);}
     function groundPoint(ctx,pos,radius) {if(__brScope.brArenaRect(ctx.g)){const p=__brScope.brArenaClamp(ctx.g,pos,radius+4),m=__brScope.combatMoveCircle(p,{x:0,y:0},radius,ctx.g.walls,false);return __brScope.brArenaClamp(ctx.g,new __brScope.Vec2(m.x,m.y),radius+4);}const moved=__brScope.combatMoveCircle(pos,new __brScope.Vec2(0,0),radius,ctx.g.walls,false),point=new __brScope.Vec2(moved.x,moved.y),center=ctx.g.center||new __brScope.Vec2(0,0),delta=point.sub(center),edge=Math.max(10,(ctx.g.worldRadius||__brScope.BR_WORLD_RADIUS)-radius-4),n=delta.mag();return n>edge?center.add(delta.mult(edge/n)):point;}
+    R.groundPoint=groundPoint;
     function buffRing(ctx,s,color) {R.marker(ctx,{pos:copy(ctx.owner.pos),shape:'circle',radius:s.radius||ctx.owner.radius*1.7,duration:24,color:color||s.color});}
     // One straight, piercing strike; existing projectile hit ledger guarantees one hit per life.
     add('emoji-034','볼링 챔피언','A','원거리형',{},

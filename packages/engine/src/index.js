@@ -8,7 +8,7 @@ import {captureDeathSummary,getParticipation} from './world/participation.js';
 export {getParticipation,isPermanentlyEliminated} from './world/participation.js';
 export {contentHash};
 export const FIXED_DT_MS=1000/60;
-export const ENGINE_REVISION='v35.6-authority-1-combat-recovery';
+export const ENGINE_REVISION='v36.0-authority-1-legends';
 
 export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapIndex=-1,drawRule='normal',seed='1',matchId='local:1',eventSink=()=>{},quizBank=manifest.questions}={}){
  if(!validDrawRule(drawRule))throw Error('INVALID_DRAW_RULE');
@@ -70,6 +70,7 @@ export function applyCommand(world,command){
   return {accepted:true};
  }
  if(command.type==='ACTION'){
+  if(command.skillPhase&&(!['emoji-155','emoji-152'].includes(p.ability.id)||command.kind!=='skill'||!['PRESS','RELEASE','CANCEL'].includes(command.skillPhase)))return {accepted:false,reason:'INVALID_SKILL_PHASE'};
   const list=world.actionPending.get(p.remoteId)||[];if(list.length>=8)return {accepted:false,reason:'ACTION_QUEUE_FULL'};
   const key=command.kind==='attack'?'receivedAttackSeq':'receivedSkillSeq';
   if(command.seq<=Math.max(p[key]||0,p[command.kind==='attack'?'lastRemoteAttack':'lastRemoteSkill']||0))return {accepted:false,reason:'OLD_ACTION'};
@@ -82,9 +83,9 @@ export function applyCommand(world,command){
  }
  return {accepted:false,reason:'UNKNOWN_COMMAND'};
 }
-function nativeShot(world,p){p._brNetId??="q"+(++world.game.visualShotSeq);p._brBornFrame??=p.farmBornFrame??world.game.frame;return {id:world.matchId+':'+(p.launchLife??p.ownerLife)+':'+p.inputKind+':'+p.inputSeq+':'+p.shotOrdinal+':'+p._brNetId,
+function nativeShot(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,p.owner);p._brNetId??="q"+(++world.game.visualShotSeq);p._brBornFrame??=p.farmBornFrame??world.game.frame;return {id:world.matchId+':'+(p.launchLife??p.ownerLife)+':'+p.inputKind+':'+p.inputSeq+':'+p.shotOrdinal+':'+p._brNetId,
  owner:p.owner?.remoteId,life:p.ownerLife,actionKind:p.inputKind,actionSeq:p.inputSeq,ordinal:p.shotOrdinal,
- kind:'projectile',...(p.giantScale>1?{giant:p.giantScale}:{}),...(p.reflectedOnce?{returned:true}:{}),...(p.sniper?{crit:p.sniper.critical}:{}),type:p.type,x:p.pos.x,y:p.pos.y,dx:p.vel?.x||0,dy:p.vel?.y||0,radius:p.size||8,
+ kind:'projectile',...(frozen?{paused:true}:{}),...(p.giantScale>1?{giant:p.giantScale}:{}),...(p.reflectedOnce?{returned:true}:{}),...(p.sniper?{crit:p.sniper.critical}:{}),type:p.type,x:p.pos.x,y:p.pos.y,dx:frozen?0:p.vel?.x||0,dy:frozen?0:p.vel?.y||0,radius:p.size||8,
  vfx:p.vfx,ownerWarp:p.owner?.warpSeq||0,orbitAngle:p.orbitAngle,faceDir:!!p.faceDir,emoji:p.emoji,color:p.color,style:p.weaponStyle,trailColor:p.trailColor,rotation:p.spinRate?p.spinAngle:p.faceDir?Math.atan2(p.vel.y,p.vel.x):0,spin:p.spinRate,phase:p.returning?'return':'out',trace:p._brTrace||[],remaining:p.life,rangeRemaining:p.rangeRemaining,turn:p._brTurn||0,curved:!!p.returnTarget||['BOOMERANG','ORBIT','missile'].includes(p.type)||!!p.wobble,start:p._brBornFrame??world.game.frame,team:p.owner?.team||0,path:p._brPath||[],native:true};}
 function reworkShot(e){return {id:e.id,owner:e.ctx?.ownerId,life:e.ctx?.ownerLifeSeq,actionKind:e.actionKind||e.ctx?.actionKind,actionSeq:e.ctx?.actionSeq,ordinal:e.ordinal??0,
  kind:e.kind,...(e.reflectedOnce?{returned:true}:{}),...(e.ctx?.sniper?{crit:e.ctx.sniper.critical}:{}),...(['decoy','grapple','mushroom','poison','ring-wall'].includes(e.kind)?{hp:e.hp??null,maxHp:e.maxHp??null,name:e.name||'',armAt:e.armFrames!=null?e.start+e.armFrames:null,fx:e.from?.x??null,fy:e.from?.y??null,tx:e.to?.x??null,ty:e.to?.y??null}:{}),x:e.pos?.x||0,y:e.pos?.y||0,dx:e.dir?.x||0,dy:e.dir?.y||0,speed:e.speed||0,radius:e.radius||8,range:e.range||0,
@@ -104,15 +105,29 @@ export function stepWorld(world,dt=FIXED_DT_MS){
    Object.assign(prior,{dx:input.move.x,dy:input.move.y,ax:input.aim.x,ay:input.aim.y,ap:input.aimPower??1,seq:input.seq,clientTick:input.clientTick,
     aspect:input.aspect??prior.aspect??1,matchKey:world.matchId,life:p.lifeSeq,sessionId:p.sessionId,_receivedAt:world.timeMs});
    p.lastAppliedSeq=input.seq;p.lastAppliedClientTick=input.clientTick;p.inputAppliedAt=world.game.frame+1;p.heldTicks=0;world.onInputApplied?.(input);
+   prior.skillHeld=input.skillHeld===true;
    if(input.steer){prior.steerSeq=input.seq;prior.steer={kind:'steer',seq:input.seq,life:p.lifeSeq,castId:input.steer.castId,ax:input.aim.x,ay:input.aim.y};}
    world.inputPending.delete(p.remoteId);
   }else p.heldTicks=(p.heldTicks||0)+1;
-  if(world.timeMs-(world.lastInputAt.get(p.remoteId)??-Infinity)>=250){prior.dx=0;prior.dy=0;prior._receivedAt=-Infinity;p.inputNeutral=true;}else p.inputNeutral=false;
+  if(world.timeMs-(world.lastInputAt.get(p.remoteId)??-Infinity)>=250){prior.dx=0;prior.dy=0;prior.skillHeld=false;prior._receivedAt=-Infinity;p.inputNeutral=true;}else p.inputNeutral=false;
   const action=world.actionPending.get(p.remoteId)?.shift();
+  if(world.BRRework.isTimeFrozen?.(world.game,p)){
+   if(action?.skillPhase==='RELEASE'||action?.skillPhase==='CANCEL'||world.actionPending.get(p.remoteId)?.some(a=>a.skillPhase==='RELEASE'||a.skillPhase==='CANCEL'))world.BRRework.cancelHeld360?.(p,world.game,'frozen-release');
+   world.actionPending.delete(p.remoteId);p.pendingAttack=p.pendingSkill=null;
+   p.lastRemoteAttack=Math.max(p.lastRemoteAttack||0,p.receivedAttackSeq||0);p.lastRemoteSkill=Math.max(p.lastRemoteSkill||0,p.receivedSkillSeq||0);
+   delete prior.attack;delete prior.skill;prior.attackSeq=p.lastRemoteAttack;prior.skillSeq=p.lastRemoteSkill;
+   world.session.inputs[p.remoteId]=prior;continue;
+  }
   if(action&&action.lifeSeq===p.lifeSeq&&p.alive){
    const kind=action.kind,seq=action.seq;
+   if(action.skillPhase){
+    world.session.inputs[p.remoteId]=prior;
+    world.BRRework.heldSkill?.(p,world.game,action.skillPhase,new world.Vec2(action.aim.x,action.aim.y),{seq,power:action.aimPower??1,castId:action.castId});
+    p.lastRemoteSkill=seq;
+   }else{
    prior.matchKey=world.matchId;prior.life=p.lifeSeq;prior.sessionId=p.sessionId;prior._receivedAt=world.timeMs;
    prior[kind+'Seq']=seq;prior[kind]={seq,life:p.lifeSeq,kind:action.castId?'recast':'cast',castId:action.castId||'',ax:action.aim.x,ay:action.aim.y,rax:action.rawAim?.x,ray:action.rawAim?.y,assist:action.assist,ap:action.aimPower??1};
+   }
   }
   world.session.inputs[p.remoteId]=prior;
  }
@@ -126,9 +141,9 @@ export function stepWorld(world,dt=FIXED_DT_MS){
  if(world.game.capture?.finalized)world.finished=true;
  if(world.game.isGameOver)world.finished=true;
 }
-function actor(world,p){const row={id:p.remoteId,name:p.name,abilityId:p.ability.id,emoji:p.ability.e,tier:p.ability.t,team:p.team,humanControlled:!!p.humanControlled,clone:!!p.isClone,
+function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,p);const row={id:p.remoteId,name:p.name,abilityId:p.ability.id,emoji:p.ability.e,tier:p.ability.t,team:p.team,humanControlled:!!p.humanControlled,clone:!!p.isClone,
  visual:{id:p.id,flashUntilFrame:p.flashUntilFrame||0,supportPulseFrames:p.supportPulseFrames||0,supportPulseKind:p.supportPulseKind||'',teamGuardFrames:p.teamGuardFrames||0,frenzyFrames:p.frenzyFrames||0},
- x:p.pos.x,y:p.pos.y,vx:p.vel.x,vy:p.vel.y,radius:p.radius,hp:Math.max(0,p.hp),maxHp:p.maxHp,alive:p.alive,level:p.run?.level||1,
+ x:p.pos.x,y:p.pos.y,vx:frozen?0:p.vel.x,vy:frozen?0:p.vel.y,radius:p.radius,hp:Math.max(0,p.hp),maxHp:p.maxHp,alive:p.alive,level:p.run?.level||1,
  cover:world.game.getCoverTypeAt?.(p.pos)||'',flags:(p.playerMoveBoostFrames>0?8:0)|(p.playerAttackHasteFrames>0?16:0)|(p.invisible?32:0)|(p.finalPhaseBoosted?64:0),skillUsesLeft:p.skillUsesLeft??-1,lifeSeq:p.lifeSeq,warpSeq:p.warpSeq||0,kills:p.kills||0,deaths:p.deaths||0,stunned:p.stunned||0,
  cooldown:p.cooldown,basicCooldown:p.basicCooldown||0,skillCooldownMax:p.skillCooldownMax||p.maxCooldown,basicCooldownMax:p.basicCooldownMax,
   moveSpeed:world.brHumanMoveSpeed(p),phaseWalls:p.ability.sub==='GHOST_MOVE'||p.ability.sub==='FLY_DASH'&&p.dashFrames>0,

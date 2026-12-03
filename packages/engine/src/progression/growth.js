@@ -192,7 +192,7 @@ __brScope.brRunNoticeText = function brRunNoticeText(id,tier,before,after){
 
 __brScope.brUpdateRunWorld = function brUpdateRunWorld(g){
             if(!g||g.isGameOver)return;
-            for(var p of g.activeParticipants||g.participants){var r=p.run;if(!p.alive||!r)continue;
+            for(var p of g.activeParticipants||g.participants){var r=p.run;if(!p.alive||!r||__brScope.BRRework?.isTimeFrozen?.(g,p))continue;
                 var m=r.mods;if(m.regenRate>0&&g.frame-r.lastDamageFrame>=m.regenDelay&&p.hp<p.maxHp&&(g.capture?__brScope.brArenaContains(g,p.pos):p.pos.dist(g.center)<=g.mapRadius))p.hp=Math.min(p.maxHp,p.hp+p.maxHp*m.regenRate/60);
             }
         };

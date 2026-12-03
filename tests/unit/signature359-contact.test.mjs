@@ -6,7 +6,7 @@ const motifs=['silver-cut','needle','soul-arc','fist','mass','plow','sight','bar
 const row=()=>['','hit',100,200,1,0,60,'#ff0000',25,0,'basic-slash',0,3,{shape:'contact',confirmed:true,lifeSeq:2,targetLife:4,displayMs:170}];
 function painter(pixi){const calls=[];const p={pixi};for(const key of ['line','arc','circle'])p[key]=(...args)=>calls.push([key,...args]);return {p,calls};}
 test('every registered attack/skill contact family has a bounded painter',()=>{
- assert.equal(signatureProfiles.size,86);
+ assert.equal(signatureProfiles.size,91);
  for(const character of signatureProfiles.values())for(const kind of ['attack','skill']){
   const {p,calls}=painter(false);
   assert.equal(paintSignatureContact(p,row(),1,1,character[kind]),true,character.id+' '+kind);

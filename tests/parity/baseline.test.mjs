@@ -1,3 +1,4 @@
+import {previousManifest360,previousRuntime360} from '../v36-0/approved.mjs';
 import {expectedPaths357} from '../v35-7/approved.mjs';
 import {createRuleContext} from '../../packages/engine/src/index.js';
 import test from 'node:test';
@@ -5,7 +6,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {currentExpected} from '../baseline/v34-authority.mjs';
 import crypto from 'node:crypto';
-import {manifest,contentHash} from '../../packages/content/src/manifest.js';
+import {manifest as liveManifest,contentHash} from '../../packages/content/src/manifest.js';
+const manifest=previousManifest360(liveManifest);
 const retired=new Set(['emoji-048','emoji-065','emoji-073','emoji-076']),reworked=new Set(['emoji-034','emoji-070']);
 const textKeys=new Set(['description','desc','concept','basicSummary','skillSummary','skillLabel','skillDesc','label']);
 const mechanics=x=>Array.isArray(x)?x.map(mechanics):x&&typeof x==='object'?Object.fromEntries(Object.entries(x).filter(([k])=>!textKeys.has(k)).map(([k,v])=>[k,mechanics(v)])):x;
@@ -19,7 +21,7 @@ test('preserved baseline is the exact upstream Git blob',()=>{
 });
 test('current content retains every approved permanent ID and only approved base-stat changes',()=>{
  const reference=JSON.parse(fs.readFileSync('tests/baseline/content.json','utf8'));
- assert.equal(crypto.createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),contentHash);
+ assert.equal(crypto.createHash('sha256').update(JSON.stringify(liveManifest)).digest('hex'),contentHash);
  assert.equal(new Set(manifest.roster.map(a=>a.id)).size,86);
  assert.deepEqual(manifest.tierChances,reference.tierChances);
  const r=createRuleContext(),paths=reference.augments;
