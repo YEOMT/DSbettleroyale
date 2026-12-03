@@ -1,6 +1,6 @@
 // Generated from current authority runtime. Display text only; no client combat.
 export const display={
-  "rosterVersion": "emoji86-v35",
+  "rosterVersion": "emoji91-v36",
   "odds": "S 10% · A 20% · B 25% · C 30% · F 15%",
   "cards": {
     "emoji-000": {
@@ -200,7 +200,7 @@ export const display={
     },
     "emoji-004": {
       "basic": "단도 근접 베기",
-      "skill": "조준 지점으로 순간이동 · 착지 반경 135의 적 1명에게 68 · HP 35% 이하라면 추가 54(즉사 아님) · 최대 조준 거리 680 · 대기 13.5초",
+      "skill": "조준 지점으로 순간이동 · 착지 반경 135의 적 1명에게 68 · HP 35% 이하라면 추가 54(즉사 아님) · 직접 스킬 처치 시 3초 동안 한 번 재사용 · 최대 조준 거리 680 · 대기 13.5초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어 · 고유 사거리",
       "cooldown": "13.5초",
       "label": "공허 암살자",
@@ -598,7 +598,7 @@ export const display={
     },
     "emoji-020": {
       "basic": "별 탄 · 1발",
-      "skill": "자신 중심 별 6방향 파동을 0.35초 간격으로 2회 · 탄당 피해 25.2 · 개수 증강은 파동당 방향 수(최대 10) · 최대 조준 거리 780 · 대기 17초",
+      "skill": "조준 방향160 무피해 대시 후 실제 도착점에서6방향 별 파동2회 · 간격21틱 · 방향수상한10 · 최대 조준 거리 160 · 대기 17초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 개수 · 제어",
       "cooldown": "17초",
       "label": "초신성",
@@ -616,7 +616,7 @@ export const display={
         },
         "skill": {
           "kind": "radial-waves",
-          "aimRange": 780,
+          "aimRange": 160,
           "cooldownFrames": 1020,
           "cooldownJitter": false,
           "durationFrames": 0,
@@ -1832,7 +1832,7 @@ export const display={
     },
     "emoji-038": {
       "basic": "단도 근접 베기",
-      "skill": "조준 지점으로 순간이동해 착지 근처 적 한 명을 타격합니다. HP 35% 이하인 적에게 추가 피해를 주며 즉사시키지는 않습니다. · 최대 조준 거리 520 · 대기 15초",
+      "skill": "조준 지점으로 순간이동해 착지 근처 적 한 명을 타격합니다. HP 35% 이하인 적에게 추가 피해를 주며 즉사시키지는 않습니다. · 직접 스킬 처치 시 3초 동안 한 번 재사용 · 최대 조준 거리 520 · 대기 15초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어 · 실효 기절 기본/I/II/III 0.233초/0.333초/0.417초/0.533초",
       "cooldown": "15초",
       "label": "그림자 기습",
@@ -1880,7 +1880,7 @@ export const display={
     },
     "emoji-039": {
       "basic": "작은 폭탄 · 1발 · 작은 폭발",
-      "skill": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 최대 조준 거리 777 · 대기 11초",
+      "skill": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭 · 최대 조준 거리 777 · 대기 11초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어",
       "cooldown": "11초",
       "label": "다이너마이트",
@@ -2013,7 +2013,7 @@ export const display={
       }
     },
     "emoji-042": {
-      "basic": "망치 근접 타격",
+      "basic": "같은 적에게 4초 안에 3타 적중 · 3타 피해 ×1.6 / 범위 ×1.35 · 평타 기절 없음",
       "skill": "짧은 준비 후 전방 한 명에게 망치를 내려쳐 1초 기절시킵니다. 일반 공격에는 기절이 없고 적을 멀리 밀지 않습니다. · 최대 조준 거리 168 · 대기 10초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어 · 실효 기절 기본/I/II/III 1초/1.4초/1.8초/2.25초",
       "cooldown": "10초",
@@ -2232,7 +2232,7 @@ export const display={
       }
     },
     "emoji-070": {
-      "basic": "다트 · 1발 · 관통 · 몸 중심 명중 피해 ×1.5",
+      "basic": "관통 다트 · 중앙 피해 ×1.5 · 같은 대상 4초 내 3타: 최대 HP 5%, 추가 피해 상한 60 · 1발 · 관통 · 몸 중심 명중 피해 ×1.5",
       "skill": "5초 동안 일반 공격 속도가 30% 증가합니다. 추가 투사체 없이 이동하며 공격할 수 있습니다. 관통 다트 평타는 상대 몸 중심 35%를 지나는 궤적일 때 피해가 1.5배입니다. · 자기 중심 · 대기 16.5초",
       "passive": "스킬 증강: 대기 단축",
       "cooldown": "16.5초",
@@ -2273,7 +2273,7 @@ export const display={
     },
     "emoji-072": {
       "basic": "탄산컵 · 1발 · 작은 폭발",
-      "skill": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 최대 조준 거리 720 · 대기 9초",
+      "skill": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭 · 최대 조준 거리 720 · 대기 9초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어",
       "cooldown": "9초",
       "label": "탄산 폭탄",
@@ -2663,7 +2663,7 @@ export const display={
       }
     },
     "emoji-094": {
-      "basic": "크레파스 · 1발",
+      "basic": "평타 3회마다 보라 특수탄 · 크기 ×1.5 / 피해 ×1.2 · 1발",
       "skill": "좌→우 빨강 1.60배 직격 / 파랑 0.85배·25% 감속 1.5초 / 노랑 0.80배·기절 0.35초(시전당 한 번) / 초록 0.80배·0.5초마다 4 피해×4틱. 추가 탄도 같은 색 순서, 평타에는 미적용. · 최대 조준 거리 830 · 대기 17.25초",
       "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 개수 · 제어 · 실효 기절 기본/I/II/III 0.35초/0.483초/0.633초/0.783초",
       "cooldown": "17.25초",
@@ -2755,10 +2755,10 @@ export const display={
     },
     "emoji-113": {
       "basic": "집게 근접 타격 · 적중 시 짧은 피해 감소",
-      "skill": "스킬 사용 즉시 2.5초 흡수 보호막을 얻고 가까운 적을 가볍게 제압합니다. 스킬 적중 여부와 무관하게 보호막을 준비합니다. · 자기 중심 · 대기 9초",
-      "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어 · 회복·보호",
+      "skill": "2.5초 이동속도 25% 증가 · 반경150 회전 타격 0.4초마다8씩 최대6회 · 보호막·기절 없음 · 자기 중심 · 대기 9초",
+      "passive": "스킬 증강: 대기 단축 · 위력 · 범위",
       "cooldown": "9초",
-      "label": "게렌",
+      "label": "집게 회오리",
       "category": "탱커",
       "concept": "즉시 보호막을 준비하고 가까운 적을 제압한다",
       "facts": {
@@ -2772,12 +2772,12 @@ export const display={
           "coefficient": 22.249080000000006
         },
         "skill": {
-          "kind": "guard-strike",
+          "kind": "crab-spin",
           "aimRange": 0,
           "cooldownFrames": 540,
           "cooldownJitter": false,
           "durationFrames": 150,
-          "damageCoefficient": 15
+          "damageCoefficient": 8
         },
         "eligibleAugments": [
           "wanggui",
@@ -2788,8 +2788,6 @@ export const display={
           "quick",
           "amplify",
           "expansion",
-          "control",
-          "restore",
           "swift",
           "titan",
           "regen"
@@ -3013,9 +3011,9 @@ export const display={
     },
     "emoji-052": {
       "basic": "벽돌 탄 · 1발",
-      "skill": "주변 적을 밀치고 짧게 기절시킵니다. 2초 동안 자신이 받는 피해가 35% 줄어듭니다. · 최대 조준 거리 165 · 대기 15초",
-      "passive": "스킬 증강: 대기 단축 · 제어 · 회복·보호 · 실효 기절 기본/I/II/III 0.133초/0.183초/0.233초/0.3초",
-      "cooldown": "15초",
+      "skill": "정확히 2초 외부 피해 무효화 · 제어 효과와 이동은 유지 · 밀침·기절 공격 없음 · 자기 중심 · 대기 12초",
+      "passive": "스킬 증강: 대기 단축",
+      "cooldown": "12초",
       "label": "철괴",
       "category": "원거리형",
       "concept": "위험할 때 몸을 굳히는 초보 요새",
@@ -3030,18 +3028,12 @@ export const display={
           "coefficient": 8
         },
         "skill": {
-          "kind": "guard-pulse",
-          "aimRange": 165,
-          "cooldownFrames": 900,
+          "kind": "absolute-defense",
+          "aimRange": 0,
+          "cooldownFrames": 720,
           "cooldownJitter": false,
-          "durationFrames": null,
-          "damageCoefficient": null,
-          "controlStunFrames": [
-            8,
-            11,
-            14,
-            18
-          ]
+          "durationFrames": 120,
+          "damageCoefficient": 0
         },
         "eligibleAugments": [
           "wanggui",
@@ -3051,8 +3043,6 @@ export const display={
           "giant",
           "impact",
           "quick",
-          "control",
-          "restore",
           "swift",
           "titan",
           "regen"
@@ -3369,6 +3359,7 @@ export const display={
           "pullSpeed": 38
         },
         "eligibleAugments": [
+          "wanggui",
           "rapid",
           "heavy",
           "multi",
@@ -3751,10 +3742,10 @@ export const display={
     },
     "emoji-152": {
       "basic": "단발 스타 탄 · 1발",
-      "skill": "0.6초 예고 후 자신 중심 반경 550 안의 모든 생존 적을 벽 너머에도 3초 기절시킵니다. 직접 피해 없음 · 제어 강화 상한 3.6초. · 자기 중심 · 대기 24초",
-      "passive": "스킬 증강: 대기 단축 · 제어 · 실효 기절 기본/I/II/III 3초/3.6초/3.6초/3.6초",
+      "skill": "누르는 동안 최대3초 채널링 · 0.5초마다12씩6회 · 반경220→500 · 이동속도50% · 해제/제어/사망에 종료 · 기절 없음 · 자기 중심 · 대기 24초",
+      "passive": "스킬 증강: 대기 단축 · 위력 · 범위",
       "cooldown": "24초",
-      "label": "스포트라이트",
+      "label": "MOONLIGHT PERFORMANCE",
       "category": "원거리형",
       "concept": "스포트라이트의 예고 범위에 남은 적을 기절시킨다",
       "facts": {
@@ -3768,22 +3759,12 @@ export const display={
           "coefficient": 21
         },
         "skill": {
-          "kind": "spotlight",
+          "kind": "moonlight-channel",
           "aimRange": 0,
           "cooldownFrames": 1440,
           "cooldownJitter": false,
-          "durationFrames": 0,
-          "damageCoefficient": null,
-          "radius": 550,
-          "windupFrames": 36,
-          "stunFrames": 180,
-          "stunCap": 216,
-          "controlStunFrames": [
-            180,
-            216,
-            216,
-            216
-          ]
+          "durationFrames": 180,
+          "damageCoefficient": 12
         },
         "eligibleAugments": [
           "rapid",
@@ -3792,7 +3773,8 @@ export const display={
           "giant",
           "impact",
           "quick",
-          "control",
+          "amplify",
+          "expansion",
           "swift",
           "titan",
           "regen"
@@ -3839,6 +3821,209 @@ export const display={
           "swift",
           "titan",
           "regen"
+        ]
+      }
+    },
+    "emoji-154": {
+      "basic": "주먹 타격",
+      "skill": "전장 시간정지 2초 · 자신만 이동·평타 가능 · 중첩/연장 없음 · 자기 중심 · 대기 30초",
+      "passive": "스킬 증강: 대기 단축",
+      "cooldown": "30초",
+      "label": "더 월드",
+      "category": "근접형",
+      "concept": "전장 시간정지 2초 · 자신만 이동·평타 가능 · 중첩/연장 없음",
+      "facts": {
+        "level": 1,
+        "damageUnits": "base coefficient before rank/run/defence modifiers",
+        "basic": {
+          "close": true,
+          "count": 1,
+          "range": 159.568,
+          "intervalFrames": 38,
+          "coefficient": 30.618000000000006
+        },
+        "skill": {
+          "kind": "time-stop",
+          "aimRange": 0,
+          "cooldownFrames": 1800,
+          "cooldownJitter": false,
+          "durationFrames": 120,
+          "damageCoefficient": null
+        },
+        "eligibleAugments": [
+          "rapid",
+          "heavy",
+          "impact",
+          "wide",
+          "quick",
+          "swift",
+          "titan",
+          "regen"
+        ]
+      }
+    },
+    "emoji-155": {
+      "basic": "탄성 주먹",
+      "skill": "최대 2초 차징 · 전방 280~850/폭 100~260 탄성 펀치 · 최대 5명 · 45~110 피해 · 최대 조준 거리 850 · 대기 15초",
+      "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 제어 · 고유 사거리",
+      "cooldown": "15초",
+      "label": "니카",
+      "category": "근접형",
+      "concept": "최대 2초 차징 · 전방 280~850/폭 100~260 탄성 펀치 · 최대 5명 · 45~110 피해",
+      "facts": {
+        "level": 1,
+        "damageUnits": "base coefficient before rank/run/defence modifiers",
+        "basic": {
+          "close": true,
+          "count": 1,
+          "range": 159.568,
+          "intervalFrames": 34,
+          "coefficient": 30.618000000000006
+        },
+        "skill": {
+          "kind": "elastic-charge",
+          "aimRange": 850,
+          "cooldownFrames": 900,
+          "cooldownJitter": false,
+          "durationFrames": 0,
+          "damageCoefficient": 45
+        },
+        "eligibleAugments": [
+          "rapid",
+          "heavy",
+          "impact",
+          "wide",
+          "quick",
+          "amplify",
+          "expansion",
+          "control",
+          "swift",
+          "titan",
+          "regen",
+          "signature_range"
+        ]
+      }
+    },
+    "emoji-156": {
+      "basic": "근접 타격",
+      "skill": "전방 150 적 1명 무피해 표식 · 재시전 시 3초 뒤 현재 위치 반경 240 폭발 · 피해 100 · 최대 조준 거리 150 · 대기 15초",
+      "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 고유 사거리",
+      "cooldown": "15초",
+      "label": "키라",
+      "category": "근접형",
+      "concept": "전방 150 적 1명 무피해 표식 · 재시전 시 3초 뒤 현재 위치 반경 240 폭발 · 피해 100",
+      "facts": {
+        "level": 1,
+        "damageUnits": "base coefficient before rank/run/defence modifiers",
+        "basic": {
+          "close": true,
+          "count": 1,
+          "range": 140.535776,
+          "intervalFrames": 40,
+          "coefficient": 28.576800000000002
+        },
+        "skill": {
+          "kind": "marked-bomb",
+          "aimRange": 150,
+          "cooldownFrames": 900,
+          "cooldownJitter": false,
+          "durationFrames": 0,
+          "damageCoefficient": 100
+        },
+        "eligibleAugments": [
+          "wanggui",
+          "rapid",
+          "heavy",
+          "impact",
+          "wide",
+          "quick",
+          "amplify",
+          "expansion",
+          "swift",
+          "titan",
+          "regen",
+          "signature_range"
+        ]
+      }
+    },
+    "emoji-157": {
+      "basic": "체술",
+      "skill": "5초 이동·평타속도·평타범위 2배 · 매초 최대 HP 12%, 총 60% 소모(보호막 무시) · 자기 중심 · 대기 20초",
+      "passive": "스킬 증강: 대기 단축",
+      "cooldown": "20초",
+      "label": "나뭇잎의 푸른 맹수",
+      "category": "근접형",
+      "concept": "5초 이동·평타속도·평타범위 2배 · 매초 최대 HP 12%, 총 60% 소모(보호막 무시)",
+      "facts": {
+        "level": 1,
+        "damageUnits": "base coefficient before rank/run/defence modifiers",
+        "basic": {
+          "close": true,
+          "count": 1,
+          "range": 140.535776,
+          "intervalFrames": 34,
+          "coefficient": 28.576800000000002
+        },
+        "skill": {
+          "kind": "eight-gates",
+          "aimRange": 0,
+          "cooldownFrames": 1200,
+          "cooldownJitter": false,
+          "durationFrames": 300,
+          "damageCoefficient": null
+        },
+        "eligibleAugments": [
+          "wanggui",
+          "rapid",
+          "heavy",
+          "impact",
+          "wide",
+          "quick",
+          "swift",
+          "titan",
+          "regen"
+        ]
+      }
+    },
+    "emoji-158": {
+      "basic": "근접 검격",
+      "skill": "전방 1350/폭 130 초승달 검기 1발 · 최대 3명 관통 · 대상당 65 피해 1회 · 벽 차단 · 최대 조준 거리 1350 · 대기 14초",
+      "passive": "스킬 증강: 대기 단축 · 위력 · 범위 · 고유 사거리",
+      "cooldown": "14초",
+      "label": "사신 대행",
+      "category": "근접형",
+      "concept": "전방 1350/폭 130 초승달 검기 1발 · 최대 3명 관통 · 대상당 65 피해 1회 · 벽 차단",
+      "facts": {
+        "level": 1,
+        "damageUnits": "base coefficient before rank/run/defence modifiers",
+        "basic": {
+          "close": true,
+          "count": 1,
+          "range": 140.535776,
+          "intervalFrames": 40,
+          "coefficient": 28.576800000000002
+        },
+        "skill": {
+          "kind": "crescent-wave",
+          "aimRange": 1350,
+          "cooldownFrames": 840,
+          "cooldownJitter": false,
+          "durationFrames": 0,
+          "damageCoefficient": 65
+        },
+        "eligibleAugments": [
+          "wanggui",
+          "rapid",
+          "heavy",
+          "impact",
+          "wide",
+          "quick",
+          "amplify",
+          "expansion",
+          "swift",
+          "titan",
+          "regen",
+          "signature_range"
         ]
       }
     }

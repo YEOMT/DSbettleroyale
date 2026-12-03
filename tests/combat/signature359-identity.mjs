@@ -7,7 +7,9 @@ import {stepWorld} from '../../packages/engine/src/index.js';
 import {selectedSignatureScenes,signatureLaunchEvidence,finalizeSignatureMedia} from './signature359-scenes.mjs';
 import {installSignatureObserver} from './signature359-observer.mjs';
 const renderer=process.argv[2]||'canvas',quality=process.argv[3]||'low',group=process.argv[4]||'all',label=process.env.SIGNATURE_LABEL||'candidate',capture=process.env.SIGNATURE_CAPTURE==='1',lag=process.env.SIGNATURE_LAG==='1',started=performance.now();
-const scenes=selectedSignatureScenes(group),dir=`artifacts/v35-9/identity-${label}-${renderer}-${quality}-${group}${lag?'-lag':''}`;fs.mkdirSync(dir,{recursive:true});
+const selected=selectedSignatureScenes(group),focus=process.env.SIGNATURE_SCENE_IDS?.split(','),scenes=focus?selected.filter(s=>focus.includes(s.id)):selected;
+if(focus&&scenes.length!==focus.length)throw Error('INVALID_SIGNATURE_FOCUS');
+const dir=`artifacts/v35-9/identity-${label}-${renderer}-${quality}-${group}${lag?'-lag':''}`;fs.mkdirSync(dir,{recursive:true});
 const desktop={width:1024,height:720},mobile={width:800,height:520};
 if(capture){process.env.COMBAT_VIDEO_DIR=dir+'/video';fs.mkdirSync(process.env.COMBAT_VIDEO_DIR,{recursive:true});}
 const report={status:'FAIL',label,renderer,quality,group,selected:scenes.map(s=>s.id),rows:[],environment:{browser:process.env.PLAYWRIGHT_CHANNEL||'chromium',built:process.env.LOAD_BUILT==='1',desktop,mobile,physicalDevices:false,cpuThrottle:lag?6:1,orderedReceiveDelay:lag?[25,110,40,160]:[],captureAddsReadbackCost:capture},scope:'manually stepped exact-contact real-browser fixture; continuous30-player performance is a separate suite'};
@@ -21,8 +23,11 @@ try{
  await other.goto(h.url+'/?renderer='+renderer);await other.locator('#br-student-wait').waitFor();await bot.close();pages=[h.student,other,h.host];
  await h.command('START_QUIZ');await h.command('BEGIN_DRAFT');h.room.students().forEach(p=>p.draft.abilityId='emoji-114');h.room.fixtureFrozen=true;await h.command('START_BATTLE');
  const w=h.room.world,g=w.game,R=w.BRRework,ps=g.participants,v=(x,y=1200)=>new w.Vec2(x,y);
+ // The fixture suspends the snapshot pump before START_BATTLE. Publish its
+ // initial authority row explicitly instead of waiting for a suspended timer.
+ h.publish();
  authority=()=>({tick:g.frame,actors:ps.map((p,index)=>({index,abilityId:p.ability.id,x:p.pos.x,y:p.pos.y,hp:p.hp,life:p.lifeSeq,stun:p.stunned,firedAttack:p.firedAttackSeq,firedSkill:p.firedSkillSeq})),entities:g.rw?.entities?.map(e=>({kind:e.kind,dead:e.dead})),fault:h.room.lastFault});
- for(const page of pages){await page.waitForFunction(async()=>{const a=window.auditApp;return a.renderer.enabled&&a.timeline.samples.length>0;});await installSignatureObserver(page,{capture,lag});assert.equal(await page.evaluate(()=>!!m.renderer.pixi),renderer==='pixi','no fallback renderer');}
+ for(const page of pages){await page.evaluate(async()=>{window.auditApp=await import('/src/main.js');});await page.waitForFunction(()=>{const a=window.auditApp;return a.renderer.enabled&&a.timeline.samples.length>0;});await installSignatureObserver(page,{capture,lag});assert.equal(await page.evaluate(()=>!!m.renderer.pixi),renderer==='pixi','no fallback renderer');}
  report.environment.graphics=await Promise.all(pages.map(page=>page.evaluate(()=>{const r=m.renderer,gl=r.app?.renderer?.gl,e=gl?.getExtension('WEBGL_debug_renderer_info');return {size:[r.canvas.width,r.canvas.height],renderer:e&&gl.getParameter(e.UNMASKED_RENDERER_WEBGL),attributes:gl?.getContextAttributes()};})));
  async function ticks(n){for(let i=0;i<n;i++){
   batchFixture(h.room,()=>stepWorld(w));if(i%3!==2&&i!==n-1)continue;h.publish();await delay(55);
@@ -46,12 +51,12 @@ try{
   }
  }
  for(const scene of scenes)for(const kind of ['attack','skill']){
-  await reset(scene,kind);const [a,b]=ps,tick=g.frame,hp=b.hp;
-  await h.student.waitForFunction(k=>m.controls.state(k).canFire,kind);await h.student.locator('#br-'+kind).tap();
+  await reset(scene,kind);const [a,b]=ps,tick=g.frame,hp=b.hp,heldCast=kind==='skill'&&scene.id==='emoji-152'&&R.defs[scene.id]?.skill?.holdMode==='channel',nonDamaging=scene.nonDamaging&&!heldCast;
+  await h.student.waitForFunction(k=>m.controls.state(k).canFire,kind);if(heldCast){const button=await h.student.locator('#br-skill').boundingBox();await h.student.mouse.move(button.x+button.width/2,button.y+button.height/2);await h.student.mouse.down();}else await h.student.locator('#br-'+kind).tap();
   const seq=await h.student.evaluate(k=>m.controls.actions[k],kind);
   for(let i=0;i<80&&!w.actionPending.get(a.remoteId)?.length;i++)await delay(10);
   assert.ok(w.actionPending.get(a.remoteId)?.length,'one browser release reaches server');
-  await ticks(kind==='attack'?42:scene.ticks);
+  if(heldCast){await ticks(scene.ticks-3);await h.student.mouse.up();for(let i=0;i<80&&!w.actionPending.get(a.remoteId)?.some(c=>c.skillPhase==='RELEASE');i++)await delay(10);assert.ok(w.actionPending.get(a.remoteId)?.some(c=>c.skillPhase==='RELEASE'),'real held skill release reaches authority');await ticks(3);assert.equal(a.rw.held360,null,'channel ends on release');assert.equal(b.stunned,0,'v36 channel has no stun');}else await ticks(kind==='attack'?42:scene.ticks);
   assert.equal(a[kind==='attack'?'firedAttackSeq':'firedSkillSeq'],seq,'authority executes exact submitted sequence');
   const data=await Promise.all(pages.map(p=>p.evaluate(async()=>{await signatureCaptureQueue.drain();return signatureObserved;})));
   await saveEvidence(scene.id+'-'+kind,data);
@@ -69,22 +74,22 @@ try{
    const hits=r.events.filter(e=>e.type==='FX'&&e.data.kind==='hit'&&e.data.geometry?.confirmed&&e.data.targetId===b.remoteId&&e.data.geometry?.targetLife===b.lifeSeq&&e.data.amount>0&&!e.data.geometry.periodic);
    const hurt=r.draws.filter(d=>d.id===b.remoteId&&d.life===b.lifeSeq&&d.hurt);
    if(kind==='attack'){assert.ok(hits.length,'actual non-periodic basic hit event');assert.ok(hurt.length,'confirmed basic victim body on all3 surfaces');assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),'confirmed contact actually painted');if(label!=='baseline')assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&c.signatureId===scene.id&&c.signatureKind==='attack'),'correct signature contact on actual painting path');}
-   if(kind==='skill'&&!scene.nonDamaging){
-    if(scene.id==='emoji-006'){
-     assert.ok(r.events.some(e=>e.type==='FX'&&e.data.kind==='hit'&&e.data.targetId===b.remoteId&&e.data.geometry?.periodic&&e.data.amount>0),'real periodic orbit damage before its finisher');
-     assert.equal(hurt.length,0,'periodic orbit hits do not repeatedly shake the whole body');
+   if(kind==='skill'&&!nonDamaging){
+    if(scene.id==='emoji-006'||heldCast){
+     assert.ok(r.events.some(e=>e.type==='FX'&&e.data.kind==='hit'&&e.data.targetId===b.remoteId&&e.data.geometry?.periodic&&e.data.amount>0),heldCast?'real channel pulse damage':'real periodic orbit damage before its finisher');
+     assert.equal(hurt.length,0,'periodic hits do not repeatedly shake the whole body');
     }else{
      assert.ok(hits.length,`${scene.id}: real non-periodic skill hit`);assert.ok(hurt.length,`${scene.id}: skill victim body on all3 surfaces`);
      assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic),`${scene.id}: real skill contact painted`);
      if(label!=='baseline')assert.ok(r.contacts.some(c=>c.painted===true&&c.alpha>0&&c.life===a.lifeSeq&&c.targetLife===b.lifeSeq&&!c.periodic&&c.signatureId===scene.id&&c.signatureKind==='skill'),`${scene.id}: correct skill contact profile on actual paint`);
     }
    }
-   if(kind==='skill'&&scene.nonDamaging){assert.equal(hits.length,0,'non-damaging utility never invents HP hurt');assert.equal(hurt.length,0);}
+   if(kind==='skill'&&nonDamaging){assert.equal(hits.length,0,'non-damaging utility never invents HP hurt');assert.equal(hurt.length,0);}
    return {role,launch,draws,contacts:r.contacts,confirmedHits:hits.map(e=>({tick:e.serverTick,amount:e.data.amount,absorbed:e.data.geometry.absorbed,style:e.data.style,life:e.data.geometry.lifeSeq,targetLife:e.data.geometry.targetLife})),hurt,received:r.events.length,frames:r.frames.length,captures:r.captures,scheduling:r.scheduling,longTasks:r.longTasks,shots:r.frames.flatMap(f=>f.shots).filter(s=>s.owner===a.remoteId).slice(0,150)};
   });
   if(kind==='attack')assert.ok(b.hp<hp,'basic attack really damages victim');
-  if(kind==='skill'&&!scene.nonDamaging)assert.ok(b.hp<hp,`${scene.id}: real skill damage`);
-  if(kind==='skill'&&scene.nonDamaging){assert.equal(b.hp,hp);assert.ok(b.stunned>0,'real spotlight CC persists; no fake damage');}
+  if(kind==='skill'&&!nonDamaging)assert.ok(b.hp<hp,`${scene.id}: real skill damage`);
+  if(kind==='skill'&&nonDamaging){assert.equal(b.hp,hp);assert.ok(b.stunned>0,'real spotlight CC persists; no fake damage');}
   if(kind==='skill'&&scene.id==='emoji-023')assert.ok(rows.every(r=>r.shots.length||r.confirmedHits.length),'real fired sniper projectile/contact evidence');
   report.rows.push({id:scene.id,name:scene.name,kind,status:'PASS',seq,life:a.lifeSeq,serverTicks:g.frame-tick,actualDamage:hp-b.hp,stun:b.stunned,screens:rows});
  }

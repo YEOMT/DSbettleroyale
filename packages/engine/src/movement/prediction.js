@@ -4,6 +4,7 @@ import {install,initializers} from './geometry.js';
 export function createMovementKernel(){const scope={brCaptureMode:()=>!!scope.boundary,brCaptureBoundaryHit(from,to,r=0){const b=scope.boundary;if(!b)return null;let hit=null;for(const [axis,lo,hi]of [['x',b.minX+r,b.maxX-r],['y',b.minY+r,b.maxY-r]]){const d=to[axis]-from[axis];if(Math.abs(d)<1e-10)continue;const edge=d>0?hi:lo;if(d>0?to[axis]<=edge:to[axis]>=edge)continue;const t=Math.max(0,(edge-from[axis])/d);if(t>1||hit&&t>=hit.t)continue;hit={t,nx:axis==='x'?(d>0?-1:1):0,ny:axis==='y'?(d>0?-1:1):0,depth:0,boundary:true};}return hit;}};install(scope);for(const [,init]of initializers)init(scope);return scope;}
 export function predictMovement(kernel,state,input,walls,arena){
  const next={...state};if(!state.alive)return next;
+ if(state.rw?.frozen)return {...next,vx:0,vy:0};
  let dx=input.move.x,dy=input.move.y;const amount=Math.min(1,Math.hypot(dx,dy)),length=Math.hypot(dx,dy)||1;
  kernel.boundary=arena?.boundary;
  const locked=state.stunned>1||state.rw?.locks?.move;

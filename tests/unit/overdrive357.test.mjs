@@ -46,24 +46,29 @@ test('CONTROL shared policy: unselected caps exact; 1s stun 84/108/135f; long/sp
 for(const id of ['001','002','085','110','026','030','133','042','056','152'])test(`${id}: actual authority stun equals preview at every tier, once per cast/life`,t=>{
  for(let tier=0;tier<=3;tier++){
   const {w,g,R,p,q,v}=fixture(t,id,tier?{control:tier}:{}),s=R.defs[p.ability.id].skill,base=s.stunFrames??s.stun,c=R.context(p,g,v(1));
+  if(id==='152'){
+   // v36 replaces the old spotlight stun with damage-only held channeling.
+   assert.equal(base,0);assert.equal(R.applyStun(c,q,base,s.stunCap),false);assert.equal(q.stunned,0);
+   assert.equal(w.brRunMeasured(p,p.run.mods).stunFrames,0);assert.equal(display.cards[p.ability.id].facts.skill.controlStunFrames,undefined);continue;
+  }
   assert.equal(R.applyStun(c,q,base,s.stunCap),true);assert.equal(q.stunned,w.brRunMeasured(p,p.run.mods).stunFrames);
   const expected=q.stunned;q.stunned--;assert.equal(R.applyStun(c,q,base,s.stunCap),false);assert.equal(q.stunned,expected-1);
   q.lifeSeq++;assert.equal(R.applyStun(c,q,base,s.stunCap),true);
   assert.equal(display.cards[p.ability.id].facts.skill.controlStunFrames[tier],expected);
  }
 });
-test('actual hammer contact, stun expiry/input unlock; old cast not upgraded; spotlight no-op cards excluded',t=>{
+test('actual hammer contact, stun expiry/input unlock; old cast not upgraded; Moonlight damage cards replace CONTROL',t=>{
  const f=fixture(t,'042',{control:3}),{w,g,R,p,q,v,place}=f;place(q,100);g.rebuildSpatialGrid();f.cast();f.tick(20);
  assert.equal(q.stunned,135);assert.equal(R.inputLocks(q,g).move,true);
  for(let i=0;i<134;i++)stepWorld(w);assert.equal(q.stunned,1);stepWorld(w);assert.equal(q.stunned,0);assert.equal(R.inputLocks(q,g).move,false);
  const old=R.context(p,g,v(1));p.run.paths.control=1;w.brRecomputeRun(p);assert.equal(old.run.control,2.25);
- const j=fixture(t,'152',{control:1});assert.equal(j.w.brRunEffectiveNext(j.p,'control'),false);assert.match(j.w.brRunCard(j.p,'control',2).detail,/상한 유지/);
+ const j=fixture(t,'152',{control:1});assert.equal(j.w.brRunEffectiveNext(j.p,'control'),false);assert.equal(j.w.brRunEligible(j.p,'control'),false);assert.equal(j.w.brRunEligible(j.p,'amplify'),true);
  const n=fixture(t,'112'),snap=n.w.brRunSkillSnapshot(n.p);n.p.run.paths.control=3;n.w.brRecomputeRun(n.p);
  n.R.nativeStun(n.q,26,n.p,snap);assert.equal(n.q.stunned,26,'unselected in-flight snapshot');
  n.q.stunned=0;const fresh=n.w.brRunSkillSnapshot(n.p);n.R.nativeStun(n.q,26,n.p,fresh);assert.equal(n.q.stunned,59);
  n.q.stunned=20;n.R.nativeStun(n.q,26,n.p,fresh);assert.equal(n.q.stunned,20,'native multicast snapshot hit ledger');
 });
-test('all 86 actual QUICK III cooldowns: 70% reduction, no changed windup/channel/recast timers',t=>{
+test('all 91 actual QUICK III cooldowns: 70% reduction, no changed windup/channel/recast timers',t=>{
  const r=createRuleContext();for(const a of r.EMOJI_DB){
   const rows=[];for(const tier of [0,3]){
    const f=fixture(t,a.id.slice(-3),tier?{quick:3}:{}),{w,R,p,g}=f;f.cast();

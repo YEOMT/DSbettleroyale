@@ -24,7 +24,7 @@ const approved=[
  ['087',340,1.7967,4.838962275,570],['139',450,1.37,3.2,1080],['056',240,1.7,4.578525,420]
 ];
 test('nine final Lv1 neutral HP, actual walking, cooldown and generated card facts agree',()=>{
- const w=createRuleContext();assert.equal(w.EMOJI_DB.length,86);
+ const w=createRuleContext();assert.equal(w.EMOJI_DB.length,91);
  for(const [id,hp,speed,walk,cooldown]of approved){
   const a=w.EMOJI_DB.find(a=>a.id==='emoji-'+id),p=new w.Participant(1,'fixture',a,new w.Vec2(0,0));w.brInitRun(p);
   const drive=walk*(id==='139'?(1-.22*.92)/.78:1);

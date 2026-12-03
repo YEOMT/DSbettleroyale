@@ -436,3 +436,13 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 기준6c9685e의 점령 HUD를 RO 전달 전후 한 프레임 지연 없이 배치하도록 수정했다. 실제 Pixi 데스크톱·모바일 전환/크기 변경/재경기 검사 PASS31.577초, 집중11개 PASS1.274초, 쌍 빌드 PASS(Vite18.61초). 로컬 Quick300.032초 TIMEOUT은 보존한다. 접촉 연출 누락은 여전히 FAIL이며 기존 만료/생명/품질 규칙은 유지한다. 동일20/30인5경기 A/B에 구간별 inputApply 및 fixture pause, 기존 CPU/retained-allocation 계측을 추가한다. 새 CI/Identity/회귀/A/B는 실행 대기이며 최종 판정은 PR #31에 기록한다. 상세 [안정화 기록](v35-9/stability.md). main/운영 배포 없음.
 - c2c780d 필수 CI21PASS/1scopeSKIP, v3544PASS/v3555PASS. Identity14PASS/4FAIL, v35715PASS/4FAIL(30인 후보PASS/기준REMATCH응답FAIL 포함). 20/30인5경기 A/B30경기 기능PASS·성능PARTIAL. 새 input window는 큰 누적 tail의 fixture suspend 중첩을 확인했고 live100ms 초과0. GC 후 Pixi30heap22.21→22.41MiB; CPU330.89→360.73ms/s 등 악화는 보존.
 - 같은 실패 장면 실제 Intel GPU low first/high second 각각10장면 PASS72.838/60.304초. 동일 Chromium141+SwiftShader의 정식 new headless high second10장면 PASS85.348초. 실행 경로만 Pixi 집중 CI에서 전환하며 시간/품질/인원/assertion/수명은 그대로다. 관련 YAML/계약/불변14PASS0.405초. 새 HEAD 전체 결과 대기, 게임의 저FPS 개선으로 주장하지 않음.
+
+## v36.0 LEGENDS & REWORK — 2026-12-03
+
+- 첨부 전문을 읽고 `docs/v36-0/spec.md`에 보존. 원격 main85f10af/PR31 병합 확인 후 `codex/v36-0-legends-rework` 생성. 기존 브랜치·작업과 운영 환경 보존.
+- 91종: 신규154~158 시간정지/충전/폭탄표식/팔문/초승달, 지정12종 콤보/기폭/리셋/방어/회전/채널/대시/등급 구현. 기존 엔진·전송·수명·렌더 경로 최소 확장. 서버60Hz/목표20Hz/보호 기준 불변. 현재 콘텐츠와 실제 수치의 정확한 승인 leaf를 역사적 parity와 별도 검사.
+- 로컬 Quick300.046초 TIMEOUT, 단위420중417PASS/3FAIL93.754초 보존. 옛 명세 기대값은 승인된 변경만 갱신. 실제039만료위치 결함은 수정하고 기존6개폭발/차폐검사PASS1.130초, 다트 기본/추가피해 분리PASS. 전체 Quick을 반복해 기존 실패를 덮지 않음.
+- 신규/리워크30PASS1.524초, 마지막시간정지타이머11PASS1.305초, 실제WS2PASS20.63초, 역사적/현재parity7PASS34.734초. Canvas/Pixi교사1+학생2 각3경기PASS52.170/54.596초. 신규protocol2PASS/controls5PASS.
+- 20인15초 A/B 기능양쪽PASS·성능PARTIAL: CPU734.2→648.1ms/s, snapshotp95 14.51→12.92ms이나 p99+20.6%, inputApplyp95+33%. 30인양쪽FAIL: 기존1.167초/후보0.917초에과부하보호. 기준완화/성공선별재시도없음. 최종작은수명보정후 byte-identical성능NOT_VERIFIED.
+- 결과/수치/실패/미실행은 `docs/v36-0/report.md`, `performance.md`, `server-performance.json`. 최종쌍빌드·브라우저비교·원격CI상태는 후속기록. 실물기기/AWS/605초/전수시각행렬NOT_RUN. main병합/운영배포없음.
+- 최종 신규 집중43PASS0.543초, 실제WS/니카RELEASEseq14PASS10.819초. 최종쌍빌드8.757초와 배포번들의health/version/교사방+학생2입장PASS. SourceHash e1d9f96bcfbdb3cd5e90be0d59ba50120ad0823634ab553e61f037dbd3dcf7bf. 후보Pixi20 실제3화면15초+결과/재경기PASS; 기준20 및기준/후보30브라우저과부하FAIL은보존, 동등한A/B보존NOT_VERIFIED. 원시측정은 docs/v36-0/browser-performance-*.json.gz에보존. DraftPR제출준비, 원격CI대기.

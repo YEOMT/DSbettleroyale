@@ -41,7 +41,9 @@ export function poseFamily(abilityId,kind,style=''){
  if(kind==='skill'){
   const actual=manifest.reworkDefinitions[abilityId]?.skill?.kind;
   if(['sequential-barrage','scissor-volley'].includes(actual))return 'burst';
-  if(['spotlight','red-light','mirror','iron-reflect'].includes(actual))return 'field';
+  if(['spotlight','red-light','mirror','iron-reflect','moonlight-channel','time-stop','eight-gates','bomb-mark'].includes(actual))return 'field';
+  if(actual==='elastic-charge')return 'heavy';
+  if(actual==='crab-spin')return 'orbit';
   if(actual==='safe-dash')return 'travel';
   if(['emoji-023','emoji-074','emoji-137'].includes(abilityId)||['SNIPE','AIMED_SHOT','GIANT_FIREBALL'].includes(a.sub)||/^skill-(sniper|heavy|bomber)$/.test(style))return 'recoil';
   if(a.type==='ORBIT')return 'orbit';

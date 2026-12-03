@@ -1,16 +1,18 @@
+import {previousManifest360,previousRuntime360} from '../v36-0/approved.mjs';
 import {expectedPaths357,expectedRuntime357} from '../v35-7/approved.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createRuleContext} from '../../packages/engine/src/index.js';
-import {manifest} from '../../packages/content/src/manifest.js';
+import {manifest as liveManifest} from '../../packages/content/src/manifest.js';
 import {rosterMechanics,sameMechanics,mechanics} from '../../tools/ci/roster-scope.mjs';
 import {runtimeProfiles,recoveryIds} from '../v35-6/profile.mjs';
 import {approved356,runtime356,expected356} from '../v35-6/approved.mjs';
+const manifest=previousManifest360(liveManifest);
 const base=JSON.parse(fs.readFileSync(new URL('../v35-6/baseline.json',import.meta.url)));
 test('v35.6 exactly nine reviewed IDs; every other leaf of all86 and global rules preserved',()=>{
  assert.equal(base.base,'e328aad252e243428123e3d576ea8ffefcdb8604');
- const actual=rosterMechanics(manifest),runtime=runtimeProfiles(createRuleContext());
+ const actual=rosterMechanics(manifest),runtime=previousRuntime360(runtimeProfiles(createRuleContext()));
  assert.deepEqual(Object.keys(actual),Object.keys(base.mechanics));assert.equal(Object.keys(actual).length,86);
  assert.deepEqual([...new Set(approved356.map(d=>d.path.split('.')[0]))].sort(),recoveryIds.slice().sort());
  let unchanged=0;

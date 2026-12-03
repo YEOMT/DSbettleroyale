@@ -1,8 +1,9 @@
+import {legendsProjectile} from './legends360.js';
 import {overdriveShot,giantOutline} from './overdrive-feedback.js';
 import {hostProjectile} from './host-projectile.js';
 // v32.1 brDrawProjectileGlyph geometry with the same cached sources for Pixi.
 export function drawProjectile(renderer,p,q,zoom){
- if(overdriveShot(p,q,zoom))return;
+ if(legendsProjectile(p,q,zoom)||overdriveShot(p,q,zoom))return;
  drawBody(renderer,p,q,zoom);giantOutline(p,q,zoom);
 }
 function drawBody(renderer,p,q,zoom){

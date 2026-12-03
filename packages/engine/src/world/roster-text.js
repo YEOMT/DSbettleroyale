@@ -68,7 +68,7 @@ const native={
 export function applyRosterText(r){
  for(const a of r.EMOJI_DB){
   const key=a.id.slice(-3),d=r.BRRework.defs[a.id];
-  if(!basics[key])throw Error('UNREVIEWED_ACTIVE_TEXT '+a.id);
+  if(!basics[key]){if(['154','155','156','157','158'].includes(key)&&d?.skill?.description){a.basicSummary=d.basic.description;a.concept=a.desc=d.skill.description;a.skillSummary=a.skillDesc=d.skill.description;continue;}throw Error('UNREVIEWED_ACTIVE_TEXT '+a.id);}
   a.basicSummary=basics[key];a.concept=concepts[key]||a.concept||a.desc;a.desc=a.concept;
   if(d){
    d.concept=a.concept;d.basicSummary=a.basicSummary;if(d.basic?.description)d.basic.description=a.basicSummary;
@@ -98,4 +98,4 @@ export function applyRosterText(r){
   }
  }
 }
-export const reviewedTextIds=Object.freeze(Object.keys(basics).map(k=>'emoji-'+k));
+export const reviewedTextIds=Object.freeze([...Object.keys(basics),'154','155','156','157','158'].map(k=>'emoji-'+k));

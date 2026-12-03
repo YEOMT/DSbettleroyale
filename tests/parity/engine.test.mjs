@@ -7,6 +7,10 @@ import {normalize356Legacy} from '../v35-6/approved.mjs';
 const retired=new Set(['emoji-048','emoji-065','emoji-073','emoji-076']),reworked=new Set(['emoji-034','emoji-070']);
 const fixtures=JSON.parse(fs.readFileSync('tests/baseline/combat.json','utf8'));
 const approved355=JSON.parse(fs.readFileSync('tests/v35-5/combat.json','utf8'));
+// Only the three deliberately replaced v36 skill trajectories have new fixed
+// fixtures. Historical goldens remain immutable. Direct mechanic assertions
+// below and reworks360.test.mjs independently prove counts/timing/damage/cleanup.
+const approved360=JSON.parse(fs.readFileSync('tests/v36-0/combat.json','utf8'));
 function parity(actual,expected,path='root'){
  if(typeof expected==='number'){assert.ok(Math.abs(actual-expected)<=1e-10,`${path}: ${actual} != ${expected}`);return;}
  if(expected&&typeof expected==='object'){assert.deepEqual(Object.keys(actual).sort(),Object.keys(expected).sort(),path);for(const key of Object.keys(expected))parity(actual[key],expected[key],path+'.'+key);return;}
@@ -42,11 +46,25 @@ for(const expected of fixtures)test(`${retired.has(expected.id)?'approved retire
  for(const [i,x]of [p,q].entries()){Object.assign(x,{remoteId:'p'+i,sessionId:'s'+i,abilityIndex:r.EMOJI_DB.indexOf(x.ability),lastAimDir:new r.Vec2(1,0),basicCooldown:0,skillUsesLeft:-1,maxSkillUses:-1,applyPlayerInput:()=>{}});}
  r.game=new r.GameWorld([p,q]);r.game.walls=[];r.game.smokes=[];r.game.supplyDropSpawnFrame=999999;
  p.pos=new r.Vec2(0,0);q.pos=new r.Vec2(180,0);r.game.rebuildSpatialGrid();r.brRingInitWorld(r.game,0);
+ const released=[];
+ if(expected.id==='emoji-020'){const projectile=r.BRRework.projectile;r.BRRework.projectile=(c,o)=>{const e=projectile(c,o);released.push({tick:r.game.frame,x:e.origin.x,y:e.origin.y,damage:e.damage,range:e.range,speed:e.speed});return e;};}
  const basic=r.brBasicAttack(p,r.game,new r.Vec2(1,0));p.cooldown=0;const skill=r.brCastPlayerSkill(p,r.game,new r.Vec2(1,0),1);
  const start={basic:basic===true,skill:skill!==false,projectiles:r.game.projectiles.length,zones:r.game.zones.length,turrets:r.game.turrets.length,reworks:r.game.rw?.entities.map(e=>e.kind)||[]};
  for(let tick=1;tick<=180;tick++){r.timeMs=tick*1000/60;r.game.update();}
  const end={frame:r.game.frame,hp:p.hp,targetHp:q.hp,x:p.pos.x,y:p.pos.y,targetX:q.pos.x,targetY:q.pos.y,damage:p.damageDealt,alive:p.alive,projectiles:r.game.projectiles.length,zones:r.game.zones.length,reworks:r.game.rw?.entities.filter(e=>!e.dead).map(e=>e.kind)||[],runtimeFaults:(p.runtimeFaults||0)+(q.runtimeFaults||0)};
- if(approved355[expected.id]){parity(start,approved355[expected.id].start);parity(end,approved355[expected.id].end);
+ if(approved360[expected.id]){
+  parity(start,approved360[expected.id].start);parity(end,approved360[expected.id].end);
+  const definition=r.BRRework.defs[expected.id].skill;
+  if(expected.id==='emoji-020'){
+   assert.equal(released.length,12);assert.equal(released[6].tick-released[0].tick,21);
+   assert.ok(released.slice(0,6).every(e=>e.tick===released[0].tick));assert.ok(released.slice(6).every(e=>e.tick===released[6].tick));
+   assert.ok(released.every(e=>e.x===released[0].x&&e.y===released[0].y));assert.ok(released[0].x>0&&released[0].x<=160);
+   assert.deepEqual([definition.count,definition.waves,definition.countCap,definition.dashRange,definition.dashSpeed],[6,2,10,160,24]);
+  }else if(expected.id==='emoji-113'){
+   assert.deepEqual([definition.durationFrames,definition.intervalFrames,definition.count,definition.damage,definition.radius,definition.stun,definition.knockback],[150,24,6,8,150,0,0]);
+   assert.equal(p.rw.rework360.crab,null);assert.equal(p.rw.shields.length,0);
+  }else{assert.deepEqual([definition.durationFrames,definition.cooldownFrames,definition.damage],[120,720,0]);assert.ok(p.rw.rework360.brickEnd<=r.game.frame);}
+ }else if(approved355[expected.id]){parity(start,approved355[expected.id].start);parity(end,approved355[expected.id].end);
  }else if(expected.id==='emoji-006'||expected.id==='emoji-028'){
   assert.equal(start.skill,true);assert.equal(start.basic,true);assert.equal(end.runtimeFaults,0);assert.equal(end.frame,expected.end.frame);
   assert.deepEqual(start.reworks,expected.id==='emoji-006'?['dash']:[]);

@@ -2,6 +2,7 @@
 // textures, random particles or persistent per-shot renderer resources.
 export function overdriveShot(p,q,zoom){
  const z=Math.max(.18,zoom),r=Math.max(3,Number(q.radius)||3),x=q.x,y=q.y;
+ if(q.style==='crayon-purple'){const n=Math.hypot(q.dx,q.dy)||1,dx=q.dx/n,dy=q.dy/n;p.line(x-dx*r*2,y-dy*r*2,x,y,'#c084fc',.7,r*.5);p.circle(x,y,r,'#a855f7',.95);p.circle(x,y,r,'#f3e8ff',.9,2/z);return true;}
  if(!/^crayon-[0-3]$/.test(q.style||''))return false;
  const n=Number(q.style.at(-1)),c=q.color||q.trailColor,u=Math.hypot(q.dx,q.dy)||1,dx=q.dx/u,dy=q.dy/u;
  p.line(x-dx*r*2,y-dy*r*2,x,y,c,.65,Math.max(1/z,r*(n===0?.75:.3)));
@@ -26,6 +27,7 @@ export function overdriveEffect(p,r,alpha,zoom){
   return true;
  }
  if(style==='pan-contact'||style==='goblin-first'||style.startsWith('crayon-')||style==='apple-split'){
+  if(style==='pan-contact'){const radius=Math.min(36,r[6]),a=alpha*alpha;p.arc(x,y,radius,-1.1,1.1,'#fef3c7',a,3/z);p.arc(x,y,radius*.72,-1.3,1.3,'#fff',a*.9,1.5/z);return true;}
   const radius=Math.min(36,r[6]),color=r[7];p.circle(x,y,radius*(1.1-.25*alpha),color,a,2/z);
   const n=style==='apple-split'?8:style==='pan-contact'?3:4;
   for(let i=0;i<n;i++){const angle=i*Math.PI*2/n,dx=Math.cos(angle),dy=Math.sin(angle);p.line(x+dx*radius*.3,y+dy*radius*.3,x+dx*radius*.85,y+dy*radius*.85,'#fff',a,2/z);}

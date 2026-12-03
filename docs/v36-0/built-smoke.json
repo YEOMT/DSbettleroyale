@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "release": {
+    "protocolVersion": 33,
+    "contentHash": "35bf2874e1ab0b3d8659b375122e2daa19c645c2fd6c1ed8c3c8b8f7dd6ebec0",
+    "engineRevision": "v36.0-authority-1-legends",
+    "buildId": "v33-e1d9f96bcfbdb3cd",
+    "sourceHash": "e1d9f96bcfbdb3cd5e90be0d59ba50120ad0823634ab553e61f037dbd3dcf7bf"
+  },
+  "checks": [
+    "paired-json",
+    "sourceHash",
+    "healthz",
+    "version",
+    "host-create",
+    "two-students-HELLO-JOIN"
+  ]
+}

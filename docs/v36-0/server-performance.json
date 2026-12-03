@@ -1,0 +1,150 @@
+{
+  "scope": "single local source-run comparison; not final HEAD/production/mobile certification",
+  "baselineSha": "85f10af366a547b0c4b4eb1f7c65ade66471a81a",
+  "rows": [
+    {
+      "role": "baseline",
+      "players": 20,
+      "status": "PASS",
+      "combatSeconds": 15.18333333333314,
+      "overloads": 0,
+      "sourceHash": "c1fe68e046b573abaf939e73a7fed94301854b331faa09bbe9a72cdf72400e5b",
+      "steadyCpuMsPerSec": 734.2167957967577,
+      "rssMiB": 143.203125,
+      "heapMiB": 42.049842834472656,
+      "stepP95": 6.013599999998405,
+      "stepP99": 9.34439999999995,
+      "snapshotP95": 14.510999999998603,
+      "snapshotP99": 16.42370000000119,
+      "inputApply": {
+        "count": 6600,
+        "mean": 5.948091454545487,
+        "p95": 19.51589999999851,
+        "p99": 27.170099999999366,
+        "max": 65.82790000000023
+      },
+      "wsBytes": 119218666,
+      "snapshots": 6048,
+      "queueBytes": 0,
+      "eventLoopP99": 84.672511,
+      "debtAtOverload": [],
+      "cleanup": {
+        "rooms": 0,
+        "tokens": 0,
+        "peers": 0
+      },
+      "runTotalMs": 20752,
+      "measuredFrom": "2026-12-03T08:39:56.577Z",
+      "measuredTo": "2026-12-03T08:40:17.329Z"
+    },
+    {
+      "role": "baseline",
+      "players": 30,
+      "status": "FAIL",
+      "combatSeconds": 1.1666666666666663,
+      "overloads": 1,
+      "sourceHash": "c1fe68e046b573abaf939e73a7fed94301854b331faa09bbe9a72cdf72400e5b",
+      "steadyCpuMsPerSec": null,
+      "rssMiB": 111.96875,
+      "heapMiB": 36.107208251953125,
+      "stepP95": 16.17619999999988,
+      "stepP99": 24.55249999999978,
+      "snapshotP95": 18.27899999999954,
+      "snapshotP99": 18.27899999999954,
+      "inputApply": {
+        "count": 330,
+        "mean": 19.48137242424242,
+        "p95": 53.843300000000454,
+        "p99": 61.8146999999999,
+        "max": 63.10499999999956
+      },
+      "wsBytes": 16739146,
+      "snapshots": 403,
+      "queueBytes": 0,
+      "eventLoopP99": 112.263167,
+      "debtAtOverload": [
+        464.86063333333146
+      ],
+      "cleanup": {
+        "rooms": 0,
+        "tokens": 0,
+        "peers": 0
+      },
+      "runTotalMs": 10910,
+      "measuredFrom": "2026-12-03T08:40:47.425Z",
+      "measuredTo": "2026-12-03T08:40:58.335Z"
+    },
+    {
+      "role": "candidate",
+      "players": 20,
+      "status": "PASS",
+      "combatSeconds": 15.149999999999807,
+      "overloads": 0,
+      "sourceHash": "1ad22c92ffa9ca7423e95fe472e3ed01fb7c2e5bad466037c78c3a2a107d010c",
+      "steadyCpuMsPerSec": 648.1335115946448,
+      "rssMiB": 148.7734375,
+      "heapMiB": 48.78124237060547,
+      "stepP95": 5.759599999999409,
+      "stepP99": 8.986999999997352,
+      "snapshotP95": 12.91530000000057,
+      "snapshotP99": 19.8140999999996,
+      "inputApply": {
+        "count": 7039,
+        "mean": 6.811520741582609,
+        "p95": 25.951999999999316,
+        "p99": 29.7999000000018,
+        "max": 38.45270000000164
+      },
+      "wsBytes": 122888125,
+      "snapshots": 6279,
+      "queueBytes": 0,
+      "eventLoopP99": 60.227583,
+      "debtAtOverload": [],
+      "cleanup": {
+        "rooms": 0,
+        "tokens": 0,
+        "peers": 0
+      },
+      "runTotalMs": 20873,
+      "measuredFrom": "2026-12-03T08:40:22.303Z",
+      "measuredTo": "2026-12-03T08:40:43.176Z"
+    },
+    {
+      "role": "candidate",
+      "players": 30,
+      "status": "FAIL",
+      "combatSeconds": 0.916666666666666,
+      "overloads": 1,
+      "sourceHash": "1ad22c92ffa9ca7423e95fe472e3ed01fb7c2e5bad466037c78c3a2a107d010c",
+      "steadyCpuMsPerSec": null,
+      "rssMiB": 110.90625,
+      "heapMiB": 32.302268981933594,
+      "stepP95": 16.54870000000028,
+      "stepP99": 17.089099999999235,
+      "snapshotP95": 27.710799999999836,
+      "snapshotP99": 27.710799999999836,
+      "inputApply": {
+        "count": 240,
+        "mean": 30.057934166666676,
+        "p95": 113.3159999999998,
+        "p99": 119.7478000000001,
+        "max": 123.08150000000023
+      },
+      "wsBytes": 14142576,
+      "snapshots": 310,
+      "queueBytes": 0,
+      "eventLoopP99": 141.295615,
+      "debtAtOverload": [
+        708.0185333333334
+      ],
+      "cleanup": {
+        "rooms": 0,
+        "tokens": 0,
+        "peers": 0
+      },
+      "runTotalMs": 10930,
+      "measuredFrom": "2026-12-03T08:41:02.516Z",
+      "measuredTo": "2026-12-03T08:41:13.446Z"
+    }
+  ]
+}

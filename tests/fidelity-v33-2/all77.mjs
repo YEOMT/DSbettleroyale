@@ -13,10 +13,23 @@ for(const renderer of renderers)for(const quality of qualities){
   for(const [i,p]of h.players.entries()){const id=p.remoteId,life=p.lifeSeq+1,team=p.team,a=w.EMOJI_DB.find(a=>a.id===ability.id),fresh=new w.Participant(i+1,'Matrix'+i,a,new w.Vec2(i?260:0,0),team);Object.assign(p,fresh,{remoteId:id,sessionId:id,lifeSeq:life,team,alive:true,connected:true,humanControlled:true,spawnProtectionUntilFrame:0,applyPlayerInput:w.brApplyPlayerInput,basicCooldown:0,cooldown:0,lastAimDir:new w.Vec2(1,0),abilityId:a.id,abilityIndex:w.EMOJI_DB.indexOf(a)});w.brInitRun(p);p.aimProfileKey=null;p.rw=null;w.session.inputs[id]={};}
   h.staticState();h.publish();for(const [i,page]of h.pages.entries())await page.waitForFunction(life=>fidelity.app.net.lifeSeq===life&&fidelity.app.timeline.predicted?.lifeSeq===life,h.players[i].lifeSeq);for(const page of h.pages)await page.evaluate(()=>{const a=fidelity.app;a.timeline.effects=[];a.timeline.spawns.clear();a.timeline.terminals.clear();a.renderer.reset();fidelity.matrix=[];fidelity.castEvents=[];});
   for(const [kind,ticks]of [['attack',30],['skill',150]]){
+   const held=kind==='skill'&&!!w.BRRework.defs[ability.id]?.skill?.holdMode;
+   // This matrix already sends real WebSocket intentions while physics is
+   // manually stepped. Held skills also need the normal input lease, otherwise
+   // accelerating 150 ticks without input correctly trips the 250ms watchdog.
+   async function lease(skillHeld){for(const [i,page]of h.pages.entries()){
+    const seq=await page.evaluate(({i,skillHeld})=>{const a=fidelity.app,c=a.controls,seq=++c.seq;a.net.send('INPUT_BATCH',{commands:[{seq,clientTick:++c.clientTick,move:{x:0,y:0},aim:{x:i?-1:1,y:0},skillHeld}]});return seq;},{i,skillHeld});
+    for(let n=0;n<40&&w.inputPending.get(h.players[i].remoteId)?.seq!==seq;n++)await delay(10);
+    assert.equal(w.inputPending.get(h.players[i].remoteId)?.seq,seq,'held input reaches authority before stepping');
+   }}
    for(const p of h.players){p.basicCooldown=0;p.cooldown=0;p.stunned=0;}
    h.publish();for(const [i,page]of h.pages.entries())await page.waitForFunction(life=>fidelity.app.net.lifeSeq===life,h.players[i].lifeSeq);
-   for(const [i,page]of h.pages.entries()){const r=await page.evaluate(async({kind,i})=>{const a=fidelity.app;return a.net.command('ACTION',{kind,seq:++a.controls.actions[kind],aim:{x:i?-1:1,y:0},aimPower:1});},{kind,i});assert.equal(r.accepted,true,ability.id+' '+kind+' accepted');}
-   for(let tick=0;tick<ticks;tick++){for(const p of h.players){p.hp=p.maxHp;p.stunned=0;}stepWorld(w);if(tick%15===0||tick===ticks-1){h.publish();await delay(25);for(const page of h.pages)await page.evaluate(()=>{const a=fidelity.app,v=a.timeline.frame();a.renderer.draw(v,performance.now());fidelity.matrix.push({view:structuredClone(v),pose:a.renderer.cameraPose,pixi:!!a.renderer.pixi});});}}
+   for(const [i,page]of h.pages.entries()){const r=await page.evaluate(async({kind,i,held})=>{const a=fidelity.app;return a.net.command('ACTION',{kind,seq:++a.controls.actions[kind],aim:{x:i?-1:1,y:0},aimPower:1,...(held?{skillPhase:'PRESS'}:{})});},{kind,i,held});assert.equal(r.accepted,true,ability.id+' '+kind+' accepted');}
+   for(let tick=0;tick<ticks;tick++){
+    if(held&&tick<120&&tick%6===0)await lease(true);
+    if(held&&tick===120){await lease(false);for(const [i,page]of h.pages.entries()){const r=await page.evaluate(i=>{const a=fidelity.app;return a.net.command('ACTION',{kind:'skill',seq:++a.controls.actions.skill,skillPhase:'RELEASE',aim:{x:i?-1:1,y:0},aimPower:1});},i);assert.equal(r.accepted,true,ability.id+' release accepted');}}
+    for(const p of h.players){p.hp=p.maxHp;p.stunned=0;}stepWorld(w);if(tick%15===0||tick===ticks-1){h.publish();await delay(25);for(const page of h.pages)await page.evaluate(()=>{const a=fidelity.app,v=a.timeline.frame();a.renderer.draw(v,performance.now());fidelity.matrix.push({view:structuredClone(v),pose:a.renderer.cameraPose,pixi:!!a.renderer.pixi});});}}
+   if(held)for(const p of h.players){assert.ok(p.firedSkillSeq>0,ability.id+' press actually executes');assert.equal(p.rw.held360,null,ability.id+' release clears held state');}
   }
   const data=await h.pages[0].evaluate(()=>({frames:fidelity.matrix,events:fidelity.castEvents}));assert.ok(data.frames.length>=12);assert.ok(data.frames.every(f=>f.pixi===(renderer==='pixi')));assert.ok(data.frames.every(f=>f.view.actors.every(a=>Number.isFinite(a.x)&&Number.isFinite(a.y))));
   // Compare the exact RW/status painter raster on sampled authoritative data, separately from full scene appearance.

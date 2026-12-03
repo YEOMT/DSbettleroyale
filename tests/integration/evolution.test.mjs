@@ -6,7 +6,7 @@ import {stepWorld} from '../../packages/engine/src/index.js';
 import {connect} from './client.mjs';
 import {freezeableFixture} from '../simulation-fixture.mjs';
 
-test('spotlights, guided reflection and overlapping fields retain bounded live WS entities', {timeout:60000},async t=>{
+test('moonlight channels, guided reflection and overlapping fields retain bounded live WS entities', {timeout:60000},async t=>{
  const app=await createGameServer({port:0,hostSecret:'test-host'});t.after(()=>app.close());
  const host=await(await connect(app)).host(),room=freezeableFixture(app,app.manager.rooms.get(host.room.code)),clients=[];
  for(let i=0;i<22;i++)clients.push(await(await connect(app)).join(room.code,'Bench '+i));
@@ -25,42 +25,45 @@ test('spotlights, guided reflection and overlapping fields retain bounded live W
    p.pos=new w.Vec2(x,y);p.vel=new w.Vec2(0,0);
   }
   g.rebuildSpatialGrid();
+  const held=new Set(),inputSeq=clients.map(()=>0);
   async function ticks(n){
    for(let i=0;i<n;i++){
+    if(i%6===0&&held.size){for(const index of held)clients[index].send('INPUT_BATCH',{commands:[{seq:++inputSeq[index],clientTick:g.frame,move:{x:0,y:0},aim:{x:1,y:0},skillHeld:true}]});await new Promise(resolve=>setImmediate(resolve));}
     for(const peer of peers)peer.beginBatch();
     try{stepWorld(w);}finally{for(const peer of peers)peer.endBatch();}
     if(i%3===2)await new Promise(resolve=>setImmediate(resolve));
    }
   }
   const cast=async(c,kind,seq,dx,power=1)=>{
-   const result=await c.command('ACTION',{kind,seq,aim:{x:dx,y:0},aimPower:power});
+   const index=clients.indexOf(c),isHeld=kind==='skill'&&actors[index].ability.id==='emoji-152';if(isHeld)held.add(index);
+   const result=await c.command('ACTION',{kind,seq,aim:{x:dx,y:0},aimPower:power,...(isHeld?{skillPhase:'PRESS'}:{})});
    assert.equal(result.accepted,true,result.reason);
   };
   if(scenario==='spotlight'){
    await Promise.all(clients.slice(0,20).map(c=>cast(c,'skill',1,1)));await ticks(1);
-   assert.equal(g.rw.entities.filter(e=>e.kind==='spotlight').length,20);
-   // No overlaps among students during windup. Place both hostile targets
-   // inside the existing warnings just before the authoritative resolution.
-   await ticks(35);
-   for(const p of actors.slice(20))p.pos=new w.Vec2(0,0);g.rebuildSpatialGrid();await ticks(1);
-   for(const p of actors.slice(20)){assert.equal(p.hp,20000);assert.equal(p.stunned,180);}
-   assert.equal(g.rw.entities.filter(e=>e.kind==='spotlight').length,0);
-   report.push({scenario,casts:20,peakWarnings:20,stunned:2});
+   assert.equal(actors.filter(p=>p.rw?.held360?.kind==='channel').length,20);
+   host.send('RESYNC');const visible=(await host.next('FULL_STATE')).payload.snapshot.actors;
+   assert.equal(visible.filter(p=>p.rw?.hold?.kind==='channel').length,20,'every held channel reaches host receiver');
+   for(const p of actors.slice(20))p.pos=new w.Vec2(0,0);g.rebuildSpatialGrid();await ticks(59);
+   for(const p of actors.slice(20)){assert.ok(p.hp<20000,'actual channel pulses damage hostile targets');assert.equal(p.stunned,0,'new MJ does not stun');}
+   assert.ok(actors.slice(0,20).every(p=>p.rw.held360.pulses===2));
+   await ticks(120);assert.equal(actors.filter(p=>p.rw?.held360).length,0,'exact180tick channel expiry');
+   report.push({scenario:'moonlight',casts:20,peakChannels:20,pulsesPerCaster:6,damaged:2,stunned:0});
   }else if(scenario==='fields'){
    await Promise.all(clients.slice(0,20).map(c=>cast(c,'skill',1,1,.5)));await ticks(1);
    assert.equal(g.rw.entities.filter(e=>e.kind==='gravity').length,10);
-   assert.equal(g.rw.entities.filter(e=>e.kind==='spotlight').length,10);
-   host.send('RESYNC');const visible=(await host.next('FULL_STATE')).payload.snapshot.shots;
-   assert.equal(visible.filter(e=>e.kind==='gravity').length,10,'all fields reach the actual snapshot receiver');
-   assert.equal(visible.filter(e=>e.kind==='spotlight').length,10,'all warnings reach the actual snapshot receiver');
-   await host.next('EVENT',e=>e.type==='SHOT_SPAWN'&&e.data.kind==='spotlight');
-   for(const p of actors.slice(20))p.pos=new w.Vec2(0,0);g.rebuildSpatialGrid();
-   await ticks(36);
-   assert.ok(actors.slice(20).every(p=>p.hp<20000&&p.stunned>0),'actual overlapping periodic damage and authoritative stun');
+   assert.equal(actors.filter(p=>p.rw?.held360?.kind==='channel').length,10);
+   host.send('RESYNC');const visible=(await host.next('FULL_STATE')).payload.snapshot;
+   assert.equal(visible.shots.filter(e=>e.kind==='gravity').length,10,'all fields reach actual snapshot receiver');
+   assert.equal(visible.actors.filter(p=>p.rw?.hold?.kind==='channel').length,10,'all channel tells reach actual snapshot receiver');
+   for(const p of actors.slice(20))p.pos=new w.Vec2(0,0);g.rebuildSpatialGrid();await ticks(60);
+   assert.ok(actors.slice(20).every(p=>p.hp<20000),'actual overlapping periodic damage');
+   assert.ok(actors.slice(10,20).every(p=>p.rw.held360.pulses===2),'each held caster executes two authority pulses');
    const damage=actors.slice(20).map(p=>20000-p.hp),stun=actors.slice(20).map(p=>p.stunned);
-   await ticks(211);
-   assert.equal(g.rw.entities.filter(e=>['gravity','spotlight'].includes(e.kind)).length,0,'natural expiry releases every warning and field');
-   report.push({scenario,casts:20,peakFields:10,peakWarnings:10,damage,stun,remaining:0,fixture:'geometry and high target HP; unchanged damage, duration, count and cooldown'});
+   assert.deepEqual(stun,[0,0]);await ticks(211);
+   assert.equal(g.rw.entities.filter(e=>e.kind==='gravity').length,0,'natural expiry releases every gravity field');
+   assert.equal(actors.filter(p=>p.rw?.held360).length,0,'natural expiry releases every channel');
+   report.push({scenario,casts:20,peakFields:10,peakChannels:10,damage,stun,remaining:0,fixture:'geometry/high target HP; real WS hold lease, authorized MJ pulses replace old spotlight'});
   }else{
    await Promise.all(clients.slice(20).map(c=>cast(c,'skill',1,-1)));await ticks(1);
    const turns=new Set(),notify=w.publishTurn;

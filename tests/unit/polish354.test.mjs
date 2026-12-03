@@ -1,3 +1,4 @@
+import {previousManifest360} from '../v36-0/approved.mjs';
 import {expected355} from '../v35-5/approved.mjs';
 import {expected356} from '../v35-6/approved.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
@@ -22,7 +23,7 @@ const tick=(w,n)=>{for(let i=0;i<n;i++)stepWorld(w);};
 function roomFixture(t){let now=1000;const m=new RoomManager({maxRooms:4,maxPlayers:30,maxActiveBattles:4,roomTtlMs:100000},{now:()=>now});m.changed=()=>{};const r=m.create('Teacher');r.host.connected=true;const a=r.addMember('A'),b=r.addMember('B');m.startBattle=r=>{r.world=createWorld(undefined,{...r.config,matchId:r.matchId},r.matchId,r.students().map(p=>({id:p.id,name:p.name,team:p.team,abilityId:p.draft.abilityId})));};t.after(()=>{for(const r of m.rooms.values())if(r.world)destroyWorld(r.world);});return {m,r,a,b,setNow:n=>now=n,start(){r.command(r.host,'START_QUIZ',{});now+=5000;m.sweep();r.beginDraft();r.command(r.host,'START_BATTLE',{});}};}
 
 test('B02/D01: final 86 authority definitions differ only at six approved ground coefficients',()=>{
- const before=JSON.parse(fs.readFileSync(new URL('../v35-4/baseline.json',import.meta.url))).mechanics,after=rosterMechanics(manifest);assert.equal(Object.keys(after).length,86);
+ const before=JSON.parse(fs.readFileSync(new URL('../v35-4/baseline.json',import.meta.url))).mechanics,after=rosterMechanics(previousManifest360(manifest));assert.equal(Object.keys(after).length,86);
  for(const [id,[,field]]of Object.entries(GROUND_DAMAGE.rework)){before[id].definition.skill[field]*=1.1;before[id].skill[field]*=1.1;}
  for(const id of Object.keys(before))assert.ok(sameMechanics(expected356(expected355({...before[id],id})),after[id]),id+' unapproved mechanics delta');
 });
