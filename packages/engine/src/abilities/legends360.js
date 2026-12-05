@@ -124,7 +124,7 @@ export function applyLegends360(S){
  const wire=R.wirePlayer;R.wirePlayer=(p,g)=>{const row=wire(p,g),s=R.state(p),h=s.held360,m=s.bombMark360,stop=g.timeStop360;
   if(stop){row.timeStopEnd=stop.end;row.timeStopOwner=R.pid(stop.owner);row.frozen=R.isTimeFrozen(g,p);if(row.frozen){row.locks={move:true,attack:true,skill:true,steerAllowed:false};row.moveRate=0;}}
   if(h)row.hold={kind:h.kind,start:h.start,end:h.end,range:h.range||h.radius||0,width:h.width||0,castId:h.ctx.castId,dx:h.ctx.aim.x,dy:h.ctx.aim.y};
-  if(m)row.bombMark={owner:m.ctx.ownerId,life:m.targetLife,end:m.countdownEnd};
+  if(m)row.bombMark={owner:m.ctx.ownerId,life:m.targetLife,end:m.countdownEnd,radius:R.sized(m.ctx,R.defs[m.ctx.abilityId].skill.radius)};
   if(s.gates360)row.gatesEnd=s.gates360.end;
   if(s.mark360&&row.recast){row.recast.end=null;row.recast.indefinite=true;row.recast.left=s.mark360.countdownEnd?0:1;}
   return row;

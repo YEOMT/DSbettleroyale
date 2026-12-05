@@ -218,7 +218,7 @@ for(const [id,radius]of [['emoji-039',245],['emoji-072',255],['emoji-122',100]])
  f.place(inside,center.x+radius+inside.radius-1,center.y);f.place(outside,center.x-radius-outside.radius-4,center.y);f.place(covered,center.x,center.y+radius*.8);
  g.walls=[new w.Wall(center.x,center.y+radius*.4,120,12,0)];g.rebuildSpatialGrid();
  if(id==='emoji-039')assert.equal(R.world(g).entities.find(e=>e.kind==='warning').radius,radius);else e.pos=center;
- R.end(e,id==='emoji-039'?'expired':'range');assert.ok(inside.hp<10000);assert.equal(outside.hp,10000);assert.equal(covered.hp,10000);const hp=inside.hp;
+ if(id==='emoji-072'){assert.equal(e.onRange(e.ctx,e),true);for(let tick=0;tick<30;tick++){g.frame++;R.tick(g);}}else R.end(e,id==='emoji-039'?'expired':'range');assert.ok(inside.hp<10000);assert.equal(outside.hp,10000);assert.equal(covered.hp,10000);const hp=inside.hp;
  R.end(e,'range');assert.equal(inside.hp,hp);assert.equal(events.filter(a=>a[0]==='explosion'&&a[2].size===radius).length,1);
  if(id==='emoji-122'){const z=R.world(g).entities.find(e=>e.kind==='thorns');assert.equal(z.radius,145);assert.equal(z.damage,4.389);assert.equal(z.duration,120);}
 });

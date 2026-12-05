@@ -446,3 +446,11 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 - 20인15초 A/B 기능양쪽PASS·성능PARTIAL: CPU734.2→648.1ms/s, snapshotp95 14.51→12.92ms이나 p99+20.6%, inputApplyp95+33%. 30인양쪽FAIL: 기존1.167초/후보0.917초에과부하보호. 기준완화/성공선별재시도없음. 최종작은수명보정후 byte-identical성능NOT_VERIFIED.
 - 결과/수치/실패/미실행은 `docs/v36-0/report.md`, `performance.md`, `server-performance.json`. 최종쌍빌드·브라우저비교·원격CI상태는 후속기록. 실물기기/AWS/605초/전수시각행렬NOT_RUN. main병합/운영배포없음.
 - 최종 신규 집중43PASS0.543초, 실제WS/니카RELEASEseq14PASS10.819초. 최종쌍빌드8.757초와 배포번들의health/version/교사방+학생2입장PASS. SourceHash e1d9f96bcfbdb3cd5e90be0d59ba50120ad0823634ab553e61f037dbd3dcf7bf. 후보Pixi20 실제3화면15초+결과/재경기PASS; 기준20 및기준/후보30브라우저과부하FAIL은보존, 동등한A/B보존NOT_VERIFIED. 원시측정은 docs/v36-0/browser-performance-*.json.gz에보존. DraftPR제출준비, 원격CI대기.
+
+## v36.0.1 LEGENDS POLISH — 2026-12-05
+
+- 최신 main8587101/PR32 MERGED 확인 후 codex/v36-0-1-legends-polish 생성. 첨부 전문 docs/v36-0-1/spec.md 보존. 운영/Pages/Firebase/Secrets 변경 없음.
+- 원본 CI47088040855의 Canvas/Pixi held seq 불일치는 manual fixture와 정상 Controls interval의 경쟁으로 real-WS 재현. test-only interval 분리와 bounded exact accepted/applied receipts 추가. 기존400ms/정확seq/epoch/life assertion 유지; 결정적1PASS7.27초. 수정 후 원본4-ID 브라우저/최종CI 대기.
+- 기존 렌더 경로에 게렌 회전 보간·키라 실제 증강 반경 경고·니카 권위 충전/복귀·콤보 표시, 실제 재시전 상태 HUD 추가. 초기 시각12PASS0.304초, HUD/Controls13PASS1.437초. Kira 실제 EXPANSION 검사 PASS0.45초.
+- 허용 범위: 다이너마이트42틱 비행+42틱 착지=84틱(1.4초), Soda 무충돌 사거리 끝에30틱(0.5초)만 추가. 기존 피해/반경/벽/쿨타임 유지, 같은 entity 사용. 집중67PASS1.49초. 조작시험 초기 계측 실패/늦은 재입력 FAIL 보존; 고정800ms 터치 최종시험 대기.
+- 콘텐츠 재생성91종, hash a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84. 허용3개 timing metadata만 엄격 정규화한 기준 mechanics/actual profiles/서버·프로토콜 불변2PASS0.685초. 최종 Quick/쌍빌드/20인 한 경기/원격필수CI 미완료는 PASS 아님. 기존30인 과부하 FAIL 및실기기 NOT_RUN 유지.
