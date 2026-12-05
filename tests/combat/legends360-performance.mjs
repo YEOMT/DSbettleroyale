@@ -3,8 +3,12 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
 import {auditHarness,delay} from '../fidelity-v33-2/harness.mjs';
 const label=process.argv[2]||'candidate',players=Number(process.argv[3]||20),mode=players===30?'team-capture':'solo',quality=players===30?'high':'balanced',renderer='pixi',started=performance.now();
+const focus=process.env.LEGENDS_PERF_FOCUS?.split(',')||['emoji-003','emoji-007','emoji-014','emoji-142','emoji-034','emoji-063','emoji-087','emoji-139','emoji-056','emoji-025','emoji-042','emoji-023'];
 assert.ok([20,30].includes(players));
 const dir=`artifacts/v36-0/performance-${label}-${players}`,report={label,players,mode,quality,renderer,status:'FAIL',sampleMs:15000,scope:'one bounded live A/B sample; not long-run or repeat-rematch validation',environment:{browser:process.env.PLAYWRIGHT_CHANNEL||'chromium',built:process.env.LOAD_BUILT==='1',sameMachine:true,physicalDevices:false}};fs.mkdirSync(dir,{recursive:true});
+report.focus=focus;
+report.environment.clientBundle=process.env.CLASSROOM_BUNDLE==='1';
+if(process.env.LEGENDS_PERF_FOCUS)report.scope='one bounded targeted live sample; not a paired A/B or long-run stability claim';
 process.env.SIGNATURE_INPUT_WINDOWS='1';
 const h=await auditHarness({players,mode,quality,renderer,viewport:{width:844,height:640},studentContext:{hasTouch:true},serverProcess:true});let pages=[],timer,attackLoad=false;
 const stats=a=>{a=a.slice().sort((a,b)=>a-b);return {count:a.length,p95:a[Math.floor((a.length-1)*.95)]||0,p99:a[Math.floor((a.length-1)*.99)]||0,max:a.at(-1)||0};};
@@ -13,7 +17,7 @@ try{
  const bot=h.clients.pop(),context=await h.browser.newContext({viewport:{width:844,height:640},hasTouch:true});h.contexts.push(context);await context.addInitScript(token=>sessionStorage.setItem('dsbr-resume',token),bot.session.token);await context.route(/dropbox/,r=>r.abort());const other=await context.newPage();other.on('pageerror',e=>h.errors.push(e.message));await other.goto(h.url+'/?renderer=pixi');await other.locator('#br-student-wait').waitFor();await bot.close();pages=[h.host,h.student,other];
  for(const page of pages)await page.evaluate(async()=>{window.m=await import('/src/main.js');window.probe360={draw:[],gap:[],last:0};const draw=m.renderer.draw.bind(m.renderer);m.renderer.draw=(v,t)=>{const at=performance.now();draw(v,t);probe360.draw.push(performance.now()-at);if(probe360.last)probe360.gap.push(t-probe360.last);probe360.last=t;if(probe360.draw.length>2000)probe360.draw.shift();if(probe360.gap.length>2000)probe360.gap.shift();};});
  const seqs=new Map();timer=setInterval(()=>{for(const c of h.clients){if(c.room?.phase!=='BATTLE'||!c.snapshot?.self?.alive)continue;const seq=(seqs.get(c)||0)+1;seqs.set(c,seq);c.send('INPUT_BATCH',{commands:[{seq,clientTick:seq*6,move:{x:seq%20<10?.2:-.2,y:0},aim:{x:1,y:0}}]});if(attackLoad&&seq%10===1)for(const kind of ['attack','skill'])c.command('ACTION',{seq,kind,aim:{x:1,y:0},aimPower:1}).catch(()=>{});c.messages=c.messages.filter(m=>!['SNAPSHOT','EVENT','EVENT_BATCH','PRIVATE_STATE'].includes(m.type));}},100);
- await h.rpc('classroom-benchmark',{round:1});await h.command('START_QUIZ');await h.command('BEGIN_DRAFT');await h.rpc('polish-prepare',{focus:['emoji-003','emoji-007','emoji-014','emoji-142','emoji-034','emoji-063','emoji-087','emoji-139','emoji-056','emoji-025','emoji-042','emoji-023']});await h.command('START_BATTLE');await h.rpc('polish-place',{});
+ await h.rpc('classroom-benchmark',{round:1});await h.command('START_QUIZ');await h.command('BEGIN_DRAFT');await h.rpc('polish-prepare',{focus});await h.command('START_BATTLE');await h.rpc('polish-place',{});
  for(const page of pages)await page.waitForFunction(()=>m.renderer.enabled&&m.timeline.samples.length>0&&probe360.draw.length>=3);await h.rpc('classroom-run');
  for(const page of pages.slice(1)){await page.bringToFront();await page.keyboard.down('d');await delay(250);await page.keyboard.up('d');await page.locator('#br-attack').click();await delay(200);await page.locator('#br-skill').click();}
  await delay(700);const actions=(await h.rpc('polish-state')).actions;report.inputCheck=[actions[0],actions.at(-1)];assert.ok(report.inputCheck.every(a=>a.attack>0&&a.skill>0),'both real students execute one attack and skill');

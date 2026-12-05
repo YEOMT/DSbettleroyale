@@ -26,7 +26,7 @@ export function drawLegends(r,p,view,zoom){
   if(!a.alive)continue;const rw=a.rw||{},t=rw.sourceTick||0,s=rw.rework360;if(rw.life!=null&&rw.life!==a.lifeSeq)continue;
   if(s?.brickEnd>t){p.circle(a.x,a.y,a.radius+5/z,'#e2e8f0',.95,3/z);p.circle(a.x,a.y,a.radius+10/z,'#94a3b8',.6,1.5/z);}
   if(rw.gatesEnd>t){p.circle(a.x,a.y,a.radius*1.4,'#4ade80',.95,3/z);p.arc(a.x,a.y,a.radius*1.7,t*.18,t*.18+1.7,'#bbf7d0',.8,2/z);}
-  if(rw.timeStopOwner===a.id&&rw.timeStopEnd>t){p.circle(a.x,a.y,a.radius+8/z,'#fef08a',.95,3/z);r.text(String(Math.ceil((rw.timeStopEnd-t)/60)),a.x,a.y-a.radius-24/z,16/z,'#fff','fx-legends-world-'+a.id,true);}
+  if(rw.timeStopOwner===a.id&&rw.timeStopEnd>t){p.circle(a.x,a.y,a.radius+8/z,'#fef08a',.95,3/z);r.text(String(Math.ceil((rw.timeStopEnd-t)/60)),a.x+a.radius+14/z,a.y-a.radius-8/z,16/z,'#fff','fx-legends-world-'+a.id,true);}
   const held=rw.hold;
   if(held?.kind==='charge'){
    const dx=held.dx??1,dy=held.dy??0,ratio=Math.min(1,Math.max(0,(t-held.start)/Math.max(1,held.end-held.start)));
@@ -53,7 +53,10 @@ export function drawLegends(r,p,view,zoom){
    if(!mark.end||remaining>0){const y=a.y-a.radius-80/z;
     if(mark.end&&mark.radius>0)p.circle(a.x,a.y,mark.radius,remaining===1?'#f97316':'#fbbf24',remaining===1?.85:.6,(remaining===1?3:2)/z);
     if(mark.end)p.circle(a.x,y,18/z,'#111827',.92);
-    r.text(mark.end?String(remaining):'💣',a.x,y,mark.end?30/z:26/z,remaining===1?'#fff':'#fbbf24','fx-legends-mark-'+a.id,true);
+    const key='fx-legends-mark-'+a.id;r.text(mark.end?String(remaining):'💣',a.x,y,mark.end?30/z:26/z,remaining===1?'#fff':'#fbbf24',key,true);
+    // Pixi promotes fg above world labels at frame end. Keep this label above
+    // its own backdrop as a child of the existing layer (no extra texture).
+    if(r.pixi&&mark.end){const label=r.labels.get(key);if(label&&label.parent!==r.fg)r.fg.addChild(label);}
    }
   }
  }
@@ -77,10 +80,6 @@ export function legendsEffect(p,fx,alpha,zoom,source,target){
  }
  if(fx.kind==='explosion'&&fx.style==='rw:marked-bomb'&&alpha>.65)p.circle(fx.x,fx.y,Math.min(fx.size*.18,36/z),'#fff7d6',(alpha-.65)/.35);
  return false;
-}
-export function crayonOutline(p,q,zoom){
- if(q.style!=='crayon-purple')return;
- const z=Math.max(.18,zoom);p.circle(q.x,q.y,Math.max(3/z,q.radius)+1/z,'#f5d0fe',.95,1.7/z);
 }
 export function legendsProjectile(p,q,zoom){
  if(!['crescent','crescent-wave'].includes(q.style))return false;

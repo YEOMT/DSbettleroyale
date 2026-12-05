@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {legendsRotation,drawLegends,legendsEffect,crayonOutline} from '../../apps/client/src/render/legends360.js';
+import {legendsRotation,drawLegends,legendsEffect} from '../../apps/client/src/render/legends360.js';
+import {overdriveShot} from '../../apps/client/src/render/overdrive-feedback.js';
 
 const actor=(extra={})=>({id:'a',lifeSeq:1,alive:true,abilityId:'emoji-113',x:10,y:20,radius:30,rw:{sourceTick:30,rework360:{crab:{start:0,end:150,radius:150,pulses:1}}},...extra});
 function painter(){const calls=[];return {calls,p:new Proxy({},{get:(_,key)=>(...args)=>calls.push({key,args})}),r:{text:(...args)=>calls.push({key:'text',args})}};}
@@ -44,8 +45,21 @@ test('Crab contact and dart collapse require positive confirmed damage on the sa
  f.calls.length=0;legendsEffect(f.p,{...fx,style:'dart-third'},.8,1,a,b);assert.equal(f.calls.length,1);
 });
 
-test('combo indicators are bounded to actual target life; purple crayon adds one outline without changing projectile geometry',()=>{
+test('combo indicators are bounded to actual target life; existing purple painter retains its outline and projectile geometry',()=>{
  const a=actor({rw:{sourceTick:30,rework360:{hammer:{target:'b:2',targetId:'b',count:2,end:260},darts:[{targetId:'b',life:2,count:2,end:260}]}}}),b=actor({id:'b',lifeSeq:2,rw:{}}),f=painter();
  drawLegends(f.r,f.p,{actors:[a,b]},1);assert.equal(f.calls.length,5);f.calls.length=0;b.lifeSeq=3;drawLegends(f.r,f.p,{actors:[a,b]},1);assert.equal(f.calls.length,0);
- const q={style:'crayon-purple',x:10,y:20,radius:13.5},original=structuredClone(q);crayonOutline(f.p,q,1);assert.deepEqual(q,original);assert.equal(f.calls.length,1);assert.equal(f.calls[0].args[3],'#f5d0fe');
+ const q={style:'crayon-purple',x:10,y:20,dx:1,dy:0,radius:13.5},original=structuredClone(q);assert.equal(overdriveShot(f.p,q,1),true);assert.deepEqual(q,original);assert.equal(f.calls.length,3);assert.equal(f.calls[2].args[3],'#f3e8ff');assert.equal(f.calls[2].args[2],13.5);
+});
+
+test('World remaining time stays outside the name row; expired and mismatched-life displays do not persist',()=>{
+ const a=actor({rw:{life:1,sourceTick:30,timeStopOwner:'a',timeStopEnd:120}}),f=painter();drawLegends(f.r,f.p,{actors:[a]},1);
+ const label=f.calls.find(c=>c.key==='text');assert.deepEqual(label.args.slice(0,3),['2',54,-18]);assert.ok(label.args[2]>a.y-a.radius-26+8,'outside the name row');
+ for(const rw of [{...a.rw,life:0},{...a.rw,sourceTick:120}]){f.calls.length=0;drawLegends(f.r,f.p,{actors:[{...a,rw}]},1);assert.equal(f.calls.length,0);}
+ f.calls.length=0;drawLegends(f.r,f.p,{actors:[{...a,rw:{sourceTick:30,bombMark:{life:0,end:120,radius:240}}}]},1);assert.equal(f.calls.length,0,'old-life bomb mark remains hidden');
+});
+
+test('Pixi Kira countdown label stays above its backdrop without recreating the label',()=>{
+ const a=actor({rw:{sourceTick:30,bombMark:{life:1,end:180,radius:240}}}),f=painter(),label={parent:{}},children=[];
+ f.r.pixi=true;f.r.labels=new Map([['fx-legends-mark-a',label]]);f.r.fg={addChild(child){children.push(child);child.parent=this;}};
+ drawLegends(f.r,f.p,{actors:[a]},1);drawLegends(f.r,f.p,{actors:[a]},1);assert.deepEqual(children,[label]);assert.equal(label.parent,f.r.fg);
 });

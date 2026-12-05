@@ -45,11 +45,14 @@ seq 100의 exact-pending/exact-applied assertion은 의도대로 실패하고, 1
 | 수정 전 local Pixi balanced | FAIL | 첫 ACTION 이전 `SAFE_PAUSED`; input receipt 0개. 원본 seq 불일치와 구분 |
 | 결정적 real-WS interleaving 회귀 | PASS | test 6.08s, runner 7.27s, 1/1 |
 | 변경한 3개 JS syntax | PASS | `node --check` |
-| 수정 후 Canvas balanced 원본 4-ID shard | NOT_RUN | 브라우저 전용 실행 순서 대기 |
-| 수정 후 Pixi balanced 원본 4-ID shard | NOT_RUN | 브라우저 전용 실행 순서 대기 |
-| 최신 PR 필수 CI | NOT_RUN | 최종 커밋 push 뒤 별도 확인 필요 |
+| 수정 후 Canvas balanced 원본 4-ID shard | PASS | 4/4, fixture 18.636s / 프로세스 정리 포함 21.762s |
+| 수정 후 Pixi balanced 원본 4-ID shard | PASS | 4/4, fixture 18.617s / 프로세스 정리 포함 21.255s |
+| 초기 PR 필수 CI f9af40e9 | PASS | [47472151782](https://github.com/YEOMT/DSbettleroyale/actions/runs/47472151782), 17PASS·roster10 scopeSKIPPED, required-checks PASS |
+| 최종 커밋의 필수 CI | PENDING | 최종 표시 수정 후 새 실행 결과는 PR #33에 기록. 초기 CI를 최종 HEAD의 PASS로 대체하지 않음 |
 
-로컬 실행은 Windows Node 24.22.3 + Playwright Microsoft Edge다. 실패한 local Pixi의 overload 보호를 낮추거나 우회하지 않았다. 장시간·실기기 조작의 검증 결과로 표현하지 않는다.
+수정 후 각 renderer를 한 번씩 실행했다. 네 캐릭터 각각 14개 실제 렌더 frame, 원본 RW/status raster, 실제 WS ACTION 수락과 held skill의 발동·해제 상태가 통과했다. renderer별 **80개 HOLD + 4개 RELEASE 입력 전부** 정확한 life/epoch/seq/payload로 수신 및 적용됐다. Canvas ledger는 수신84/적용84, Pixi는 수신86/적용84다. Pixi의 추가2개는 fixture가 첫 캐릭터의 life를 교체하기 전 초기 live 입력이며, 정확한84개 lease 검사를 대체하지 않는다. 검증한 held life는 1/3, connection epoch는1이다.
+
+로컬 실행은 Windows Node 24.22.3 + Playwright Microsoft Edge다. 실패한 local Pixi의 overload 보호를 낮추거나 우회하지 않았다. 수정 후 첫 Pixi 실행은 정상 완료했지만, 앞선 초기 SAFE_PAUSED 발생을 없던 일로 처리하거나 장시간·실기기 안정성까지 보증하지 않는다.
 
 ```powershell
 node --test tests/integration/held-input-receipts.test.mjs
@@ -59,4 +62,4 @@ node tests/fidelity-v33-2/all77.mjs canvas balanced
 node tests/fidelity-v33-2/all77.mjs pixi balanced
 ```
 
-원본 실패 및 로컬 RED 로그는 `artifacts/v3601-held-red-{canvas,pixi}.log`, 수신 증거는 같은 이름의 JSON에 보존한다. Linux/SwiftShader GitHub CI와 실물 태블릿은 로컬 Edge 결과와 구분한다. 실물 태블릿은 NOT_RUN이다.
+원본 실패 및 로컬 RED 로그는 `artifacts/v3601-held-red-{canvas,pixi}.log`, 수신 증거는 같은 이름의 JSON에 보존한다. 수정 후 실행은 `artifacts/v3601-held-green-{canvas,pixi}.log`, `*-report.json`, `*-input.json`, `artifacts/v3601-held-green-summary.json`이다. CI의 `artifacts/fidelity-v33-2/input-{renderer}-{quality}.json`에도 bounded receipt를 남긴다. Linux/SwiftShader GitHub CI와 실물 태블릿은 로컬 Edge 결과와 구분한다. 실물 태블릿은 NOT_RUN이다.
