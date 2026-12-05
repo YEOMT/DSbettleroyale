@@ -4,7 +4,7 @@ import {DRAW_RULES,drawRuleText,drawRuleOdds} from '../../../../packages/content
 import {display} from '../../../../packages/content/src/display.js';
 import {createOriginalUI} from './original-ui.js';
 import {QuizClock} from './quiz-clock.js';
-import {actionHud,captureHud} from './battle.js';
+import {actionHud,captureHud,clearDetonationHud} from './battle.js';
 import {writeStyle} from './dom-write.js';
 import {AugmentUI} from './augments.js';
 import {bindBattleTouch} from '../input/battle-touch.js';
@@ -88,7 +88,7 @@ export class AppUI{
   this.timeline.history=[];this.timeline.pendingInputs.clear();this.timeline.previews.clear();this.timeline.effects=this.timeline.effects.filter(e=>!e.preview);
   const authoritative=this.timeline.samples.at(-1)?.state.self;if(authoritative)this.timeline.predicted={...authoritative};this.timeline.offset={x:0,y:0};
  }
- stopBattle(){this.clearCombatInputs();this.timeline.reset();this.renderer.enabled=false;this.renderer.reset();this.audio.stop();this.lastView=null;this.lastCapture=null;this.selfState=null;this.board=null;this.classroomBanner.reset();this.augments.reset();captureHud(null);show('br-run-panel',false);show('br-tk-leaderboard',false);}
+ stopBattle(){this.clearCombatInputs();this.timeline.reset();this.renderer.enabled=false;this.renderer.reset();this.audio.stop();this.lastView=null;this.lastCapture=null;this.selfState=null;clearDetonationHud();this.board=null;this.classroomBanner.reset();this.augments.reset();captureHud(null);show('br-run-panel',false);show('br-tk-leaderboard',false);}
  syncCombatState(){
   const battle=this.room?.phase==='BATTLE',paused=battle&&(this.pauseWaiting||this.room?.safePaused||this.room?.simulationFault);
   this.timeline.paused=!!paused;this.audio.pause(!!paused);
@@ -123,7 +123,7 @@ export class AppUI{
   if(restored||room.phase!=='BATTLE')this.pauseWaiting=!!room.safePaused;if(room.safePaused||room.simulationFault){this.pauseWaiting=true;this.clearCombatInputs();}
   const host=room.self.role==='host';this.renderer.teacher=host;this.renderer.enabled=room.phase==='BATTLE'&&!this.net.combatSuspended;this.syncCombatState();this.pauseBanner();const musicVisible=host?['LOBBY','QUIZ','DRAFT','BATTLE'].includes(room.phase):room.phase==='LOBBY';show('br-music-controls',musicVisible);$('br-music-controls').classList.toggle('br-music-host',host);document.body.classList.toggle('br-host-music-visible',host&&musicVisible);
   show('br-tk-host-bar',host&&room.phase==='BATTLE'&&room.config.mode==='team-respawn');if(room.phase!=='BATTLE'){show('br-tk-leaderboard',false);captureHud(null);}
-  if(changed){this.classroomBanner.reset();this.original.reset();this.board=null;clearTimeout(this.quizNextTimer);this.quizPending=null;this.boundQuiz='';if(room.phase!=='BATTLE'){this.timeline.reset();this.controls.reset();this.renderer.reset();}}
+  if(changed){this.classroomBanner.reset();this.original.reset();this.board=null;clearTimeout(this.quizNextTimer);this.quizPending=null;this.boundQuiz='';if(room.phase!=='BATTLE'){this.timeline.reset();this.controls.reset();this.renderer.reset();clearDetonationHud();}}
   if(room.phase==='RESULTS'){this.banner.classList.add('br-hidden');this.resultFlow.accept(room);return;}
   if(room.phase==='BATTLE'){if(room.self.participation?.state==='eliminated'){this.resultFlow.eliminated(room.self.participation);return;}this.cameraButton();if(changed)this.renderer.hudInsets=null;if(room.simulationFault)this.receive('error',{code:'SIMULATION_PAUSED'});this.screen('br-student-battle');$('br-live-room').querySelector('[data-room-digits]').textContent=room.code;for(const id of ['br-attack','br-skill','br-joystick'])show(id,!host);return;}
   if(host){this.screen('br-host-room');text('br-room-code',room.code);show('br-host-clock',room.phase==='QUIZ');show('br-host-settings',room.phase==='LOBBY'&&!room.countdown);show('br-start-quiz',room.phase==='LOBBY');$('br-start-quiz').disabled=!!room.countdown||!!this.startPending;show('br-skip-to-draft',room.phase==='QUIZ');show('br-start-battle',room.phase==='DRAFT');

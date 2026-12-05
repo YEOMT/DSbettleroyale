@@ -43,8 +43,8 @@ for(const id of ['039','072'])test(`${id} manual bomb resolves once at current l
  const f=fixture(t,id),{p,q,R,g,place,v}=f;assert.equal(f.cast(),true);const e=g.rw.entities.find(e=>['lob','projectile'].includes(e.kind));assert.ok(e);const cast=p.rw.recast.ctx.castId;
  f.tick(5);place(q,e.pos.x+40,e.pos.y);g.rebuildSpatialGrid();const hp=q.hp;assert.equal(R.recast(p,g,v(1),cast),true);assert.ok(q.hp<hp);const after=q.hp;assert.equal(e.dead,true);assert.equal(R.recast(p,g,v(1),cast),false);f.tick(100);near(q.hp,after);assert.ok(p.cooldown>0);
 });
-test('dynamite retains automatic42tick detonation and dead-owner cleanup is nonexplosive',t=>{
- const f=fixture(t,'039'),{p,q,R,g,place}=f;f.cast();const e=g.rw.entities.find(e=>e.kind==='lob');place(q,e.targetPos.x,e.targetPos.y);g.rebuildSpatialGrid();const hp=q.hp;f.tick(41);near(q.hp,hp);f.tick(1);assert.ok(q.hp<hp);assert.equal(p.rw.recast,null);
+test('dynamite retains42tick flight, rests42ticks, and dead-owner cleanup is nonexplosive',t=>{
+ const f=fixture(t,'039'),{p,q,R,g,place}=f;f.cast();const e=g.rw.entities.find(e=>e.kind==='lob');place(q,e.targetPos.x,e.targetPos.y);g.rebuildSpatialGrid();const hp=q.hp;f.tick(41);near(q.hp,hp);f.tick(1);near(e.pos.x,e.targetPos.x);near(e.height,0);near(q.hp,hp);f.tick(41);near(q.hp,hp);f.tick(1);assert.ok(q.hp<hp);assert.equal(p.rw.recast,null);
  p.cooldown=0;f.cast();const hp2=q.hp;R.cleanup(p,g,'death');f.tick(50);near(q.hp,hp2);
 });
 test('brick exactly120ticks blocks direct/DOT/ring damage, keeps CC and permits walking',t=>{

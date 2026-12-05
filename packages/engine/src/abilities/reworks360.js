@@ -31,23 +31,30 @@ export function applyReworks360(S){
  Object.assign(R.defs['emoji-042'].basic,{comboWindow:240,thirdDamage:1.6,thirdRange:1.35});
  Object.assign(R.defs['emoji-070'].basic,{comboWindow:240,thirdMaxHp:.05,thirdDamageCap:60});
 
- // Keep the existing 42-tick lob and every blast coefficient. Only its trigger
- // and actual detonation origin change on a deliberate matching recast.
+ // Preserve the 42-tick flight and blast coefficients. A landed interval gives
+ // a deliberate second touch a bounded window without another launch event.
  function openBomb(c,e,s){
-  R.openRecast(c,{duration:e.duration+1,cooldownFrames:s.cooldownFrames,handler:()=>{if(!e.dead&&R.validContext(e.ctx)&&e.ctx.ownerLifeSeq===R.life(c.owner))R.end(e,'manual');}});
+  R.openRecast(c,{duration:e.duration+1,cooldownFrames:s.cooldownFrames,handler:()=>{if(!e.dead&&R.validContext(e.ctx)&&e.ctx.owner===c.owner&&e.ctx.castId===c.castId&&e.ctx.ownerLifeSeq===R.life(c.owner))R.end(e,'manual');}});
  }
- skill('emoji-039',{manualDetonation:true},(c,s)=>{
-  const from=copy(c.owner.pos),to=R.groundPoint(c,R.targetPoint(c,s.range),18);
-  const marker=R.marker(c,{pos:to,shape:'circle',radius:s.radius,duration:s.flightFrames,color:s.color});
-  const e=R.entity(c,'lob',{pos:from,targetPos:to,endPos:to,radius:18,height:0,damage:0,cancelOnStun:false,duration:s.flightFrames,color:s.color,emoji:s.emoji,onEnd:(ctx,shot,reason)=>{
+ skill('emoji-039',{manualDetonation:true,landedFrames:42,autoExplodeFrames:84,description:'42틱 비행 후 착지 유지42틱 · 총84틱(1.4초) 후 반경245 폭발30.45 · 중심105 피해49.35 · 벽 차단'},(c,s)=>{
+  const from=copy(c.owner.pos),to=R.groundPoint(c,R.targetPoint(c,s.range),18),duration=s.autoExplodeFrames||s.flightFrames+(s.landedFrames||0);
+  const marker=R.marker(c,{pos:to,shape:'circle',radius:s.radius,duration,color:s.color});
+  const e=R.entity(c,'lob',{pos:from,targetPos:to,endPos:to,radius:18,height:0,damage:0,cancelOnStun:false,duration,color:s.color,emoji:s.emoji,onEnd:(ctx,shot,reason)=>{
    R.end(marker,'completed');if(R.state(ctx.owner).recast?.ctx.castId===ctx.castId)R.closeRecast(ctx.owner,ctx.g,reason);
    if(!['expired','manual'].includes(reason)||shot.detonated360)return;shot.detonated360=true;const pos=copy(reason==='manual'?shot.pos:shot.targetPos);
    R.area(ctx,pos,s.radius,t=>pos.dist(t.pos)<=R.sized(ctx,s.innerRadius)?s.centerDamage:s.damage,{knockback:s.knockback,visual:false});R.confirmedBlast(ctx,pos,s.radius,s.innerRadius,shot.id,s.color);
   }},(ctx,shot)=>{const t=Math.min(1,shot.age/s.flightFrames);shot.pos.x=from.x+(to.x-from.x)*t;shot.pos.y=from.y+(to.y-from.y)*t;shot.height=Math.sin(t*Math.PI)*125;});
   openBomb(c,e,s);
  });
- skill('emoji-072',{manualDetonation:true},(c,s)=>{
-  const e=R.projectile(c,{speed:s.speed,range:s.range,radius:s.radius,damage:0,knockback:0,stun:0,color:s.color,emoji:s.emoji,onEnd:(ctx,shot,reason)=>{
+ skill('emoji-072',{manualDetonation:true,rangeHoldFrames:30,description:'탄산탄1발 · 적·벽 접촉 즉시 폭발 · 사거리 종점에서30틱(0.5초) 유지 후 반경255 폭발 피해계수22 · 넉백25 · 기절 없음'},(c,s)=>{
+  const e=R.projectile(c,{speed:s.speed,range:s.range,radius:s.radius,damage:0,knockback:0,stun:0,color:s.color,emoji:s.emoji,onRange:(ctx,shot)=>{
+   if(!(s.rangeHoldFrames>0))return false;
+   // Retain this shot's identity: parking is not another shot or cast. Walls
+   // and enemies already ended the projectile before this range-only branch.
+   shot.speed=0;shot.tick=null;shot.phase='landed';shot.end=now(ctx.g)+s.rangeHoldFrames;shot.duration=shot.end-shot.start;
+   const recast=R.state(c.owner).recast;if(recast?.ctx.castId===c.castId)recast.end=shot.end+1;
+   return true;
+  },onEnd:(ctx,shot,reason)=>{
    if(R.state(ctx.owner).recast?.ctx.castId===ctx.castId)R.closeRecast(ctx.owner,ctx.g,reason);
    if(!['hit','wall','range','expired','manual'].includes(reason)||shot.detonated360)return;shot.detonated360=true;R.area(ctx,copy(shot.pos),s.blastRadius,s.damage,{knockback:s.knockback});
   }});openBomb(c,e,s);

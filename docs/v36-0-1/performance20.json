@@ -1,0 +1,235 @@
+{
+  "status": "FAIL",
+  "error": "AssertionError [ERR_ASSERTION]: both real students execute one attack and skill",
+  "ms": 25717.571300000003,
+  "environment": {
+    "browser": "msedge",
+    "built": true,
+    "sameMachine": true,
+    "physicalDevices": false,
+    "clientBundle": true
+  },
+  "focus": [
+    "emoji-039",
+    "emoji-072",
+    "emoji-113",
+    "emoji-155",
+    "emoji-156",
+    "emoji-042",
+    "emoji-070",
+    "emoji-094",
+    "emoji-152",
+    "emoji-154",
+    "emoji-157",
+    "emoji-158"
+  ],
+  "inputCheck": [
+    {
+      "alive": true,
+      "x": -321.822448613661,
+      "y": -270,
+      "life": 0,
+      "attack": 1,
+      "skill": 1
+    },
+    {
+      "alive": true,
+      "x": 421.8819347759496,
+      "y": 270,
+      "life": 0,
+      "attack": 1,
+      "skill": 0
+    }
+  ],
+  "elapsedCombatMs": 1316.666666666667,
+  "connected": 20,
+  "paused": true,
+  "overloads": 1,
+  "stepCpu": {
+    "count": 79,
+    "mean": 7.1028556962026625,
+    "p95": 15.497999999999593,
+    "p99": 45.522399999998015,
+    "max": 75.94700000000012
+  },
+  "snapshotCpu": {
+    "count": 17,
+    "mean": 26.97332941176522,
+    "p95": 32.5583000000006,
+    "p99": 32.5583000000006,
+    "max": 50.40390000000116
+  },
+  "snapshotGap": {
+    "count": 17,
+    "mean": 167.95452352941186,
+    "p95": 202.48939999999857,
+    "p99": 202.48939999999857,
+    "max": 1235.250500000002
+  },
+  "inputApply": {
+    "count": 275,
+    "mean": 7.880558545454577,
+    "p95": 24.348500000000058,
+    "p99": 28.115099999999074,
+    "max": 30.261899999997695
+  },
+  "sendCpu": {
+    "count": 17,
+    "mean": 22.167247058823918,
+    "p95": 34.83139999999912,
+    "p99": 34.83139999999912,
+    "max": 39.11139999999796
+  },
+  "pumpCpu": {
+    "count": 17,
+    "mean": 84.03519411764694,
+    "p95": 146.3823999999986,
+    "p99": 146.3823999999986,
+    "max": 164.40329999999813
+  },
+  "memory": {
+    "rss": 88694784,
+    "heapTotal": 29396992,
+    "heapUsed": 22653688,
+    "external": 9426534,
+    "arrayBuffers": 2214462
+  },
+  "eventLoop": {
+    "p95": 17.727487,
+    "p99": 83.296255,
+    "max": 387.448831
+  },
+  "gc": {
+    "count": 41,
+    "mean": 3.5835878046729217,
+    "p95": 7.869999997317791,
+    "p99": 12.585799999535084,
+    "max": 20.94429999962449,
+    "p50": 2.3176999986171722,
+    "sampleCount": 41,
+    "scope": "entire-window"
+  },
+  "debtMs": 415.5991333333297,
+  "cpu": {
+    "scope": "whole process startup incl build/wait/lobby; not steady combat",
+    "windowMs": 25232.8128,
+    "totalMs": 1781,
+    "msPerSecond": 70.582697779932
+  },
+  "sentBytes": 11817170,
+  "queueBytes": 0,
+  "bufferBytes": 0,
+  "objects": {
+    "projectiles": 1,
+    "particles": 0,
+    "zones": 0,
+    "turrets": 0,
+    "texts": 0,
+    "swings": 0,
+    "walls": 45,
+    "smokes": 10,
+    "signatures": 0,
+    "rings": 0
+  },
+  "screens": [
+    {
+      "draw": {
+        "count": 145,
+        "p95": 7.800000000745058,
+        "p99": 16.5,
+        "max": 888.1000000014901
+      },
+      "gap": {
+        "count": 144,
+        "p95": 17.5,
+        "p99": 70.40000000223517,
+        "max": 916
+      },
+      "heap": 38493967,
+      "connected": true,
+      "phase": "BATTLE",
+      "backend": "pixi",
+      "error": null,
+      "resources": {
+        "sprites": 90,
+        "textures": 53,
+        "labels": 6,
+        "samples": 1,
+        "effects": 0,
+        "history": 0,
+        "poses": 0
+      },
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "draw": {
+        "count": 149,
+        "p95": 14.5,
+        "p99": 52.69999999925494,
+        "max": 558.1000000014901
+      },
+      "gap": {
+        "count": 148,
+        "p95": 33.899999998509884,
+        "p99": 83.5,
+        "max": 574.6999999992549
+      },
+      "heap": 91619602,
+      "connected": true,
+      "phase": "BATTLE",
+      "backend": "pixi",
+      "error": null,
+      "resources": {
+        "sprites": 108,
+        "textures": 70,
+        "labels": 1,
+        "samples": 1,
+        "effects": 0,
+        "history": 0,
+        "poses": 0
+      },
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    },
+    {
+      "draw": {
+        "count": 143,
+        "p95": 15.699999999254942,
+        "p99": 65,
+        "max": 587
+      },
+      "gap": {
+        "count": 142,
+        "p95": 33.79999999701977,
+        "p99": 112.20000000298023,
+        "max": 631.7000000029802
+      },
+      "heap": 63760069,
+      "connected": true,
+      "phase": "BATTLE",
+      "backend": "pixi",
+      "error": null,
+      "resources": {
+        "sprites": 107,
+        "textures": 69,
+        "labels": 1,
+        "samples": 1,
+        "effects": 0,
+        "history": 0,
+        "poses": 0
+      },
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)"
+    }
+  ],
+  "errors": [],
+  "sourceHash": "70431b81414a2edfd272e70942bc734413a5d0dfa9243eb48adcdfdb0ec6a9c5",
+  "currentSourceHash": "70431b81414a2edfd272e70942bc734413a5d0dfa9243eb48adcdfdb0ec6a9c5",
+  "plannedSample": "NOT_REACHED",
+  "rematch": "NOT_REACHED",
+  "pair": {
+    "protocolVersion": 33,
+    "contentHash": "a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84",
+    "engineRevision": "v36.0-authority-1-legends",
+    "buildId": "v33-70431b81414a2edf",
+    "sourceHash": "70431b81414a2edfd272e70942bc734413a5d0dfa9243eb48adcdfdb0ec6a9c5"
+  }
+}

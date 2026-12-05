@@ -1,5 +1,5 @@
 // Generated from current authority runtime by npm run content:generate; legacy baseline remains immutable.
-export const contentHash="35bf2874e1ab0b3d8659b375122e2daa19c645c2fd6c1ed8c3c8b8f7dd6ebec0";
+export const contentHash="a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84";
 export const manifest={
   "roster": [
     {
@@ -4585,9 +4585,9 @@ export const manifest={
         "category": "원거리형",
         "concept": "착지 지점을 예고한 폭탄으로 중앙 명중을 노린다",
         "basicSummary": "작은 폭탄",
-        "skillSummary": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "skillSummary": "42틱 비행 후 착지 유지42틱 · 총84틱(1.4초) 후 반경245 폭발30.45 · 중심105 피해49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "skillLabel": "다이너마이트",
-        "skillDesc": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭"
+        "skillDesc": "42틱 비행 후 착지 유지42틱 · 총84틱(1.4초) 후 반경245 폭발30.45 · 중심105 피해49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭"
       },
       "maxHp": 353.51,
       "radius": 34.2,
@@ -4661,7 +4661,7 @@ export const manifest={
           "utility": false,
           "signatureRange": true
         },
-        "description": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "description": "42틱 비행 후 착지 유지42틱 · 총84틱(1.4초) 후 반경245 폭발30.45 · 중심105 피해49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "strength": "넓은 지점 폭격",
         "success": "느린 착탄을 예측해 조준",
         "failure": "피할 수 있는 긴 비행 시간",
@@ -4687,7 +4687,9 @@ export const manifest={
         "durationFrames": 42,
         "intervalFrames": 0,
         "stunFrames": 0,
-        "manualDetonation": true
+        "manualDetonation": true,
+        "landedFrames": 42,
+        "autoExplodeFrames": 84
       },
       "timing": {
         "cooldown": 660
@@ -5547,7 +5549,7 @@ export const manifest={
         "category": "원거리형",
         "concept": "넓은 탄산 폭발로 적을 밀어내 거리를 확보한다",
         "basicSummary": "탄산컵",
-        "skillSummary": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "skillSummary": "탄산탄1발 · 적·벽 접촉 즉시 폭발 · 사거리 종점에서30틱(0.5초) 유지 후 반경255 폭발 피해계수22 · 넉백25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "projEmoji": "🥤",
         "pCount": 3,
         "pSize": 17,
@@ -5559,7 +5561,7 @@ export const manifest={
         "pTrail": "#38bdf8",
         "pImpact": "#e0f2fe",
         "skillLabel": "탄산 폭탄",
-        "skillDesc": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭"
+        "skillDesc": "탄산탄1발 · 적·벽 접촉 즉시 폭발 · 사거리 종점에서30틱(0.5초) 유지 후 반경255 폭발 피해계수22 · 넉백25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭"
       },
       "maxHp": 274.27500000000003,
       "radius": 38,
@@ -5631,7 +5633,7 @@ export const manifest={
           "duration": false,
           "utility": false
         },
-        "description": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "description": "탄산탄1발 · 적·벽 접촉 즉시 폭발 · 사거리 종점에서30틱(0.5초) 유지 후 반경255 폭발 피해계수22 · 넉백25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "strength": "넓은 범위의 거리 확보",
         "success": "적이 가까이 모인 곳에 폭발",
         "failure": "낮은 폭발 피해",
@@ -5656,7 +5658,8 @@ export const manifest={
         "durationFrames": 0,
         "intervalFrames": 0,
         "stunFrames": 0,
-        "manualDetonation": true
+        "manualDetonation": true,
+        "rangeHoldFrames": 30
       },
       "timing": {
         "cooldown": 540
@@ -14403,7 +14406,7 @@ export const manifest={
           "utility": false,
           "signatureRange": true
         },
-        "description": "42틱 비행 후 반경 245 폭발 30.45 · 중심 105 피해 49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "description": "42틱 비행 후 착지 유지42틱 · 총84틱(1.4초) 후 반경245 폭발30.45 · 중심105 피해49.35 · 벽 차단 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "strength": "넓은 지점 폭격",
         "success": "느린 착탄을 예측해 조준",
         "failure": "피할 수 있는 긴 비행 시간",
@@ -14429,7 +14432,9 @@ export const manifest={
         "durationFrames": 42,
         "intervalFrames": 0,
         "stunFrames": 0,
-        "manualDetonation": true
+        "manualDetonation": true,
+        "landedFrames": 42,
+        "autoExplodeFrames": 84
       },
       "stats": {},
       "basicSummary": "작은 폭탄",
@@ -14904,7 +14909,7 @@ export const manifest={
           "duration": false,
           "utility": false
         },
-        "description": "탄산탄 1발 · 접촉/종점 반경 255 폭발 피해 계수 22 · 넉백 25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
+        "description": "탄산탄1발 · 적·벽 접촉 즉시 폭발 · 사거리 종점에서30틱(0.5초) 유지 후 반경255 폭발 피해계수22 · 넉백25 · 기절 없음 · 재입력 시 현재 위치에서 한 번 즉시 기폭",
         "strength": "넓은 범위의 거리 확보",
         "success": "적이 가까이 모인 곳에 폭발",
         "failure": "낮은 폭발 피해",
@@ -14929,7 +14934,8 @@ export const manifest={
         "durationFrames": 0,
         "intervalFrames": 0,
         "stunFrames": 0,
-        "manualDetonation": true
+        "manualDetonation": true,
+        "rangeHoldFrames": 30
       },
       "stats": {},
       "basicSummary": "탄산컵",

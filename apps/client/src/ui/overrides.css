@@ -33,6 +33,9 @@ body.br-capture-host #br-focus-toggle:disabled{display:inline-block;cursor:defau
 #br-attack[data-feedback="queued"],#br-skill[data-feedback="queued"]{outline:2px solid #cbd5e1;outline-offset:3px}
 #br-attack[data-feedback="executed"],#br-skill[data-feedback="executed"]{outline:3px solid #a5f3fc;outline-offset:3px}
 #br-attack[data-feedback="rejected"],#br-skill[data-feedback="rejected"],#br-attack[data-feedback="cancelled"],#br-skill[data-feedback="cancelled"]{outline:2px dashed #fbbf24;outline-offset:3px}
+#br-skill[data-detonation="ready"]{--br-ring-color:#fb923c;border-color:#fed7aa}
+#br-skill[data-detonation="ready"] #br-skill-cd{color:#fff7ed;text-shadow:0 1px 3px #7c2d12;font-weight:900}
+#br-skill[data-detonation="countdown"] #br-skill-label{color:#fde68a}
 /* Static post-combat cards do not keep a hidden battle canvas running. */
 .br-post-battle{max-width:720px;margin:auto;padding:32px 20px;text-align:center;overflow-wrap:anywhere}
 .br-personal-card{margin:16px auto;padding:20px;border:1px solid #475569;border-radius:18px;background:#111c30;overflow-wrap:anywhere}
