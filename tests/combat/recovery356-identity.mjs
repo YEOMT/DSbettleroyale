@@ -14,7 +14,18 @@ try{
  report.wallContacts=[];const emitFx=g.emitStudentFx;
  g.emitStudentFx=function(kind,pos,options){if(options?.style==='heavy-wall')report.wallContacts.push({kind,pos:{x:pos.x,y:pos.y},...options,authority:authorityEvidence()});return emitFx.apply(this,arguments);};
  for(const page of pages)await page.evaluate(async()=>{
-  window.m=await import('/src/main.js');window.observed={events:[],frames:[],sounds:[],poses:[]};
+  window.m=await import('/src/main.js');window.observed={events:[],frames:[],sounds:[],poses:[],trace:[]};
+  const r=m.renderer,accept=r.poses.accept.bind(r.poses),drawView=r.draw.bind(r);
+  r.poses.accept=(event,...rest)=>{
+   accept(event,...rest);
+   const d=event.data,pose=d?.style==='heavy-wall'?r.poses.walls.get(d.targetId):r.poses.active.get(d?.sourceId||d?.owner);
+   if(pose?.tick===event.serverTick)observed.trace.push({accepted:performance.now(),channel:pose.family,tick:event.serverTick,life:pose.life});
+   if(observed.trace.length>120)observed.trace.shift();
+  };
+  r.draw=(v,t)=>{
+   const index=observed.poses.length,start=performance.now();drawView(v,t);
+   for(const pose of observed.poses.slice(index)){pose.renderTick=v.renderTick;pose.drawStart=start;pose.submitted=performance.now();}
+  };
   m.net.addEventListener('event',e=>{observed.events.push({...e.detail,observedAt:performance.now(),pendingSound:m.controls.sounds.get('skill')||null});if(observed.events.length>800)observed.events.shift();});
   const draw=m.renderer.draw.bind(m.renderer);m.renderer.draw=(view,t)=>{observed.frames.push({tick:view.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,shots:view.shots.map(q=>({id:q.id,owner:q.owner,radius:q.radius,style:q.style,color:q.color,returned:q.returned,crit:q.crit,giant:q.giant})),fx:view.effects.map(f=>({style:f.style,kind:f.kind,terminal:f.terminal}))});if(observed.frames.length>160)observed.frames.shift();return draw(view,t);};
   const sample=m.renderer.poses.sample.bind(m.renderer.poses);m.renderer.poses.sample=(actor,zoom,...args)=>{
@@ -44,7 +55,7 @@ try{
    const ability=w.EMOJI_DB.find(a=>a.id===(i===0?id:op)),pid=p.remoteId,life=p.lifeSeq+1;
    Object.assign(p,new w.Participant(i+1,'Synthetic '+i,ability,v(i*400),0),{remoteId:pid,sessionId:pid,lifeSeq:life,abilityId:ability.id,humanControlled:true,connected:true,applyPlayerInput:w.brApplyPlayerInput,aimProfileKey:null,rw:null,cooldown:0,basicCooldown:0,spawnProtectionUntilFrame:0,hp:10000,maxHp:10000});w.brInitRun(p);w.session.inputs[pid]={};
   }
-  g.rebuildSpatialGrid();h.staticState();await ticks(6);for(const page of pages){await page.waitForFunction(()=>m.timeline.samples.length>0);await page.evaluate(()=>{observed.events=[];observed.frames=[];observed.sounds=[];observed.poses=[];});}
+  g.rebuildSpatialGrid();h.staticState();await ticks(6);for(const page of pages){await page.waitForFunction(()=>m.timeline.samples.length>0);await page.evaluate(()=>{observed.events=[];observed.frames=[];observed.sounds=[];observed.poses=[];observed.trace=[];});}
  }
  async function fire(kind='skill'){
   await h.student.waitForFunction(k=>m.controls.state(k).canFire,kind);await h.student.locator('#br-'+kind).click();
@@ -54,7 +65,13 @@ try{
  async function checkPoses(name,predicate){
   const rows=await records();for(const row of rows)assert.ok(row.poses.some(predicate),name+' on attacker/opponent/host');
   for(const row of rows)for(const p of row.poses){assert.ok(Number.isFinite(p.x+p.y+p.rotation+p.squash));assert.ok(Math.abs(p.rotation)<=.4);}
-  report.rows.push({name,status:'PASS',samples:rows.map(r=>r.poses.length)});return rows;
+  const timings=rows.map(r=>{
+   const pose=r.poses.find(predicate);
+   assert.ok(pose.submitted>=pose.at&&pose.at>=pose.drawStart,name+' within a completed render');
+   return {events:r.events.filter(e=>e.type==='FX'||e.type==='SHOT_SPAWN').map(e=>[e.serverTick,e.observedAt]),accepted:r.trace,
+    renderTick:pose.renderTick,drawStart:pose.drawStart,sampled:pose.at,submitted:pose.submitted};
+  });
+  report.rows.push({name,status:'PASS',samples:rows.map(r=>r.poses.length),timings});return rows;
  }
  await reset('emoji-025');await fire('attack');await ticks(6);
  await checkPoses('heavy MISS: attack body without victim hurt',p=>p.id===ps[0].remoteId&&p.attack==='heavy');
@@ -99,5 +116,5 @@ try{
  assert.deepEqual(await h.student.evaluate(()=>['active','hurts','walls'].map(k=>m.renderer.poses[k].size)),[0,0,0]);
  await h.command('END');await h.command('REMATCH');for(const page of pages){await page.waitForFunction(()=>m.ui.room.phase==='LOBBY');assert.deepEqual(await page.evaluate(()=>['active','hurts','walls','contacts'].map(k=>m.renderer.poses[k].size)),[0,0,0,0]);}
  assert.deepEqual(h.errors,[]);report.rows.push({name:'reconnect/rematch clears attack, hurt and wall lifetimes',status:'PASS'});report.status='PASS';
-}catch(error){report.error=error.stack;report.authorityFailure=authorityEvidence();report.observed=await Promise.all(h.browser.contexts().flatMap(c=>c.pages()).map(p=>p.evaluate(()=>({poses:window.observed?.poses.slice(-25),events:window.observed?.events.slice(-15)})).catch(()=>null)));throw error;}
+}catch(error){report.error=error.stack;report.authorityFailure=authorityEvidence();report.observed=await Promise.all(h.browser.contexts().flatMap(c=>c.pages()).map(p=>p.evaluate(()=>({poses:window.observed?.poses.slice(-25),events:window.observed?.events.slice(-15),trace:window.observed?.trace.slice(-25),frames:window.observed?.frames.slice(-25)})).catch(()=>null)));throw error;}
 finally{report.ms=performance.now()-start;report.errors=h.errors;fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2));await h.close();console.log(JSON.stringify({status:report.status,ms:report.ms,rows:report.rows.length,dir}));}

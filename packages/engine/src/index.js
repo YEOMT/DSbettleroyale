@@ -1,4 +1,5 @@
 import {initEscape,updateEscape} from './world/escape.js';
+import {hasGauntlet, clearGauntlet, gauntletState} from './combat/gauntlet.js';
 import {activeSupply} from './farm/combat-supplies.js';
 import {visualProfiles} from './presentation.js';
 import {installRules} from './registry.js';
@@ -8,15 +9,15 @@ import {captureDeathSummary,getParticipation} from './world/participation.js';
 export {getParticipation,isPermanentlyEliminated} from './world/participation.js';
 export {contentHash};
 export const FIXED_DT_MS=1000/60;
-export const ENGINE_REVISION='v36.0-authority-1-legends';
+export const ENGINE_REVISION='v36.2-authority-gauntlet';
 
-export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapIndex=-1,drawRule='normal',seed='1',matchId='local:1',eventSink=()=>{},quizBank=manifest.questions}={}){
+export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapIndex=-1,drawRule='normal',gauntletEnabled=true,seed='1',matchId='local:1',eventSink=()=>{},quizBank=manifest.questions}={}){
  if(!validDrawRule(drawRule))throw Error('INVALID_DRAW_RULE');
  const room={matchId,timeMs:0,idSequence:0,events:[],disposed:false,now(){return this.timeMs;},random:null,
   trace(type,data){eventSink({type:'TRACE',name:type,serverTick:this.game?.frame||0,data});},
   finish(winner,options){this.finished=true;this.finishOptions=options;},
   session:{active:true,role:'host',backend:'authority',inputs:{},players:{},roomCode:matchId,
-   roomMeta:{mode:mode==='team'?'team-elim':mode,teamCount,matchSeconds,mapIndex,drawRule,seed,matchRound:1,battleStartedAt:0,quizBank},
+   roomMeta:{mode:mode==='team'?'team-elim':mode,teamCount,matchSeconds,mapIndex,drawRule,gauntletEnabled,seed,matchRound:1,battleStartedAt:0,quizBank},
    isRespawnMode(){return ['team-capture','team-respawn'].includes(this.roomMeta.mode);},
    playerConnected:p=>p?.connected!==false}};
  installRules(room);
@@ -74,6 +75,15 @@ export function applyCommand(world,command){
   const list=world.actionPending.get(p.remoteId)||[];if(list.length>=8)return {accepted:false,reason:'ACTION_QUEUE_FULL'};
   const key=command.kind==='attack'?'receivedAttackSeq':'receivedSkillSeq';
   if(command.seq<=Math.max(p[key]||0,p[command.kind==='attack'?'lastRemoteAttack':'lastRemoteSkill']||0))return {accepted:false,reason:'OLD_ACTION'};
+  if(command.kind==='attack'&&command.gauntlet!==undefined&&command.gauntlet!==hasGauntlet(p,world.game.frame)){
+   p.receivedAttackSeq=p.lastRemoteAttack=p.resolvedAttackSeq=command.seq;
+   return {accepted:false,reason:'WEAPON_CHANGED'};
+  }
+  if(command.kind==='skill' && hasGauntlet(p,world.game.frame)){
+   // Consume the sequence even on rejection so a held release or retry cannot cast after expiry.
+   p.receivedSkillSeq=p.lastRemoteSkill=p.resolvedSkillSeq=command.seq;
+   return {accepted:false,reason:'GAUNTLET_LOCKED'};
+  }
   p[key]=command.seq;list.push(command);world.actionPending.set(p.remoteId,list);return {accepted:true};
  }
  if(command.type==='AUGMENT_CHOOSE'){const before=world.brRunMeasured(p,p.run.mods),accepted=world.brChooseRun(p,command.offerId,command.augmentId);return {accepted,...(accepted?{notice:world.brRunNoticeText(command.augmentId,p.run.paths[command.augmentId],before,world.brRunMeasured(p,p.run.mods))}:{})};}
@@ -105,8 +115,9 @@ export function stepWorld(world,dt=FIXED_DT_MS){
    Object.assign(prior,{dx:input.move.x,dy:input.move.y,ax:input.aim.x,ay:input.aim.y,ap:input.aimPower??1,seq:input.seq,clientTick:input.clientTick,
     aspect:input.aspect??prior.aspect??1,matchKey:world.matchId,life:p.lifeSeq,sessionId:p.sessionId,_receivedAt:world.timeMs});
    p.lastAppliedSeq=input.seq;p.lastAppliedClientTick=input.clientTick;p.inputAppliedAt=world.game.frame+1;p.heldTicks=0;world.onInputApplied?.(input);
-   prior.skillHeld=input.skillHeld===true;
-   if(input.steer){prior.steerSeq=input.seq;prior.steer={kind:'steer',seq:input.seq,life:p.lifeSeq,castId:input.steer.castId,ax:input.aim.x,ay:input.aim.y};}
+   const locked=hasGauntlet(p,world.game.frame);
+   prior.skillHeld=!locked&&input.skillHeld===true;
+   if(!locked&&input.steer){prior.steerSeq=input.seq;prior.steer={kind:'steer',seq:input.seq,life:p.lifeSeq,castId:input.steer.castId,ax:input.aim.x,ay:input.aim.y};}
    world.inputPending.delete(p.remoteId);
   }else p.heldTicks=(p.heldTicks||0)+1;
   if(world.timeMs-(world.lastInputAt.get(p.remoteId)??-Infinity)>=250){prior.dx=0;prior.dy=0;prior.skillHeld=false;prior._receivedAt=-Infinity;p.inputNeutral=true;}else p.inputNeutral=false;
@@ -120,13 +131,16 @@ export function stepWorld(world,dt=FIXED_DT_MS){
   }
   if(action&&action.lifeSeq===p.lifeSeq&&p.alive){
    const kind=action.kind,seq=action.seq;
-   if(action.skillPhase){
+   if(kind==='skill'&&hasGauntlet(p,world.game.frame)){
+    p.lastRemoteSkill=p.resolvedSkillSeq=seq;
+   }else if(action.skillPhase){
     world.session.inputs[p.remoteId]=prior;
     world.BRRework.heldSkill?.(p,world.game,action.skillPhase,new world.Vec2(action.aim.x,action.aim.y),{seq,power:action.aimPower??1,castId:action.castId});
     p.lastRemoteSkill=seq;
    }else{
    prior.matchKey=world.matchId;prior.life=p.lifeSeq;prior.sessionId=p.sessionId;prior._receivedAt=world.timeMs;
    prior[kind+'Seq']=seq;prior[kind]={seq,life:p.lifeSeq,kind:action.castId?'recast':'cast',castId:action.castId||'',ax:action.aim.x,ay:action.aim.y,rax:action.rawAim?.x,ray:action.rawAim?.y,assist:action.assist,ap:action.aimPower??1};
+   if(kind==='attack'&&hasGauntlet(p,world.game.frame))prior.attack.gauntletAt=world.game.frame;
    }
   }
   world.session.inputs[p.remoteId]=prior;
@@ -140,6 +154,13 @@ export function stepWorld(world,dt=FIXED_DT_MS){
  }
  if(world.game.capture?.finalized)world.finished=true;
  if(world.game.isGameOver)world.finished=true;
+ if(world.finished)finishGauntlets(world);
+}
+export function finishGauntlets(world){
+ const g=world.game;
+ if(!g.soloSupplies)return;
+ if(g.combatSupply?.kind==='gauntlet'){g.combatSupply=null;world.brFarm.changed(g);}
+ for(const p of g.participants)if(p.combatBuff?.kind==='gauntlet')clearGauntlet(world,g,p);
 }
 function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,p);const row={id:p.remoteId,name:p.name,abilityId:p.ability.id,emoji:p.ability.e,tier:p.ability.t,team:p.team,humanControlled:!!p.humanControlled,clone:!!p.isClone,
  visual:{id:p.id,flashUntilFrame:p.flashUntilFrame||0,supportPulseFrames:p.supportPulseFrames||0,supportPulseKind:p.supportPulseKind||'',teamGuardFrames:p.teamGuardFrames||0,frenzyFrames:p.frenzyFrames||0},
@@ -152,6 +173,12 @@ function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,
  if (p.combatBuff) {
   const buff = activeSupply(p, world.game.frame);
   if (buff) { row.supply=buff.kind; row.supplyEnd=buff.end; }
+  const glove=gauntletState(p,world.game.frame);
+  if(glove){
+   row.gauntlet=glove;
+   if(glove.phase!=='idle')row.phaseWalls=false;
+   if(glove.phase==='dash'&&!frozen)row.dash={dx:glove.dx,dy:glove.dy,speed:33,remaining:33*Math.max(0,glove.phaseEnd-world.game.frame)};
+  }
  }
  return row;}
 export function getPrivateSelfState(world,id,preparedActor,restore=false){
@@ -195,10 +222,19 @@ export function getVisibleState(world,id,interest,prepared=getTeacherState(world
  });
  const ids=new Set(visible.map(p=>p.remoteId)),farm={...prepared.farm};
  for(const key of ['b','x'])if(Array.isArray(farm[key]))farm[key]=farm[key].filter(row=>world.brViewContains(bounds,row[1],row[2],120));
- const {hostEffects,...publicState}=prepared;
+ const {hostEffects, ...publicState}=prepared;
+ const notices=prepared.announcements;
+ const hidden=e=>e.supply==='gauntlet'&&e.playerId&&!ids.has(e.playerId);
+ if(notices?.events.some(hidden)){
+  publicState.announcements={seq:notices.seq,events:notices.events.map(e=>{
+   if(!hidden(e))return e;
+   const {playerId,...publicEvent}=e;
+   return publicEvent;
+  })};
+ }
  return {...publicState,turrets:(prepared.turrets||[]).filter(t=>world.brViewContains(bounds,t.x,t.y,32)),actors:prepared.actors.filter(p=>ids.has(p.id)),shots,farm,self:getPrivateSelfState(world,id,prepared.actors.find(a=>a.id===id))};
 }
 export function exportResult(world){
  return {...world.brBuildResults(),matchId:world.matchId};
 }
-export function destroyWorld(world){if(world.disposed)return;if(world.game.soloSupplies){for(const p of world.game.participants)p.combatBuff=null;world.game.soloSupplies=null;world.game.combatSupply=null;world.game.supplyDrop=null;}world.BRRework.clearWorld(world.game,'destroy');world.brFarm.dispose(world.game);world.game.participants.length=0;world.byId.clear();world.inputPending.clear();world.actionPending.clear();world.session.inputs={};world.session.players={};world.lastInputAt.clear();world.onInputApplied=null;world.eventSink=null;world.entitySpawn=null;world.entityEnd=null;world.events.length=0;for(const key of ['projectiles','zones','turrets','particles','rings','texts','signatureEffects'])if(Array.isArray(world.game[key]))world.game[key].length=0;world.publishTurn=null;world.publishEscape=null;world.game.awakenedPlayers?.clear();world.game.classroomAnnouncements=null;world.game.escape=null;world.game.escapeMap=null;world.game.escapeBlocks=null;world.disposed=true;}
+export function destroyWorld(world){if(world.disposed)return;finishGauntlets(world);if(world.game.soloSupplies){for(const p of world.game.participants)p.combatBuff=null;world.game.soloSupplies=null;world.game.combatSupply=null;world.game.supplyDrop=null;}world.BRRework.clearWorld(world.game,'destroy');world.brFarm.dispose(world.game);world.game.participants.length=0;world.byId.clear();world.inputPending.clear();world.actionPending.clear();world.session.inputs={};world.session.players={};world.lastInputAt.clear();world.onInputApplied=null;world.eventSink=null;world.entitySpawn=null;world.entityEnd=null;world.events.length=0;for(const key of ['projectiles','zones','turrets','particles','rings','texts','signatureEffects'])if(Array.isArray(world.game[key]))world.game[key].length=0;world.publishTurn=null;world.publishEscape=null;world.game.awakenedPlayers?.clear();world.game.classroomAnnouncements=null;world.game.escape=null;world.game.escapeMap=null;world.game.escapeBlocks=null;world.disposed=true;}

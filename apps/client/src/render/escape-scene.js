@@ -1,10 +1,11 @@
 import {Graphics} from 'pixi.js';
 // Reuse renderer text/sprite caches; six landmarks and a single tiny minimap.
-import {supplyTypes} from './supplies.js';
+import {gloveSource,supplyTypes} from './supplies.js';
+import {fieldColors} from './field-art.js';
 import {mirrorMiniState,drawMiniMirrors} from './roster10-scene.js';
 export function clearPortalArt(r){
  if(r.portalRoute?.graphic&&!r.portalRoute.graphic.destroyed)r.portalRoute.graphic.destroy();
- r.portalRoute=null;r.portalEmblems=null;
+ r.portalRoute=null;r.portalEmblems=null;r.gloveSource=null;
 }
 function portalRoute(r,a,b,sparse){
  const length=Math.hypot(b.x-a.x,b.y-a.y),dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
@@ -64,16 +65,26 @@ export function escapeScene(r,p,view,map,zoom){
  }
  if(!r.escapeMini){const c=document.createElement('canvas');c.width=c.height=112;c.className='br-escape-map';c.setAttribute('aria-label','A에서 B로 단방향 포탈과 가속 발판 지도');r.canvas.parentElement.append(c);r.escapeMini=c;}
  const scale=48/map.worldRadius, xp=view.farm?.s, combat=view.farm?.c;
- const mirrors=mirrorMiniState(r),key=s.revision+':'+Math.round((view.self?.x||0)*scale)+':'+Math.round((view.self?.y||0)*scale)+mirrors.key;
+ const theme=r.staticFloor.field?.theme??-1;
+ const mirrors=mirrorMiniState(r),key=theme+':'+s.revision+':'+Math.round((view.self?.x||0)*scale)+':'+Math.round((view.self?.y||0)*scale)+mirrors.key;
  if(r.escapeMiniKey===key&&sameDrop(r.escapeMini.xp,xp)&&sameDrop(r.escapeMini.combat,combat))return;
  r.escapeMiniKey=key;r.escapeMini.xp=xp;r.escapeMini.combat=combat;
- const c=r.escapeMini.getContext('2d'),size=112;r.escapeMini.hidden=false;c.clearRect(0,0,size,size);c.fillStyle='#07101de0';c.fillRect(0,0,size,size);c.strokeStyle='#64748b';c.beginPath();c.arc(56,56,49,0,Math.PI*2);c.stroke();
+ const colors=theme>=0?fieldColors(map):null,glove=combat?.[3]==='gauntlet';
+ if(r.escapeMini.glove!==glove){
+  r.escapeMini.glove=glove;
+  r.escapeMini.height=glove?130:112;
+  r.escapeMini.setAttribute('aria-label','A에서 B로 단방향 포탈과 가속 발판 지도'+(glove?' · '+supplyTypes.gauntlet.name:''));
+ }
+ const c=r.escapeMini.getContext('2d'),size=112;r.escapeMini.hidden=false;c.clearRect(0,0,size,r.escapeMini.height);c.fillStyle=colors?.[0]||'#07101de0';c.fillRect(0,0,size,r.escapeMini.height);c.strokeStyle=colors?.[2]||'#64748b';c.beginPath();c.arc(56,56,49,0,Math.PI*2);c.stroke();
  const a=points[0],b=points[1],mx=56+(a.x+b.x)*scale/2,my=56+(a.y+b.y)*scale/2;
  c.strokeStyle=dim?'#64748b':'#67e8f9';c.beginPath();c.moveTo(56+a.x*scale,56+a.y*scale);c.lineTo(56+b.x*scale,56+b.y*scale);
  c.moveTo(mx-dx*4-dy*3,my-dy*4+dx*3);c.lineTo(mx,my);c.lineTo(mx-dx*4+dy*3,my-dy*4-dx*3);c.stroke();
  c.font='bold 11px sans-serif';c.textAlign='center';for(let i=0;i<6;i++){const q=points[i],ready=i<2?!s.blocked&&!s.nextReadyAt:!s.pads[i-2];c.fillStyle=ready?(i===0?'#22d3ee':i===1?'#c084fc':'#a3e635'):'#94a3b8';c.fillText(i===0?'A':i===1?'B':'↑',56+q.x*scale,60+q.y*scale);}
  drawMiniMirrors(c,mirrors.rows,x=>56+x*scale,y=>56+y*scale);
  if(xp)c.fillText('📦',56+xp[0]*scale,60+xp[1]*scale);
- if(combat)c.fillText(supplyTypes[combat[3]].icon,56+combat[0]*scale,60+combat[1]*scale);
+ if(glove){
+  c.drawImage(gloveSource(r),48+combat[0]*scale,48+combat[1]*scale,16,16);
+  c.fillStyle=supplyTypes.gauntlet.color;c.font='bold 13px sans-serif';c.fillText(supplyTypes.gauntlet.name,56,124,108);
+ }else if(combat)c.fillText(supplyTypes[combat[3]].icon,56+combat[0]*scale,60+combat[1]*scale);
  if(view.self){c.fillStyle='#fff';c.beginPath();c.arc(56+view.self.x*scale,56+view.self.y*scale,2.5,0,Math.PI*2);c.fill();}
 }

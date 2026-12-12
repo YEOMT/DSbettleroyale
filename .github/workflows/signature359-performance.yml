@@ -20,23 +20,30 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
+      SIGNATURE_PAIR: history
     timeout-minutes: 15
     container: mcr.microsoft.com/playwright:v1.56.1-noble
-    strategy:
+    strategy: &scenarios
       fail-fast: false
       matrix:
         include:
           - {renderer: canvas, quality: low, players: 20}
           - {renderer: pixi, quality: balanced, players: 20}
           - {renderer: pixi, quality: high, players: 30}
-    steps:
+    steps: &measure
       - uses: actions/checkout@v4
-        with: {fetch-depth: 0}
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with: {node-version-file: .nvmrc, cache: npm}
       - run: npm ci
-      - run: npm run build
-      - run: node tools/ci/signature359-pair.mjs ${{ matrix.renderer }} ${{ matrix.quality }}
+      # History builds both archives. Upgrade builds the PR head here and
+      # the exact main archive in the same runner as the PR measurement.
+      - if: env.SIGNATURE_PAIR == 'upgrade'
+        run: npm run build
+      - run: node tools/ci/signature359-pair.mjs ${{ matrix.renderer }} ${{ matrix.quality }} ${{ env.SIGNATURE_PAIR }}
         env:
           POLISH_PLAYERS: ${{ matrix.players }}
           POLISH_ROUNDS: '5'
@@ -48,9 +55,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: signature359-performance-${{ matrix.renderer }}-${{ matrix.players }}-${{ github.sha }}
+          name: signature359-performance-${{ env.SIGNATURE_PAIR }}-${{ matrix.renderer }}-${{ matrix.players }}-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             artifacts/v35-9/*/comparison.json
             artifacts/v35-9/*/*.log
             artifacts/v35-9/*/live-*/
           retention-days: 30
+  upgrade:
+    runs-on: ubuntu-24.04
+    env:
+      PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
+      SIGNATURE_PAIR: upgrade
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy: *scenarios
+    steps: *measure

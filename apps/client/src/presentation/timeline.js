@@ -36,7 +36,8 @@ export class Timeline{
     const previous=this.displayOffset(now),x=previous.x+before.x-corrected.x,y=previous.y+before.y-corrected.y;
     // The server already moved the attacker. Show its melee step on this ACK.
     const step=s.self.visualProfiles?.attack?.step>0&&s.self.actions?.firedAttack>before.actions?.firedAttack;
-    this.offset=!step&&distance<50&&Math.hypot(x,y)<50?{x,y}:{x:0,y:0};
+    const punch=s.self.gauntlet?.start||before.gauntlet?.start;
+    this.offset=!punch&&!step&&distance<50&&Math.hypot(x,y)<50?{x,y}:{x:0,y:0};
     this.correctedAt=now;}
    for(const [key,q]of this.pendingInputs){const resolved=s.self.actions?.[q.kind]||0,fired=s.self.actions?.[q.kind==='attack'?'firedAttack':'firedSkill']||0;if(!s.self.alive||s.self.stunned>0||resolved>=q.seq&&fired!==q.seq)this.cancelPreview(q.kind,q.seq);else if(resolved>=q.seq||now>q.until)this.pendingInputs.delete(key);}
    this.predicted=corrected;

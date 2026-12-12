@@ -20,7 +20,10 @@ export function snapshotEncoder(teacher,snapshotSeq,serverNow){
   const rows=(values,cache)=>{for(let i=0;i<values.length;i++){if(i)chunks.push(comma);chunks.push(cache.get(values[i].id)??json(values[i]));}};
   rows(view.actors,actors);chunks.push(shotsKey);rows(view.shots,shots);chunks.push(farmKey,json(view.farm));
   for(const key of ['hostEffects','turrets'])if(view[key])chunks.push(Buffer.from(',"'+key+'":'),json(view[key]));
-  if(announcementBlock&&announcements.seq>deliveredAnnouncement)chunks.push(announcementBlock);
+  if(announcementBlock&&announcements.seq>deliveredAnnouncement){
+   if(view.announcements===announcements)chunks.push(announcementBlock);
+   else if(view.announcements)chunks.push(Buffer.from(',"announcements":'),json(view.announcements));
+  }
   if(view.self)chunks.push(selfKey,json(view.self));
   chunks.push(Buffer.from('}}'));return Buffer.concat(chunks);
  };

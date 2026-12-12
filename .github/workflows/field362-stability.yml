@@ -1,0 +1,78 @@
+name: v36.2 field and equipment stability
+on:
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'tests/combat/stability362-*.mjs'
+      - 'tools/load/**'
+      - '.github/workflows/field362-stability.yml'
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: field362-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Bounded PR #35 investigation. Later releases may opt in manually.
+jobs:
+  classroom:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {renderer: canvas, quality: low, players: 20, study: field}
+          - {renderer: pixi, quality: low, players: 20, study: field}
+          - {renderer: pixi, quality: balanced, players: 20, study: field}
+          - {renderer: pixi, quality: balanced, players: 30, study: field}
+          - {renderer: pixi, quality: high, players: 30, study: field}
+          - {renderer: pixi, quality: balanced, players: 20, study: gauntlet}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/combat/stability362-live.mjs ${{ matrix.renderer }} ${{ matrix.quality }} ${{ matrix.players }} ${{ matrix.study }}
+        env:
+          PLAYWRIGHT_CHANNEL: ${{ matrix.renderer == 'pixi' && 'chromium' || '' }}
+          CLASSROOM_BUNDLE: '1'
+          LOAD_BUILT: '1'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: field362-${{ matrix.renderer }}-${{ matrix.quality }}-${{ matrix.players }}-${{ matrix.study }}
+          path: artifacts/v36-2/stability/*.json
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens362-${{ matrix.renderer }}-${{ matrix.quality }}-${{ matrix.players }}-${{ matrix.study }}
+          path: artifacts/v36-2/stability/*.png
+          if-no-files-found: ignore
+  capture:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.number == 35
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - run: npm run build
+      - run: node tests/combat/stability362-long.mjs
+        env:
+          CLASSROOM_FIXED_SEED: '1'
+          LOAD_BUILT: '1'
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: field362-capture-300s
+          path: artifacts/v36-2/stability/capture-long.json
+          if-no-files-found: error

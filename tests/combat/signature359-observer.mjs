@@ -37,6 +37,8 @@ export async function installSignatureObserver(page,{capture=false,lag=false,tra
   m.net.addEventListener('event',e=>push(o.events,{...e.detail,receivedAt:performance.now()},600));
   const accept=r.poses.accept.bind(r.poses);
   r.poses.accept=(event,actors,now)=>{accept(event,actors,now);const id=event.data?.owner||event.data?.sourceId;
+   const hit=r.poses.hurts.get(event.data?.targetId);
+   if(hit&&hit.tick===event.serverTick)push(o.accepted,{id:event.data.targetId,at:now,tick:hit.tick,life:hit.life,channel:'hurt',eventId:event.eventId,impact:hit.impact||0},200);
    const e=r.poses.active.get(id);if(e)push(o.accepted,{id,at:now,tick:e.tick,life:e.life,seq:e.seq,kind:e.kind,family:e.family,signature:e.signature?.key||null,event:event.type},200);
   };
   const paint=r.paint.brPaintAttack;
@@ -49,12 +51,15 @@ export async function installSignatureObserver(page,{capture=false,lag=false,tra
   r.image=(...args)=>{const result=image(...args);if(!actor)return result;
    const [src,x,y,radius,key,angle,alpha,squash,pose]=args,z=r.cameraPose?.zoom||1;
    if(!pose||!Number.isFinite(x+y+angle+squash))return result;
+   const sprite=r.sprites.get(key),surface=sprite?{visible:sprite.visible,renderable:sprite.renderable,alpha:sprite.alpha,
+    transform:[sprite.x,sprite.y,sprite.scale.x,sprite.scale.y,sprite.rotation]}:null;
    for(const channel of ['active','hurts','walls']){
     const e=r.poses[channel].get(actor.id);if(!e||e.shownAt==null||e.life!==actor.lifeSeq)continue;
     if(channel==='hurts'&&!pose.hurt&&!pose.reflection||channel==='walls'&&!pose.wall)continue;
     const ms=e.family==='hit'?[0,80,105,135,160][e.level]:({quick:85,slash:105,heavy:205,recoil:160,burst:100,orbit:100,field:130,travel:95,wall:175,reflection:110}[e.family]);
     const now=performance.now(),u=(now-e.shownAt)/ms;
     push(o.draws,{id:actor.id,abilityId:actor.abilityId,life:actor.lifeSeq,seq:e.seq,kind:e.kind,channel,family:e.family,signature:e.signature?.key||null,signatureId:e.signature?.id||null,signatureKind:e.signature?.kind||null,impact:e.signature?.impact||null,tick:e.tick,renderTick:r.poseTick,at:now,age:now-e.born,u,dxCss:(x-actor.x)*z,dyCss:(y-actor.y)*z,angle,squash,axisX:pose.axisX,axisY:pose.axisY,hurt:!!pose.hurt,wall:!!pose.wall,reflection:!!pose.reflection},900);
+    o.draws.at(-1).surface=surface;
     if(capture&&channel==='active'&&actor.id===o.captureActor&&o.caseKey&&u>=0&&u<1){const bin=Math.min(4,Math.floor(u*5));if(!o.captureBins.includes(bin)){o.captureBins.push(bin);o.capturePending={caseKey:o.caseKey,bin,u,signature:e.signature?.key||null};}}
    }return result;
   };
@@ -62,7 +67,16 @@ export async function installSignatureObserver(page,{capture=false,lag=false,tra
    const at=performance.now(),before=m.timeline.effects.filter(e=>e.kind==='hit'&&!e.geometry?.periodic).map(e=>({id:e.id,tick:e.tick,receivedAt:e.receivedAt,firstVisibleAt:e.firstVisibleAt,displayTick:e.displayTick,waitingTick:e.waitingTick,waitingAt:e.waitingAt,source:e.sourceId,target:e.targetId,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife,style:e.style}));
    const result=sample(...args);if(before.length)push(o.effectTrace,{at,renderTick:result.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,before,visible:result.effects.filter(e=>e.kind==='hit').map(e=>({id:e.id,firstVisibleAt:e.firstVisibleAt,displayTick:e.displayTick})),retained:m.timeline.effects.filter(e=>e.kind==='hit').map(e=>e.id)},100);return result;
   };
-  r.draw=(view,t)=>{const start=performance.now();draw(view,t);
+  // A pose lookup or a call to brPaintAttack alone does not imply submission.
+  // Bind rows to the actual completed Canvas draw or Pixi app.render call.
+  let submitted=0;
+  if(r.pixi){const render=r.app.render.bind(r.app);r.app.render=(...args)=>{const result=render(...args);submitted++;return result;};}
+  r.draw=(view,t)=>{const start=performance.now(),previous=submitted;draw(view,t);
+   const end=performance.now();
+   for(const rows of [o.contacts,o.draws])for(let i=rows.length-1;i>=0&&rows[i].submittedAt==null&&rows[i].at>=start;i--){
+    const row=rows[i];row.submittedAt=!r.pixi||submitted>previous?end:null;
+    row.drawStart=start;row.renderTick=view.renderTick;
+   }
    push(o.frames,{at:start,tick:view.renderTick,sourceTick:m.timeline.samples.at(-1)?.state.serverTick,ms:performance.now()-start,shots:view.shots.map(s=>({id:s.id,owner:s.owner,life:s.life,kind:s.kind,actionKind:s.actionKind,actionSeq:s.actionSeq,start:s.start,returned:s.returned,dx:s.dx,dy:s.dy})),effects:view.effects.map(e=>({kind:e.kind,style:e.style,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife}))},160);
    if(o.capturePending){const captureRow=o.capturePending;o.capturePending=null;signatureCaptureQueue.enqueue(r.canvas,captureRow,o.captures,o.captureErrors);}
   };

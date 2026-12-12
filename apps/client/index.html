@@ -187,6 +187,7 @@
         <div id="br-stream-status" class="br-hidden" role="status" aria-live="polite"></div>
         <div class="br-battle-hud">
             <div class="br-hud-box"><b id="br-battle-self">나</b><div class="br-hp"><i id="br-battle-hp"></i></div><span id="br-battle-status">HP 100 / 100</span>
+                <div id="br-gauntlet-status" hidden><span id="br-gauntlet-remaining"></span> <span id="br-gauntlet-shield"></span></div>
                 <div id="br-run-hud" class="br-run-hud br-hidden">
                     <div class="br-run-level"><b id="br-run-level">LV.1</b><div id="br-run-xp" class="br-run-xp" role="progressbar" aria-label="다음 레벨까지 경험치" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0"><i id="br-run-xp-fill"></i></div><span id="br-run-xp-text">0 / 2</span></div>
                     <div id="br-run-owned" class="br-run-owned" aria-label="보유 강화"></div>
@@ -218,7 +219,7 @@
         </div>
         <div id="br-run-applied" class="br-run-applied br-hidden" role="status" aria-live="polite"></div>
         <button id="br-attack" type="button" class="br-control" aria-label="공격 조준">
-            <span class="br-control-content"><span class="br-attack-symbol" aria-hidden="true"></span><span class="br-action-name">공격</span></span><span id="br-attack-cd" class="br-cd-text ready">✓</span><span class="br-aim-knob"></span>
+            <span class="br-control-content"><span class="br-attack-symbol" aria-hidden="true"></span><span id="br-attack-label" class="br-action-name">공격</span></span><span id="br-attack-cd" class="br-cd-text ready">✓</span><span class="br-aim-knob"></span>
         </button>
         <button id="br-skill" type="button" class="br-control" aria-label="스킬 조준">
             <span class="br-control-content"><span class="br-skill-symbol" aria-hidden="true">★</span><span id="br-skill-label" class="br-action-name">스킬</span><span id="br-skill-count">∞</span></span><span id="br-skill-cd" class="br-cd-text ready">✓</span><span class="br-aim-knob"></span>

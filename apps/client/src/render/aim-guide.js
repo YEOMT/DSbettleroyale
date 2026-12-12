@@ -6,7 +6,29 @@ function clampPoint(point,map,pad){
  const length=Math.hypot(point.x,point.y),limit=map?.worldRadius-pad;
  return length>limit?{x:point.x*limit/length,y:point.y*limit/length}:point;
 }
+// Clip only against public geometry and visible bodies. Neither the preview
+// nor the broadcast windup selects a target or changes the committed axis.
+export function gauntletGuide(actor,dx,dy,map,kernel,walls,visible){
+ const radius=actor.radius,dot=actor.x*dx+actor.y*dy,limit=map.worldRadius-radius-4;
+ let range=Math.min(660,Math.max(0,-dot+Math.sqrt(Math.max(0,dot*dot+limit*limit-actor.x**2-actor.y**2))));
+ if(kernel){
+  kernel.boundary=map.boundary;
+  const vx=dx*range,vy=dy*range;
+  let t=kernel.combatTraceWalls(actor,{x:actor.x+vx,y:actor.y+vy},radius,walls||[],[])?.t??1;
+  for(const other of visible){
+   if(!other.alive||other.clone||other.id===actor.id||actor.team&&actor.team===other.team)continue;
+   const at=kernel.combatDashCircleTime(actor.x-other.x,actor.y-other.y,vx,vy,radius+other.radius);
+   if(at===null||at>=t)continue;
+   const center={x:actor.x+at*vx,y:actor.y+at*vy};
+   if(!kernel.combatTraceWalls(center,other,0,walls||[],[]))t=at;
+  }
+  range*=t;
+ }
+ return {gauntlet:true,shape:'line',dash:true,range,radius,width:radius*2,dx,dy,x:actor.x+dx*range,y:actor.y+dy*range};
+}
 export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=[],ring){
+ if(actor.gauntlet)return kind==='attack'&&actor.gauntlet.phase==='idle'
+  ?gauntletGuide(actor,gesture.aim.x,gesture.aim.y,map,kernel,walls,visible):null;
  const profile=actor.aimProfiles?.[kind],spec=profile?.spec;
  if(!spec)return null;
  const held=kind==='skill'&&actor.rw?.hold;
@@ -83,7 +105,7 @@ export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=
  return {...spec,range,x,y,dx,dy};
 }
 export function paintGuide(p,a,g,z){
- const col=g.blocked?'#fbbf24':'#baf4ff',stroke=Math.max(1.3,2/z),r=g.impactRadius||g.radius;
+ const col=g.blocked||g.gauntlet?'#fbbf24':'#baf4ff',stroke=Math.max(1.3,2/z),r=g.impactRadius||g.radius;
  if(g.mirrorLength){
   const tx=-g.dy*g.mirrorLength/2,ty=g.dx*g.mirrorLength/2;
   p.line(g.x-tx,g.y-ty,g.x+tx,g.y+ty,'#dbeafe',.4,g.width);p.line(a.x,a.y,g.x,g.y,col,.55,stroke);

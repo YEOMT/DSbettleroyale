@@ -96,12 +96,12 @@ __brScope.brSectorTouches = function brSectorTouches(origin,target,aim,range,hal
             return (dx-ex*t)**2+(dy-ey*t)**2<=r*r;
         };
 
-__brScope.brDashTouchTime = function brDashTouchTime(from,to,target,ownerRadius,moving=true) {
+__brScope.brDashTouchTime = function brDashTouchTime(from,to,target,ownerRadius,moving=true,fullBody=false) {
             const warped=Number(target.warpSeq||0)!==Number(target.combatPreviousWarp||0);
             const tx=moving&&!warped&&Number.isFinite(target.combatPreviousX)?target.combatPreviousX:target.pos.x;
             const ty=moving&&!warped&&Number.isFinite(target.combatPreviousY)?target.combatPreviousY:target.pos.y;
-            const r=ownerRadius*__brScope.BR_CONTACT.dashBody+target.radius*__brScope.BR_CONTACT.dashTarget;
-            const t=__brScope.combatSegmentCircleTime(from.x-tx,from.y-ty,(to.x-from.x)-(target.pos.x-tx),(to.y-from.y)-(target.pos.y-ty),r);
+            const r=fullBody?ownerRadius+target.radius:ownerRadius*__brScope.BR_CONTACT.dashBody+target.radius*__brScope.BR_CONTACT.dashTarget;
+            const t=__brScope.combatDashCircleTime(from.x-tx,from.y-ty,(to.x-from.x)-(target.pos.x-tx),(to.y-from.y)-(target.pos.y-ty),r);
             return t===null?null:{t,x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t,
                 targetX:tx+(target.pos.x-tx)*t,targetY:ty+(target.pos.y-ty)*t};
         };

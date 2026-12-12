@@ -3,6 +3,7 @@ import {FLASH_MS,markHealthHit,drawStudentHealth,pruneHealthTrails} from './heal
 import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legends360.js';
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply, supplyTypes} from './supplies.js';
+import {drawGauntlet,punchPose} from './gauntlet.js';
 import {StaticFloor} from './static-floor.js';
 import {hostAssetsReady} from './host-projectile.js';
 import {captureScene,captureFrameCost} from './capture-scene.js';
@@ -17,7 +18,7 @@ import {createScene} from './original-scene.js';
 import {StudentCamera} from './viewport.js';
 import {AttackPoses} from './attack-pose.js';
 import {signatureForHit} from './visual-signature.js';
-import {FrameTurn} from './frame-turn.js';
+import {FrameTurn,requestCombatTurn,cancelCombatTurn} from './frame-turn.js';
 import {TransientSprites} from './transient-sprites.js';
 import {HostCamera} from './camera.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
@@ -29,7 +30,7 @@ import {Application,Container,Graphics,Sprite,Texture,Text} from 'pixi.js';
 import {createPainters} from './original-painters.js';
 export class Renderer{
  get enabled(){return !!this._enabled;}
- set enabled(value){this._enabled=!!value;if(!value){this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
+ set enabled(value){this._enabled=!!value;if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
  constructor(canvas,timeline,session){this.transientSprites=new TransientSprites();this.staticFloor=new StaticFloor();this.camera=new HostCamera();this.studentCamera=new StudentCamera();this.poses=new AttackPoses();this.objectives=new ObjectiveArrows();this.canvas=canvas;this.timeline=timeline;this.session=session;this.paint=createPainters(session);this.scene=createScene(session);this.hostTracks=new Map();this.legendMotions=new Map();this.hostCanvas=createHostCanvas(this);this.canvasFx=createFx(session);this.wallImages=new Map();this.deaths=new Map();this.textures=new Map();this.sprites=new Map();this.labels=new Map();this.tracks=new Map();this.frameTimes=[];this.enabled=false;this.teacher=false;this.cam={x:0,y:0};this.last=performance.now();this.ready=this.init();}
  async init(){
   await hostAssetsReady;
@@ -71,7 +72,8 @@ export class Renderer{
  }
  glyph(emoji,x,y,r,key,squash=0,alpha=1){this.image(this.paint.brGetEmojiSprite(emoji),x,y,r,key,0,alpha,squash);}
  actorBody(source,a,x,y,rad,key,zoom,now,alpha=1,hit=0){
-  const pose=this.poses.sample(a,zoom,this.poseTick,now,this.session.reducedMotion,this.session.roomMeta?.graphicsPreset==='low',this.teacher);
+  let pose=this.poses.sample(a,zoom,this.poseTick,now,this.session.reducedMotion,this.session.roomMeta?.graphicsPreset==='low',this.teacher);
+  if(a.alive&&a.gauntlet&&!this.session.reducedMotion&&!pose?.wall&&!pose?.hurt)pose=punchPose(this,a,this.poseTick)||pose;
   // hitStates still owns the existing rim/flash. Body reaction is exclusively
   // the confirmed life-scoped pose, avoiding a second vertical/DOT squash.
   const squash=pose?.squash||0,legendTurn=legendsRotation(a,this.poseTick,now,this.legendMotions,this.timeline.paused);
@@ -93,10 +95,12 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){cancelCombatTurn(this);this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
-    this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,f.impactLevel,f.geometry||{});
+    // Tier 4 of the original painter also starts a whole-screen shake.
+    const feedbackLevel=f.style==='gauntlet-punch'?Math.min(3,f.impactLevel||3):f.impactLevel;
+    this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,feedbackLevel,f.geometry||{});
     // A 50ms snapshot interval can consume the contact silhouette's entire
     // life. Match the loss on its own clock, without replaying that contact.
     const level=!this.session.reducedMotion&&this.poses.impactLevel(f,now,view.renderTick,FLASH_MS);
@@ -118,6 +122,7 @@ export class Renderer{
   const ratio=size/label.style.fontSize;if(!stableSize||ratio<.98||ratio>1.02){if(label.style.fontSize!==size)label.style.fontSize=size;}label.scale.set(size/label.style.fontSize);
   if(label.style.fill!==color)label.style.fill=color;label.visible=true;label.position.set(x,y);}else{const c=this.ctx;c.font=`bold ${size}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#06101e';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}}
  level(a,x,y,zoom,now){let track=this.tracks.get(a.id);if(!track){track={};this.tracks.set(a.id,track);}if(!this.pixi){this.paint.brLevelCanvasDraw(this.ctx,track,a.level,a.lifeSeq,x,y,zoom,this.teacher);return;}const pose=this.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),source=this.paint.brLevelCanvas(a.level);if(!pose||!source)return;const key='level-'+a.id,texture=this.texture(source);let s=this.sprites.get(key);if(!s){s=new Sprite(texture);s.anchor.set(.5);this.sprites.set(key,s);this.world.addChild(s);}s.texture=texture;s.position.set(x,y);const k=(this.teacher?.8:1)*pose.scale/zoom;s.width=source._levelW*k;s.height=source._levelH*k;s.alpha=pose.alpha;s.visible=true;}
+ combatTurn(event){requestCombatTurn(this,event);}
  frame(now){
   this.raf=null;if(!this.enabled)return;
   // rAF's timestamp belongs to the rendering opportunity, before other
@@ -132,6 +137,7 @@ export class Renderer{
    try{
     const view=this.timeline.frame(now),map=this.timeline.static;
     if(view&&map&&(!view.capture||map.boundary)){
+     if(this.cueTurn&&view.renderTick>=this.cueTurn.tick)cancelCombatTurn(this);
      const started=performance.now(),balanced=this.session.captureAutoBalanced;this.draw(view,now);
      if(this.teacher&&view.capture){captureFrameCost(this.session,performance.now()-started);if(balanced!==this.session.captureAutoBalanced)this.resize();}
     }
@@ -174,18 +180,22 @@ export class Renderer{
   else{const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle=this.teacher?'#101a30':'#07101d';c.fillRect(0,0,w,h);c.translate(pose.screenX,pose.screenY);c.scale(zoom,zoom);c.translate(-this.cam.x,-this.cam.y);p=this.paint.brCombatPainter(c,false);}
   if(this.pixi){this.app.renderer.background.color=this.teacher?'#101a30':'#07101d';if(map.boundary){this.worldMask??=new Graphics();if(!this.worldMask.parent)this.world.addChild(this.worldMask);const b=map.boundary;if(this.maskBoundary!==b){this.worldMask.clear().rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY).fill(0xffffff);this.maskBoundary=b;}this.world.mask=this.worldMask;}else this.world.mask=null;}else{this.ctx.save();if(map.boundary){const b=map.boundary;this.ctx.beginPath();this.ctx.rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);this.ctx.clip();}else if(!this.teacher){this.ctx.beginPath();this.ctx.arc(0,0,map.worldRadius,0,Math.PI*2);this.ctx.clip();}}
   const foreground=this.pixi?this.paint.brCombatPainter(this.fg,true):p;
+  const field=this.staticFloor.field,themed=field.begin(this,map,pose,w,h,Sprite,Texture);
   this.staticFloor.floor(this,map,this.teacher);
-  const grid=view.capture&&this.teacher?240:this.teacher?(pose.lod==='performance'?400:200):160;
-  this.staticFloor.grid(this,this.cam,w,h,zoom,grid,!(this.teacher&&view.capture&&!this.pixi));
-  if(this.pixi){if(this.smokeMap!==map){this.smokeMap=map;this.smoke.clear();const painter=this.paint.brCombatPainter(this.smoke,true);for(const s of map.smokes)this.paint.brPaintSmoke(painter,s.x,s.y,s.radius,3);}}
-  else for(const s of map.smokes)this.paint.brPaintSmoke(p,s.x,s.y,s.radius,3);
+  if(!themed){
+   const grid=view.capture&&this.teacher?240:this.teacher?(pose.lod==='performance'?400:200):160;
+   this.staticFloor.grid(this,this.cam,w,h,zoom,grid,!(this.teacher&&view.capture&&!this.pixi));
+   if(this.pixi){if(this.smokeMap!==map){this.smokeMap=map;this.smoke.clear();const painter=this.paint.brCombatPainter(this.smoke,true);for(const s of map.smokes)this.paint.brPaintSmoke(painter,s.x,s.y,s.radius,3);}}
+   else for(const s of map.smokes)this.paint.brPaintSmoke(p,s.x,s.y,s.radius,3);
+  }
   if(!view.capture&&view.ring){const ring=view.ring;if(this.pixi&&ring.radius<map.worldRadius)this.danger.circle(ring.cx,ring.cy,map.worldRadius).fill({color:0xc02648,alpha:.28}).circle(ring.cx,ring.cy,Math.max(0,ring.radius)).cut();else if(!this.pixi)this.scene.dangerFill(this.ctx,ring.cx,ring.cy,ring.radius,map.worldRadius);}
-  for(const [i,wall]of map.walls.entries()){if(wall.terrain)continue;const angle=view.movingWalls?.find(r=>r[0]===i)?.[1]??wall.angle;if(!this.pixi){if(this.teacher)this.scene.hostWall(this.ctx,{...wall,angle});else this.scene.wall(this.ctx,[wall.x,wall.y,wall.w,wall.h,angle,wall.kind]);}else{const key=[wall.kind,wall.w,wall.h].join(':');let source=this.wallImages.get(key);if(!source){source=document.createElement('canvas');source.width=Math.ceil(wall.w+8);source.height=Math.ceil(wall.h+8);const c=source.getContext('2d');c.translate(source.width/2,source.height/2);this.scene.wall(c,[0,0,wall.w,wall.h,0,wall.kind]);this.wallImages.set(key,source);}this.image(source,wall.x,wall.y,1,'wall-'+i,angle);const sprite=this.sprites.get('wall-'+i);sprite.width=source.width;sprite.height=source.height;}}
+  if(themed)field.walls(this,view.movingWalls);
+  else for(const [i,wall]of map.walls.entries()){if(wall.terrain)continue;const angle=view.movingWalls?.find(r=>r[0]===i)?.[1]??wall.angle;if(!this.pixi){if(this.teacher)this.scene.hostWall(this.ctx,{...wall,angle});else this.scene.wall(this.ctx,[wall.x,wall.y,wall.w,wall.h,angle,wall.kind]);}else{const key=[wall.kind,wall.w,wall.h].join(':');let source=this.wallImages.get(key);if(!source){source=document.createElement('canvas');source.width=Math.ceil(wall.w+8);source.height=Math.ceil(wall.h+8);const c=source.getContext('2d');c.translate(source.width/2,source.height/2);this.scene.wall(c,[0,0,wall.w,wall.h,0,wall.kind]);this.wallImages.set(key,source);}this.image(source,wall.x,wall.y,1,'wall-'+i,angle);const sprite=this.sprites.get('wall-'+i);sprite.width=source.width;sprite.height=source.height;}}
 
   this.drawCrates(p,view.farm?.b);
   for(const d of view.farm?.x||[]){const heal=d[4]===2,radius=heal?28:d[4]?26:20,x=d[1],y=d[2];if(heal){p.circle(x,y,radius,'#dcfce7',1);p.circle(x,y,radius,'#22c55e',1,2);p.rect(x-4,y-13,8,26,'#16a34a',1);p.rect(x-13,y-4,26,8,'#16a34a',1);}else{const points=[[x,y-radius],[x+radius,y],[x,y+radius],[x-radius,y]];p.polygon(points,d[4]?'#c4b5fd':'#67e8f9',1);p.polygon(points,'#ecfeff',1,2);}if(zoom>.20)this.text(heal?'HP 20%':'XP ×'+d[3],x,y+radius+15,17,heal?'#bbf7d0':'#ecfeff','drop-'+d[0]);}
   drawSupply(this,p,view.farm?.s,zoom,!!map.escapeMap);
-  if(view.farm?.c)drawSupply(this,p,view.farm.c,zoom,true);
+  if(view.farm?.c)drawSupply(this,p,view.farm.c,zoom,true,view.effectTick);
 
   if(view.capture&&map.captureMap)captureScene(this,view,map,zoom);
   escapeScene(this,p,view,map,zoom);
@@ -208,7 +218,7 @@ export class Renderer{
    };
    for(const [kind,g] of c.gestures)show(kind,c.gestureAim(kind,g),g.power,kind==='attack'&&!g.moved&&now-g.at<=220);
    if(c.heldSkill&&!c.gestures.has('skill'))show('skill',c.aim,1,false);
-   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show('skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
+   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show(logical.gauntlet?'attack':'skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
   }
   if(!this.teacher&&self?.alive){const speed=Math.hypot(self.vx||0,self.vy||0);if(speed>3.2){const ux=self.vx/speed,uy=self.vy/speed;for(let i=0;i<3;i++){const side=(i-1)*42/zoom,phase=((now*.12+i*29)%52)/zoom,x=self.x-ux*(58/zoom+phase)-uy*side,y=self.y-uy*(58/zoom+phase)+ux*side;p.line(x,y,x-ux*(24+i*3)/zoom,y-uy*(24+i*3)/zoom,'#bfdbfe',Math.min(.42,(speed-3)*.065),Math.max(1.5,2.2/zoom),'round');}}}
   if(this.teacher){if(this.pixi)drawHostActors(this,p,foreground,view,pose,now);else this.hostCanvas(view,pose,now);}
@@ -229,7 +239,11 @@ export class Renderer{
   }
   drawLegends(this,foreground,view,zoom);
   let accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
-  for(const fx of view.effects){const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
+  for(const fx of view.effects){
+   // The existing damage rim and life-scoped poses own these contacts. Do
+   // not play the original character's signature or fallback particles too.
+   if(fx.style==='gauntlet-wall'||fx.style==='gauntlet-punch')continue;
+   const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
    // Reuse Timeline's current-life actor index; no per-frame map or actor scan.
    // Unknown or retired sources retain the original contact instead of guessing.
    const source=this.timeline.frameActors.get(fx.sourceId),signature=fx.kind==='hit'&&source&&source.lifeSeq===fx.geometry?.lifeSeq?signatureForHit(source.abilityId,fx.style,fx.geometry):null;
@@ -247,10 +261,11 @@ export class Renderer{
   const ids=this.actorIds??=new Set();ids.clear();
   for(const a of view.actors){
    ids.add(a.id);
-   if(a.alive && a.supply && a.supplyEnd>view.effectTick) {
+   if(a.alive&&a.gauntlet)drawGauntlet(this,p,a,view,zoom);
+   else if(a.alive && a.supply && a.supply!=='gauntlet' && a.supplyEnd>view.effectTick) {
     const size=Math.max(8/zoom, a.radius*.34);
     this.glyph(supplyTypes[a.supply].icon,a.x+a.radius+size*.5,a.y,size,'supply-buff-'+a.id);
-    p.arc(a.x+a.radius+size*.5,a.y,size+3/zoom,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(a.supplyEnd-view.effectTick)/600),supplyTypes[a.supply].color,1,2/zoom);
+    p.arc(a.x+a.radius+size*.5,a.y,size+3/zoom,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(a.supplyEnd-view.effectTick)/supplyTypes[a.supply].duration),supplyTypes[a.supply].color,1,2/zoom);
    }
   }
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);

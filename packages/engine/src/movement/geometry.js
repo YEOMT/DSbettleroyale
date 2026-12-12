@@ -113,6 +113,13 @@ __brScope.combatSegmentCircleTime = function combatSegmentCircleTime(x,y,dx,dy,r
             const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:null;
         };
 
+// A forward contact starts where the two bodies approach or graze. A
+// separating overlap is not an entry. dx/dy are the relative displacement.
+__brScope.combatDashCircleTime = function combatDashCircleTime(x,y,dx,dy,r) {
+            if(x*dx+y*dy>1e-8 || (x===0&&y===0&&(dx||dy)))return null;
+            return __brScope.combatSegmentCircleTime(x,y,dx,dy,r);
+        };
+
 __brScope.combatSegmentBoxTime = function combatSegmentBoxTime(x,y,dx,dy,hx,hy) {
             let enter=0,exit=1;
             // Scalar slab test: identical geometry without allocating two nested arrays on

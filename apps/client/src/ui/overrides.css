@@ -16,6 +16,12 @@ body.br-capture-host #br-focus-toggle:disabled{display:inline-block;cursor:defau
 .br-countdown{position:fixed;z-index:120;top:25%;left:50%;transform:translateX(-50%);padding:16px 28px;border-radius:22px;background:#101827ee;color:#fff;font-size:clamp(32px,6vw,64px);font-weight:900;pointer-events:none;text-align:center}
 
 .br-escape-map{position:absolute;right:8px;top:110px;width:90px;height:90px;border-radius:8px;pointer-events:none;z-index:2}
+.br-escape-map[height="130"]{height:104px}
+#br-gauntlet-status{color:#ffcf63;font-weight:800;font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums}
+#br-gauntlet-status[hidden]{display:none}
+#br-gauntlet-shield{color:#7dd3fc;white-space:nowrap}
+#br-attack[data-gauntlet="true"] #br-attack-label{color:#ffe29a;font-size:11px}
+.br-classroom-banner canvas{width:22px;height:22px;vertical-align:middle;margin-right:4px}
 .br-cap-objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.br-cap-objectives>div{background:#0f172ae8;border:1px solid #64748b;border-radius:7px;padding:5px;font-size:11px;line-height:1.4}.br-cap-notice{pointer-events:none;text-align:center;background:#172554eb;color:#f8fafc;padding:5px;font-weight:700}
 
 /* Capture HUD follows its actual bounded content height, including notices. */

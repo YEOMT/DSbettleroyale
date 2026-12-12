@@ -1,5 +1,23 @@
 # Progress
 
+## v36.2 병합 전 집중 안정화 · 2026-12-12
+
+[집중 안정화 기록](v36-2/stabilization.md)과 [PR #35의 최종 Actions 표](https://github.com/YEOMT/DSbettleroyale/pull/35)를 함께 확인한다.
+후방 이탈 돌진과 가이드, 느린 Pixi의 확정 전투 표시, 전장 캐시 경계, 비교 기준을 수정했다.
+계획 도구와 쌍 빌드, 돌진·보급·91종 60건, 렌더 45건, 전장 8건, 비교 5건 및 Canvas/Pixi 각 16장면을 확인했다.
+검성 로컬 SwiftShader는 최초 FAIL 후 수정한 평타·스킬 PASS. 20인 로컬 예비 시험은 양쪽 과부하로 FAIL이다.
+0316a9a 필수 CI 13건 및 v35.5 5건 PASS. [측정표](v36-2/stabilization-measurements.md)에서 48회 재경기·315초 서버 점령전과 성능 PARTIAL을 분리했다.
+고정 과거본 실패 4건과 후보 Pixi high 한 건을 따로 기록했다. 용의 분노 발사 직후 명중의 예약 순서를 수정하고 3화면 2/2 PASS, 추가 경계·프레임 12/12 PASS.
+후속 HEAD 원격 검사 결과는 PR에서 별도 판정한다. 실기기와 운영 환경은 NOT_RUN이며 배포하지 않았다.
+
+## v36.2 전장 6종과 인피니티 건틀렛 · 2026-12-12
+
+PR #34 병합본 `2d55aaf`에서 시작했다. [구현 및 측정표](v36-2/report.md)에 공개 가능한 합성 시험 결과를 담았다.
+전장, 은폐, 보급, 111 피해·방어, 91종 정합성, 빌드, 재접속 후 공격·해제·점령전 재경기 3화면(Canvas/Pixi), 20인 테마 비교는 PASS다.
+로컬 Quick은 TIMEOUT이었다. v36.1 코드 고정 검사의 FAIL을 보급 변경분만 구분해 수정했고 해당 재검사는 PASS다.
+30인 점령전은 테마 양쪽 최초 과부하 FAIL, 제한된 재측정은 양쪽 PASS로 종합 PARTIAL이다.
+물리 기기·실교실·운영 장시간 시험은 NOT_RUN이다. 30인 부하와 하위 등급 획득 기회가 남은 확인 항목이다. 병합과 운영 배포는 하지 않았다.
+
 ## v35.3 Combat Feel & Controls — PR24 review patch
 
 Baseline main `5cba0f9bd6eba793d91fa16efd833a582456ee09` includes merged PR #23. Input focus/rotation/recovery discrepancies were reproduced in the real browser; authoritative instant-skill identity and private alien return origin were missing from display data. Fixes reuse the existing controls, profiles, rendering and sound lifecycle. An actual minimum-range alien dash opens recast at five ticks: only an authority-confirmed recast can bypass the old 100ms local guard. Server rules and normal action guards remain unchanged.

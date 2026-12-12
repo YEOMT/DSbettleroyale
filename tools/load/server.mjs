@@ -16,6 +16,7 @@ process.on('message',async m=>{try{let value;const room=[...app.manager.rooms.va
  if(m.type.startsWith('diagnostic-356-'))value=await(await import('../../tests/combat/recovery356-profiler.mjs')).recovery356Profile(m.type);
  if(m.type.startsWith('polish-'))value=(await import('../../tests/combat/polish354-authority.mjs')).polishFixture(app,m);
  if(m.type.startsWith('classroom-'))value=(await import('../../tests/combat/classroom-authority.mjs')).classroomFixture(app,m);
+ if(m.type.startsWith('stability362-'))value=(await import('../../tests/combat/stability362-authority.mjs')).stability362(app,room,m);
  if(m.type==='fixture-origin'){app.config.origins.push(m.origin);value=true;}
  if(m.type==='fixture-draft'){const ids=m.roster==='new'?[...manifest.roster.filter(a=>Number(a.id.slice(6))>=141),...manifest.roster.filter(a=>Number(a.id.slice(6))<141).slice(0,10)]:manifest.roster;room.students().forEach((p,i)=>p.draft.abilityId=ids[(i+(m.roster==='new'?0:m.round*m.players))%ids.length].id);value=true;}
  if(m.type==='fixture-stability-draft'){
