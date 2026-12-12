@@ -87,6 +87,7 @@ const skillHitStyles=freeze({
  'blink-finisher':freeze(['finisher']),
  'orbit-finisher':freeze(['ORBIT:SWORD_ORBIT']),
  'soul-dash':freeze(['MELEE:SOUL_CLEAVE']),
+ 'elastic-charge':freeze(['MELEE:LEGENDS_155']),
  front:freeze(['MELEE:HEAVY_PUNCH']),
  plow:freeze(['DASH:BULLDOZER_DASH']),
  fireball:freeze(['fire-impact']),

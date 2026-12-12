@@ -1,0 +1,72 @@
+name: v36.1 impact evidence
+on:
+  pull_request:
+    paths:
+      - 'tests/combat/impact361*.mjs'
+      - '.github/workflows/impact361.yml'
+permissions:
+  contents: read
+concurrency:
+  group: impact361-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [canvas, pixi]
+    env:
+      PLAYWRIGHT_CHANNEL: chromium
+      BROWSER_SOFTWARE_GL: '1'
+      CLASSROOM_BUNDLE: '1'
+      LOAD_BUILT: '1'
+      RENDERER: ${{ matrix.renderer }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: artifacts/base
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - name: Prepare identical three-view fixture at both revisions
+        run: |
+          npm ci
+          cp tests/combat/impact361.mjs artifacts/base/tests/combat/
+          node tools/build.mjs --server-only
+          cd artifacts/base
+          npm ci
+          node tools/build.mjs --server-only
+      - name: Baseline
+        working-directory: artifacts/base
+        run: IMPACT_BASELINE=1 node tests/combat/impact361.mjs "$RENDERER"
+      - name: Candidate
+        if: ${{ !cancelled() }}
+        run: node tests/combat/impact361.mjs "$RENDERER"
+      - name: Compare submitted frames
+        if: ${{ !cancelled() }}
+        run: node tests/combat/impact361-summary.mjs artifacts/base/artifacts/v36-1/browser-"$RENDERER"-base/report.json artifacts/v36-1/browser-"$RENDERER"/report.json
+      - name: One 20-player sample
+        if: ${{ !cancelled() && matrix.renderer == 'pixi' }}
+        env:
+          LEGENDS_PERF_FOCUS: emoji-025,emoji-042,emoji-004,emoji-155,emoji-133,emoji-038,emoji-140,emoji-034,emoji-020,emoji-025,emoji-042,emoji-133
+        run: node tests/combat/legends360-performance.mjs impact361 20
+      - name: Report classroom sample
+        if: ${{ !cancelled() && matrix.renderer == 'pixi' }}
+        run: |
+          node -e "const r=require('./artifacts/v36-0/performance-impact361-20/report.json'),s=r.after||r.failure;console.log(JSON.stringify({status:r.status,ms:r.ms,connected:s?.connected,overloads:s?.overloads,phase:s?.phase,paused:s?.paused,screens:r.screens||r.failedScreens,clean:r.clean?.map(x=>x.resources),error:r.error?.split('\n')[0]}))"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: impact361-${{ matrix.renderer }}-${{ github.event.pull_request.head.sha }}
+          path: |
+            artifacts/base/artifacts/v36-1/
+            artifacts/v36-1/
+            artifacts/v36-0/performance-impact361-20/report.json

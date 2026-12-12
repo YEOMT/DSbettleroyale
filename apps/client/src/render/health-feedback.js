@@ -1,0 +1,91 @@
+// The local actor uses the latest snapshot, while remote HP follows Timeline.
+// Join a confirmed direct hit with the *observed* drop in either order. Never
+// retain the event, create a second health timeline, or renew an active pulse.
+const FLASH_MS=90;
+export function markHealthHit(r,f,now,level,renderTick){
+ const hp=r.hpTrails?.get(f.targetId),g=f.geometry;
+ if(!hp||hp.life!==g?.targetLife||!g?.confirmed||g.periodic||f.preview||f.kind!=='hit'||!(f.amount>0)||!(level>=3)||r.session?.reducedMotion)return;
+ const age=Math.max(0,now-(f.firstVisibleAt??now),(renderTick-f.tick)/.06);
+ if(!(age<FLASH_MS))return;
+ const tick=g.hostFrame??f.tick;
+ if(tick<=hp.tick){
+  if(hp.lossAfter<tick&&tick<=hp.lossTick&&now-hp.lossAt<FLASH_MS)flash(hp,now,level,f.amount,now+FLASH_MS-age);
+ }else{
+  const merge=hp.pendingUntil>now;
+  hp.pendingTick=tick;
+  hp.pendingAmount=(merge?hp.pendingAmount:0)+f.amount;
+  hp.pendingLevel=Math.max(merge?hp.pendingLevel:0,level);
+  if(!merge)hp.pendingUntil=now+FLASH_MS-age;
+ }
+}
+
+function flash(hp,now,level,amount,until){
+ const top=Math.min(hp.lossTop,hp.current+amount);
+ if(hp.flashUntil>now){
+  hp.flashTop=Math.max(hp.flashTop,top);
+  hp.level=Math.max(hp.level,level);
+ }else{
+  hp.flashUntil=until;
+  hp.flashTop=top;
+  hp.level=level;
+ }
+}
+
+function track(r,a,now){
+ const trails=r.hpTrails??=new Map(),tick=a.rw?.sourceTick??a.statusTick;
+ let hp=trails.get(a.id);
+ if(!hp||hp.life!==a.lifeSeq||hp.max!==a.maxHp||hp.ability!==a.abilityId){
+  hp={id:a.id,life:a.lifeSeq,max:a.maxHp,ability:a.abilityId,current:a.hp,value:a.hp,at:now,hold:now,tick,flashUntil:0,pendingUntil:0};
+  trails.set(a.id,hp);
+  return hp;
+ }
+ const before=hp.current;
+ hp.current=a.hp;
+ if(before>a.hp){
+  hp.hold=now+250;
+  hp.lossTop=before;
+  hp.lossAt=now;
+  hp.lossAfter=hp.tick;
+  hp.lossTick=tick;
+  if(hp.pendingUntil>now&&hp.pendingTick<=tick)flash(hp,now,hp.pendingLevel,hp.pendingAmount,now+FLASH_MS);
+  else hp.flashUntil=0;
+ }else if(before<a.hp||r.session?.reducedMotion){
+  hp.lossTick=hp.pendingUntil=hp.flashUntil=0;
+ }
+ if(hp.pendingTick<=tick)hp.pendingUntil=0;
+ if(!r.teacher){
+  if(now>hp.hold)hp.value+=(a.hp-hp.value)*(1-Math.exp(-(now-hp.at)/430));
+  hp.value=Math.max(a.hp,hp.value);
+ }
+ hp.tick=tick;
+ hp.at=now;
+ return hp;
+}
+
+function drawFlash(r,p,hp,x,y,w,h,now){
+ if(!(hp.flashUntil>now)||r.session?.reducedMotion)return;
+ const pose=r.cameraPose;
+ if(pose){
+  const sx=pose.screenX+(x-r.cam.x)*pose.zoom,sy=pose.screenY+(y-r.cam.y)*pose.zoom;
+  if(sx+w*pose.zoom<0||sx>innerWidth||sy+h*pose.zoom<0||sy>innerHeight)return;
+ }
+ const loss=(hp.flashTop-hp.current)/hp.max;
+ if(loss>0)p.rect(x+w*hp.current/hp.max,y,w*loss,h,'#fff7cd',(hp.level>=4?.82:.60)+Math.min(.12,loss*.4));
+}
+
+export function drawStudentHealth(r,p,a,zoom,now){
+ const hp=track(r,a,now);
+ const w=Math.max(a.radius*1.65,64/zoom),x=a.x-w/2,y=a.y+a.radius+15/zoom,h=8/zoom;
+ p.rect(x,y,w,h,'#1f2937',1);
+ p.rect(x,y,w*hp.value/a.maxHp,h,'#ef4444',1);
+ p.rect(x,y,w*a.hp/a.maxHp,h,a.hp/a.maxHp>.35?'#34d399':'#fb4b63',1);
+ drawFlash(r,p,hp,x,y,w,h,now);
+}
+
+export function drawHostHealthFlash(r,p,a,bar,now){
+ drawFlash(r,p,track(r,a,now),bar.x,bar.y,bar.w,bar.h,now);
+}
+
+export function pruneHealthTrails(r,now){
+ if(r.hpTrails)for(const hp of r.hpTrails.values())if(hp.at!==now)r.hpTrails.delete(hp.id);
+}

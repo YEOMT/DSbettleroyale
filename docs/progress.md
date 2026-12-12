@@ -457,3 +457,9 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 - 최종 로컬 Quick8+599=607PASS298.538초, 쌍빌드PASS(Vite6.65초), 최종 sourceHash70431b81414a2edfd272e70942bc734413a5d0dfa9243eb48adcdfdb0ec6a9c5. P0 원본4종 Canvas/Pixi PASS21.762/21.255초·각84 exact lease실제적용. 초기PR33 f9af40e9 CI47472151782는17PASS·1scopeSKIP/required-checksPASS; 마지막수정최종CI는PR에서별도확인.
 - Canvas3+1+1집중장면과 Pixi동일방5경기 기능·정리 확인. PixiPNG에서 숫자를가리는fg배경 결함발견→기존Text를fg자식으로배치→Kira-only3화면 픽셀/폭발/재경기PASS21.393초. 앞선Pixi논리PASS/화면PARTIAL 및fixtureFAIL보존. 실제기폭2종PASS18.56초, 엄밀한800ms A/B는PARTIAL(다이너마이트633ms/탄산800ms), 추가반복없음.
 - **20인1회 FAIL25.718초**: 최종배포용client/server, Pixibalanced교사1+학생2+가상18명. 전투1.317초overload1/safe pause, 연결20유지·학생2 skill0. 15초부하/Results/Rematch미도달. snapshot/send p95 32.56/34.83ms, debt415.60ms, 큐·버퍼0, RSS84.59MiB. 동일PC경합미분리·성능보존NOT_VERIFIED. 보호완화/재시도/추가30인·605초없음. docs/v36-0-1/report.md와performance20.json에위험보존, Draft유지/출시준비완료아님.
+
+## v36.1 IMPACT FEEL · 2026-12-12
+
+- PR #33 병합본 8c5693d에서 시작. 화면 전용 자세 정점·신장·확정 접촉·손실 HP·빈사 경고를 기존 경로에 연결했다. 엔진·서버·프로토콜·콘텐츠 불변.
+- 범위 계획 후 경계·생성 91종·ReleaseOps 8건 및 집중 15건 PASS. 로컬 Quick TIMEOUT 중 동시 재접속 1건 FAIL, 기준판 페이지 TIMEOUT과 번들 Canvas 저프레임 FAIL 보존.
+- [검증 기록](v36-1/report.md)과 [브라우저 근거](v36-1/browser.md) 참조. 최종 커밋의 필수 CI·3화면 A/B·20인 결과는 Draft PR에서 추적한다. 실기기·운영 부하 시험 NOT_RUN. 병합·배포 없음.
