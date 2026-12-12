@@ -112,10 +112,10 @@ export class AttackPoses{
    kind:d.actionKind||g?.kind,seq:d.actionSeq||g?.seq,level:clamp(Math.round(d.impactLevel||1),1,4),
    wave:{shift:0,squash:0,turn:0},signature:signature??signatureProfile(actor.abilityId,d.actionKind||g?.kind||'attack'),castId:g?.castId||d.id||'',lifeOfSource:g?.lifeSeq};
  }
- impactLevel(fx,now,renderTick){
+ impactLevel(fx,now,renderTick,windowMs=45){
   const s=this.hurts.get(fx.targetId),age=(renderTick-fx.tick)*1000/60;
   return s?.impact&&s.eventId&&s.eventId===fx.id&&s.tick===fx.tick&&s.life===fx.geometry?.targetLife&&
-   s.lifeOfSource===fx.geometry.lifeSeq&&s.sourceId===fx.sourceId&&age>=0&&age<45&&now-s.born<=200?s.impact:0;
+   s.lifeOfSource===fx.geometry.lifeSeq&&s.sourceId===fx.sourceId&&age>=0&&age<windowMs&&now-s.born<=200?s.impact:0;
  }
  accept(event,actors,now){
   const d=event.data;if(!d||d.preview||event.preview||!Number.isFinite(event.serverTick))return;

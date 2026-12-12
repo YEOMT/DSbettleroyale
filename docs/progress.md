@@ -463,3 +463,4 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 - PR #33 병합본 8c5693d에서 시작. 화면 전용 자세 정점·신장·확정 접촉·손실 HP·빈사 경고를 기존 경로에 연결했다. 엔진·서버·프로토콜·콘텐츠 불변.
 - 범위 계획 후 경계·생성 91종·ReleaseOps 8건 및 집중 15건 PASS. 로컬 Quick TIMEOUT 중 동시 재접속 1건 FAIL, 기준판 페이지 TIMEOUT과 번들 Canvas 저프레임 FAIL 보존.
 - [검증 기록](v36-1/report.md)과 [브라우저 근거](v36-1/browser.md) 참조. 최종 커밋의 필수 CI·3화면 A/B·20인 결과는 Draft PR에서 추적한다. 실기기·운영 부하 시험 NOT_RUN. 병합·배포 없음.
+- [PR #34](https://github.com/YEOMT/DSbettleroyale/pull/34) 첫 제출 559cdd0 쌍 빌드·해시 일치, 원격 Quick 8+610건 및 20인 한 차례 기능 PASS. 실시간 3화면 연출 Canvas·Pixi FAIL 보존. 45ms 접촉과 90ms 체력 확인을 분리한 뒤 해당 단위 9건, 엔진 표본의 브라우저 시점 검사 10건 PASS. 20인은 최초 제출에서만 측정했다.

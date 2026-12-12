@@ -1,7 +1,7 @@
 // The local actor uses the latest snapshot, while remote HP follows Timeline.
 // Join a confirmed direct hit with the *observed* drop in either order. Never
 // retain the event, create a second health timeline, or renew an active pulse.
-const FLASH_MS=90;
+export const FLASH_MS=90;
 export function markHealthHit(r,f,now,level,renderTick){
  const hp=r.hpTrails?.get(f.targetId),g=f.geometry;
  if(!hp||hp.life!==g?.targetLife||!g?.confirmed||g.periodic||f.preview||f.kind!=='hit'||!(f.amount>0)||!(level>=3)||r.session?.reducedMotion)return;

@@ -1,5 +1,5 @@
 import {impactFrameMs,impactFrameActive} from './impact-feel.js';
-import {markHealthHit,drawStudentHealth,pruneHealthTrails} from './health-feedback.js';
+import {FLASH_MS,markHealthHit,drawStudentHealth,pruneHealthTrails} from './health-feedback.js';
 import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legends360.js';
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply, supplyTypes} from './supplies.js';
@@ -97,7 +97,9 @@ export class Renderer{
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,f.impactLevel,f.geometry||{});
-    const level=!this.session.reducedMotion&&this.poses.impactLevel(f,now,view.renderTick);
+    // A 50ms snapshot interval can consume the contact silhouette's entire
+    // life. Match the loss on its own clock, without replaying that contact.
+    const level=!this.session.reducedMotion&&this.poses.impactLevel(f,now,view.renderTick,FLASH_MS);
     if(level){
      const source=this.timeline.frameActors.get(f.sourceId);
      if(source?.alive&&source.lifeSeq===f.geometry.lifeSeq&&this.timeline.frameActors.get(f.targetId)?.alive){
