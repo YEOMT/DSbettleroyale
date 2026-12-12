@@ -1,24 +1,41 @@
 import {observeCaptureLayout} from './capture-layout.js';
 import {actionState} from '../input/action-state.js';
 import {captureNotice} from './capture-notice.js';
-import {supplyTypes} from '../render/supplies.js';
+import {LEGENDARY} from '../../../../packages/content/src/legendary-config.js';
+import {supplyTypes,legendaryIcon} from '../render/supplies.js';
 import {writeText,writeStyle,writeProperty,writeAttribute} from './dom-write.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
 const $=id=>document.getElementById(id),colors=['#3b82f6','#ef4444','#22c55e','#eab308'],names=['BLUE','RED','GREEN','YELLOW'],dots=['🔵','🔴','🟢','🟡'];
 const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(Math.floor(n%60)).padStart(2,'0');
-function gauntletHud(g,tick){
- const status=$('br-gauntlet-status'),button=$('br-attack');
- if(!g&&status.hidden)return;
- if(status.hidden===!!g)status.hidden=!g;
- writeAttribute(button,'data-gauntlet',String(!!g));
- writeAttribute(button,'aria-label',g?'대시 펀치 조준':'공격 조준');
- writeText($('br-attack-label'),g?'대시 펀치':'공격');
- const seconds=g?Math.max(0,(g.end-tick)/60).toFixed(1):0;
- writeText($('br-gauntlet-remaining'),g?supplyTypes.gauntlet.name+' · '+g.charges+'회 · '+seconds+'초':'');
- writeText($('br-gauntlet-shield'),g?.shield>0?'임시 보호막 '+Math.ceil(g.shield):'');
+function legendaryHud(s,controls){
+ const status=$('br-legendary-status'),button=$('br-legendary'),item=s?.alive&&s.legendary;
+ if(!item&&button.hidden)return;
+ if(button.hidden===!!item)status.hidden=button.hidden=!item;
+ if(!item){
+  for(const id of ['br-legendary-remaining','br-gauntlet-shield','br-legendary-timer','br-legendary-error'])writeText($(id),'');
+  return;
+ }
+ const {kind,phase,end}=item,name=supplyTypes[kind].name,glove=s.gauntlet;
+ if(button.getAttribute('data-kind')!==kind){
+  writeAttribute(button,'data-kind',kind);
+  $('br-legendary-icon').replaceChildren(legendaryIcon(kind,72));
+  writeAttribute(button,'aria-label',name+(['gauntlet','shinra'].includes(kind)?' 조준 후 놓기':' 사용'));
+ }
+ const left=Math.max(0,end-s.rw.sourceTick),seconds=(left/60).toFixed(1)+'초';
+ const state=controls?controls.state('legendary',s):actionState(s,'legendary');
+ writeAttribute(button,'data-phase',phase);
+ writeAttribute(button,'aria-disabled',String(!state.canFire));
+ writeProperty(button,'--br-cd-angle',(Math.min(1,left/(phase==='held'?LEGENDARY.hold:LEGENDARY[kind].ticks))*360).toFixed(1)+'deg');
+ writeText($('br-legendary-timer'),seconds);
+ writeText($('br-legendary-ready'),state.canFire?'F':state.frames?(state.frames/60).toFixed(1):phase==='active'&&!glove?'✓':'🔒');
+ writeText($('br-legendary-remaining'),name+(glove?' · '+glove.charges+'회':phase==='held'?' · 보유':' · 발동')+' · '+seconds);
+ writeText($('br-gauntlet-shield'),glove?.shield>0?'임시 보호막 '+Math.ceil(glove.shield):'');
+ const f=controls?.feedback?.legendary;
+ const denied=f?.state==='rejected'&&f.instanceId===item.id&&performance.now()-f.at<1600;
+ writeText($('br-legendary-error'),denied?({NO_SPACE:'넓은 곳에서 사용하세요',INVALID_TARGET:'지점을 다시 지정하세요'}[f.reason]||'지금은 사용할 수 없습니다'):'');
 }
 export function clearDetonationHud(){
- gauntletHud(null);
+ legendaryHud();
  const button=$('br-skill');if(!button?.getAttribute('data-detonation'))return;
  writeAttribute(button,'data-detonation','');writeText($('br-skill-label'),'스킬');writeText($('br-skill-count'),'');writeText($('br-skill-cd'),'');
 }
@@ -26,10 +43,9 @@ export function actionHud(s,controls){
  // A confirmed-shot callback can run after Timeline accepts a snapshot but
  // before AppUI.self stores it. Labels and gating must use the same life/state.
  const current=controls?.timeline.predicted;if(current?.id===s.id&&current.lifeSeq===s.lifeSeq)s=current;
- const glove=s.alive&&s.gauntlet;
- gauntletHud(glove,s.rw?.sourceTick);
+ legendaryHud(s,controls);
  const buff=s.supply && s.supply!=='gauntlet' && supplyTypes[s.supply], seconds=buff?Math.max(0,Math.ceil((s.supplyEnd-s.rw.sourceTick)/60)):0;
- writeText($('br-battle-status'),`HP ${Math.round(s.hp)} / ${Math.round(s.maxHp)} · KILL ${s.kills||0}`+(s.cover==='smoke'?(s.rw.smokeRevealEnd>s.rw.sourceTick?(s.rw.smokeRevealReason===1?' · 🌫️ 공격으로 노출':' · 🌫️ 피격으로 노출'):' · 🌫️ 은폐 중'):'')+(s.respawn?' · 🔄 ×'+s.respawn.tokens:'')+(s.respawn?.protectionFrames>0?' · 🛡 부활 보호':'')+(s.rw?.shield>0?' · 보호막 '+Math.ceil(s.rw.shield):'')+(seconds?' · '+buff.icon+' '+seconds+'초':'')+(s.rw?.buffs?.find(b=>b.kind==='ironReflect'&&b.end>s.rw.sourceTick)?' · ↪ 반사 '+Math.ceil((s.rw.buffs.find(b=>b.kind==='ironReflect').end-s.rw.sourceTick)/60)+'초':''));
+ writeText($('br-battle-status'),`HP ${s.hp>0?Math.max(1,Math.round(s.hp)):0} / ${Math.round(s.maxHp)} · KILL ${s.kills||0}`+(s.cover==='smoke'?(s.rw.smokeRevealEnd>s.rw.sourceTick?(s.rw.smokeRevealReason===1?' · 🌫️ 공격으로 노출':' · 🌫️ 피격으로 노출'):' · 🌫️ 은폐 중'):'')+(s.respawn?' · 🔄 ×'+s.respawn.tokens:'')+(s.respawn?.protectionFrames>0?' · 🛡 부활 보호':'')+(s.rw?.shield>0?' · 보호막 '+Math.ceil(s.rw.shield):'')+(seconds?' · '+buff.icon+' '+seconds+'초':'')+(s.rw?.buffs?.find(b=>b.kind==='ironReflect'&&b.end>s.rw.sourceTick)?' · ↪ 반사 '+Math.ceil((s.rw.buffs.find(b=>b.kind==='ironReflect').end-s.rw.sourceTick)/60)+'초':''));
  let detonation='';const bomb=['emoji-039','emoji-072','emoji-156'].includes(s.abilityId);
  for(const kind of ['attack','skill']){const state=controls?controls.state(kind,s):actionState(s,kind),{frames,max,canFire:ready,canAim,channel}=state,button=$('br-'+kind),label=$('br-'+kind+'-cd');
   if(kind==='skill'){detonation=bomb?(state.state==='RECAST'?'ready':state.state==='RECAST_WAIT'?'countdown':''):'';writeAttribute(button,'data-detonation',detonation);}
@@ -37,13 +53,6 @@ export function actionHud(s,controls){
   const text=({RECOVERY:'연결',PAUSED:'중지',DEAD:'🔒',STUNNED:'🔒 '+(Math.max(s.stunned||0,(s.rw?.stunEnd||0)-(s.rw?.sourceTick||0))/60).toFixed(1),CAPTURED:'🔒 '+(Math.max(0,(s.rw?.capture?.end||0)-(s.rw?.sourceTick||0))/60).toFixed(1),LOCKED:'🔒',RECAST_WAIT:'기폭 중',FROZEN:'⏳',CHANNEL:s.rw?.hold?(s.rw.hold.kind==='charge'?'차징':'채널링'):'조준',REQUEST_GUARD:'·'})[state.state];
   writeText(label,text|| (kind==='skill'&&detonation==='ready'?(s.abilityId==='emoji-156'?'기폭':'기폭!'):state.state==='RECAST'?(s.rw.recast.indefinite?'기폭':(Math.max(0,s.rw.recast.end-s.rw.sourceTick)/60).toFixed(1)):ready?'✓':(frames/60).toFixed(1)));
   writeAttribute(button,'aria-disabled',String(!ready&&!channel));writeAttribute(button,'data-action-state',state.state);writeAttribute(button,'data-feedback',controls?.feedbackState(kind)||'');
- }
- if(glove){
-  writeText($('br-skill-label'),'스킬 잠금');writeText($('br-skill-count'),'');
-  $('br-skill-count').classList.toggle('br-recast-count',false);
-  $('br-skill').classList.toggle('br-channel-aim',false);
-  $('br-joystick').classList.toggle('br-state-locked',!!s.rw?.locks?.move);
-  return;
  }
  const recast=s.rw?.recast,maxRecasts=manifest.reworkDefinitions[s.abilityId]?.skill?.extraUses;
  writeText($('br-skill-count'),detonation==='ready'?(recast.indefinite?'표식 유지':(Math.max(0,recast.end-s.rw.sourceTick)/60).toFixed(1)+'초'):detonation==='countdown'?'3 → 2 → 1':recast?'재사용 '+recast.left+'/'+recast.total:maxRecasts&&s.cooldown>0?'재사용 0/'+maxRecasts:s.skillUsesLeft<0?'∞':s.skillUsesLeft+'회');

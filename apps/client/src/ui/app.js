@@ -107,7 +107,17 @@ export class AppUI{
   if(type==='leaderboard'){this.board=p;this.renderer.session.matchKey=p.matchKey;if(p.capture||this.room?.config.mode==='team-respawn')this.original.live(p,this.renderer.teacher);if(this.renderer.session.tkBoardOpen)this.original.board(p);}
   if(type==='full_state'){this.requestedStatic=null;this.controls.syncFloor(p.self?.inputFloor);if(p.static)this.timeline.setStatic(p.static);this.renderRoom(p.room,true);this.classroomBanner.reset(p.snapshot?.announcements?.seq||0);if(p.snapshot)this.receive('snapshot',{...p.snapshot,self:p.self});else if(p.self)this.self(p.self);}
   if(type==='snapshot'){if(!this.timeline.static&&this.requestedStatic!==this.net.scope.matchId){this.requestedStatic=this.net.scope.matchId;this.net.send('RESYNC',{});}const previousTick=this.timeline.samples.at(-1)?.state.serverTick;if(!this.timeline.accept(p))return;this.renderer.poses.snapshot(p,previousTick,performance.now(),e=>{this.controls.confirmShot(e);this.renderer.combatTurn(e);});if(p.self)this.self(p.self);this.lastView=p;this.battleHud(p);if(p.announcements)this.classroomBanner.accept(p.announcements,p.serverTick,this.room.players,performance.now(),this.objectiveNoticeActive());}
-  if(type==='private_state'&&p)this.self(p);
+  if(type==='private_state'&&p){
+   // A legendary command is resolved on receipt. Use that private ACK to
+   // close the input gate now, before the next 20 Hz world snapshot. Keep
+   // movement prediction and wall reconciliation on the normal snapshot path.
+   const a=this.timeline.predicted;
+   if(a?.id===p.id&&a.lifeSeq===p.lifeSeq&&a.alive&&p.alive&&p.rw.sourceTick>=a.rw.sourceTick&&
+    (a.legendary?.id!==p.legendary?.id||a.legendary?.phase!==p.legendary?.phase||a.gauntlet?.phase!==p.gauntlet?.phase)){
+    this.timeline.predicted={...p,x:a.x,y:a.y,vx:a.vx,vy:a.vy};
+   }
+   this.self(p);
+  }
   if(type==='event'){this.timeline.event(p);this.controls.confirmShot(p);if(this.renderer.teacher)this.renderer.camera.observe(p);this.renderer.poses.accept(p,this.timeline.samples.at(-1)?.state.actors||[],performance.now());this.renderer.combatTurn(p);this.audio.effect(p,this.net.session?.playerId,this.net.restoring?null:this.net.lifeSeq);if(p.type==='DEATH'&&p.data.playerId===this.net.session?.playerId){const c=p.data.cause,a=manifest.roster.find(a=>a.id===c?.ability),suffix={zone:'위험구역 피해로 탈락',dot:'지속 피해로 탈락',reflection:'반사 피해로 탈락',environment:'환경 피해로 탈락',unknown:'탈락 · 원인 정보 없음'}[c?.kind];text('br-death-cause',suffix||(a?a.name+'의 '+c.skill+'에 탈락':'탈락 · 원인 정보 없음'));show('br-death-cause');}}
 
   if(type==='error'&&p.code==='SIMULATION_PAUSED'){if(this.room)this.room.simulationFault=true;this.pauseWaiting=true;this.clearCombatInputs();this.syncCombatState();this.pauseBanner();}

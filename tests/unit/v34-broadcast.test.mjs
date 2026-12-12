@@ -68,10 +68,10 @@ test('shared announcement block survives snapshot replacement; idle delivery car
 test('10-event burst has bounded priority queue, ignores repeats, full recovery floor and capture notice suppress old kills',()=>{
  const w=makeWorld('solo'),node={},heard=[],banner=new ClassroomBanner(node,()=>heard.push('sound'),()=>true);
  try{
-  for(let i=0;i<10;i++){w.game.announceClassroom('supply-claimed',{supply:'guard',playerId:'actor0'});banner.accept(w.game.classroomAnnouncements,0,players,i,false);}
+  for(let i=0;i<10;i++){w.game.announceClassroom('supply-claimed',{supply:'haste',playerId:'actor0'});banner.accept(w.game.classroomAnnouncements,0,players,i,false);}
   assert.equal(banner.pending.length,3);assert.equal(w.game.classroomAnnouncements.events.length,3);
   w.game.announceClassroom('final-three');banner.accept(w.game.classroomAnnouncements,0,players,10,false);assert.match(node.textContent,/FINAL 3/);
-  w.game.announceClassroom('supply-claimed',{supply:'attack',playerId:'actor0'});banner.accept(w.game.classroomAnnouncements,0,players,15,false);assert.match(node.textContent,/FINAL 3/);assert.equal(heard.length,1);
+  w.game.announceClassroom('supply-claimed',{supply:'haste',playerId:'actor0'});banner.accept(w.game.classroomAnnouncements,0,players,15,false);assert.match(node.textContent,/FINAL 3/);assert.equal(heard.length,1);
   banner.advance(50,true);assert.equal(node.hidden,true);const last=banner.cursor;banner.reset(last);banner.accept(w.game.classroomAnnouncements,0,players,2110,false);assert.equal(node.hidden,true);
   banner.reset();assert.equal(banner.cursor,0);assert.equal(banner.pending.length,0);
   assert.equal(classroomName(' <가\u202e림> '),'가림');assert.equal(announcementText({kind:'first-blood',playerId:'x'},[{id:'x',name:'<가림>'}]),'FIRST BLOOD! · 가림');

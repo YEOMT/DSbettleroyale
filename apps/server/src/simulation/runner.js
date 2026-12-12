@@ -5,7 +5,7 @@ import {combatRecipient,stopEliminatedCombat} from '../ws/participation.js';
 export function attachSimulation(manager,metrics){
  let stopped=false,suspended=false,timer,last=performance.now();
  manager.startBattle=room=>{
-  room.world=createWorld(undefined,{...room.config,gauntletEnabled:room.gauntletEnabled,matchId:room.matchId,quizBank:room.quizBank},room.matchId,room.students().map(p=>({id:p.id,name:p.name,abilityId:p.draft.abilityId,team:p.team,quizScore:p.quiz?.score||0,rerolls:p.draft.rerolls})),event=>sendEvent(room,event));
+  room.world=createWorld(undefined,{...room.config,gauntletEnabled:room.gauntletEnabled,legendaryEnabled:room.legendaryEnabled,matchId:room.matchId,quizBank:room.quizBank},room.matchId,room.students().map(p=>({id:p.id,name:p.name,abilityId:p.draft.abilityId,team:p.team,quizScore:p.quiz?.score||0,rerolls:p.draft.rerolls})),event=>sendEvent(room,event));
   room.world.onInputApplied=input=>{if(Number.isFinite(input.receivedAt))metrics.inputApply.add(performance.now()-input.receivedAt);};
   room.debt=0;room.lastSnapshot=performance.now();room.nextSnapshot=room.lastSnapshot+50;room.snapshotSeq=0;room.overloadSince=0;room.static=getStaticState(room.world);
   for(const m of room.members.values())m.peer?.send('STATIC_STATE',room.static);
@@ -24,7 +24,7 @@ export function attachSimulation(manager,metrics){
     if(event.type==='DEATH'&&event.data.playerId!==m.id)continue;
     if(!['DEATH','ESCAPE_STATE'].includes(event.type)){
      const d=event.data,b=world.brViewerBounds(self,{});
-     if(event.type==='FX'&&d.style?.startsWith('gauntlet')){
+     if(event.type==='FX'&&(d.style?.startsWith('gauntlet')||d.style==='shinra-hit')){
       const source=world.byId.get(d.sourceId),target=world.byId.get(d.targetId);
       if((source&&source!==self&&world.game.isConcealedFrom(source,self))||
          (target&&target!==self&&world.game.isConcealedFrom(target,self)))continue;

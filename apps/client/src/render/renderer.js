@@ -2,8 +2,10 @@ import {impactFrameMs,impactFrameActive} from './impact-feel.js';
 import {FLASH_MS,markHealthHit,drawStudentHealth,pruneHealthTrails} from './health-feedback.js';
 import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legends360.js';
 import {clearPortalArt,escapeScene} from './escape-scene.js';
-import {drawSupply, supplyTypes} from './supplies.js';
-import {drawGauntlet,punchPose} from './gauntlet.js';
+import {drawSupply} from './supplies.js';
+import {punchPose} from './gauntlet.js';
+import {drawEquipment} from './legendary.js';
+import {drawSphere,drawSandBurst} from './shinra.js';
 import {StaticFloor} from './static-floor.js';
 import {hostAssetsReady} from './host-projectile.js';
 import {captureScene,captureFrameCost} from './capture-scene.js';
@@ -95,7 +97,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){cancelCombatTurn(this);this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -201,6 +203,8 @@ export class Renderer{
   escapeScene(this,p,view,map,zoom);
 
   for(const z of view.zones||[])if(z.meta.endFrame>view.effectTick)this.paint.brPaintGround(p,z.x,z.y,z.radius,z.color,z.type,zoom,false,{...z.meta,tick:view.effectTick});
+  if(view.spheres)for(const sphere of view.spheres)drawSphere(this,p,sphere,view.effectTick,zoom,w,h,Graphics);
+  for(const fx of view.effects)if(fx.style==='shinra-burst')drawSandBurst(this,p,fx,view.renderTick,zoom,w,h);
   for(const [i,t]of (view.turrets||[]).entries()){if(this.pixi&&this.teacher){p.circle(t.x,t.y,23,t.golden?'#fbbf24':'#64748b',1);p.circle(t.x,t.y,24,'#fff',1,2);}else{const radius=Math.max(15,5/zoom);p.rect(t.x-radius*.8,t.y+radius*.45,radius*1.6,radius*.38,t.golden?'#fbbf24':'#94a3b8',1);this.glyph(t.emoji||'🗼',t.x,t.y,radius,'turret-'+i);}}
   if(this.teacher&&!this.pixi&&pose.lod!=='performance'&&!view.capture)hostEffects(this.ctx,view.hostEffects,'ground');
   drawRoster10Scene(this,p,view,zoom);
@@ -216,9 +220,15 @@ export class Renderer{
     const guide=aimGuide(logical,kind,{aim,power},map,this.timeline.kernel,this.timeline.collisionWalls(view),view.actors,view.shots,this.session.roomMeta?.mode==='solo'?view.ring:null);
     if(guide){this.aimGuide=guide;paintGuide(foreground,logical,guide,zoom);}
    };
+   const special=c.legendary?.target();
+   if(special&&c.legendary.current()){
+    const guide=aimGuide(logical,'legendary',special,map,this.timeline.kernel,this.timeline.collisionWalls(view),view.actors);
+    if(guide){this.aimGuide=guide;paintGuide(foreground,logical,guide,zoom);}
+   }else if(!c.legendary?.drag){
    for(const [kind,g] of c.gestures)show(kind,c.gestureAim(kind,g),g.power,kind==='attack'&&!g.moved&&now-g.at<=220);
    if(c.heldSkill&&!c.gestures.has('skill'))show('skill',c.aim,1,false);
-   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show(logical.gauntlet?'attack':'skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
+   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show('skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
+   }
   }
   if(!this.teacher&&self?.alive){const speed=Math.hypot(self.vx||0,self.vy||0);if(speed>3.2){const ux=self.vx/speed,uy=self.vy/speed;for(let i=0;i<3;i++){const side=(i-1)*42/zoom,phase=((now*.12+i*29)%52)/zoom,x=self.x-ux*(58/zoom+phase)-uy*side,y=self.y-uy*(58/zoom+phase)+ux*side;p.line(x,y,x-ux*(24+i*3)/zoom,y-uy*(24+i*3)/zoom,'#bfdbfe',Math.min(.42,(speed-3)*.065),Math.max(1.5,2.2/zoom),'round');}}}
   if(this.teacher){if(this.pixi)drawHostActors(this,p,foreground,view,pose,now);else this.hostCanvas(view,pose,now);}
@@ -242,7 +252,7 @@ export class Renderer{
   for(const fx of view.effects){
    // The existing damage rim and life-scoped poses own these contacts. Do
    // not play the original character's signature or fallback particles too.
-   if(fx.style==='gauntlet-wall'||fx.style==='gauntlet-punch')continue;
+   if(fx.style==='gauntlet-wall'||fx.style==='gauntlet-punch'||fx.style==='shinra-burst')continue;
    const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
    // Reuse Timeline's current-life actor index; no per-frame map or actor scan.
    // Unknown or retired sources retain the original contact instead of guessing.
@@ -261,15 +271,15 @@ export class Renderer{
   const ids=this.actorIds??=new Set();ids.clear();
   for(const a of view.actors){
    ids.add(a.id);
-   if(a.alive&&a.gauntlet)drawGauntlet(this,p,a,view,zoom);
-   else if(a.alive && a.supply && a.supply!=='gauntlet' && a.supplyEnd>view.effectTick) {
-    const size=Math.max(8/zoom, a.radius*.34);
-    this.glyph(supplyTypes[a.supply].icon,a.x+a.radius+size*.5,a.y,size,'supply-buff-'+a.id);
-    p.arc(a.x+a.radius+size*.5,a.y,size+3/zoom,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(a.supplyEnd-view.effectTick)/supplyTypes[a.supply].duration),supplyTypes[a.supply].color,1,2/zoom);
-   }
+   drawEquipment(this,foreground,a,view,zoom);
   }
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);
-  if(this.pixi){for(const [key,s]of this.sprites){const prefix=['actor-','name-','level-','glow-','host-info-name-'].find(p=>key.startsWith(p));if(prefix&&!ids.has(key.slice(prefix.length))){s.destroy();this.sprites.delete(key);}}
+  if(this.pixi){for(const [key,s]of this.sprites){
+   const prefix=['actor-','name-','level-','glow-','host-info-name-'].find(p=>key.startsWith(p));
+   if(prefix&&!ids.has(key.slice(prefix.length))||!s.visible&&(key.startsWith('legendary-')||key.startsWith('glove-')||key.startsWith('sand-')||key.startsWith('supply-buff-'))){
+    s.destroy();this.sprites.delete(key);
+   }
+  }
    for(const [key,l]of this.labels)if(key.startsWith('host-name-')&&!ids.has(key.slice(10))){l.destroy();this.labels.delete(key);}}
   for(const [id,entry]of this.hostInfoSources||[])if(!ids.has(id)){const t=this.textures.get(entry.source);if(t){t.destroy(true);this.textures.delete(entry.source);}this.hostInfoSources.delete(id);}
   pruneHealthTrails(this,now);

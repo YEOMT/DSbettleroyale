@@ -1,4 +1,5 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {normalRadius} from '../combat/giant.js';
 export function install(__brScope){
 
 }
@@ -24,7 +25,7 @@ export const initializers=[
                     displayEmoji:'🏀',color:'#fb923c',visualOnlyReturn:true,boomerang:true,noFarm:true,cancelOnStun:false},(live,e)=>{
                     if(!R.validContext(live)||R.state(live.owner).lastCast?.castId!==live.castId){R.end(e,'obsolete');return;}
                     e.previousPos=R.copy(e.pos);const delta=live.owner.pos.sub(e.pos),d=delta.mag();
-                    if(d<=Math.max(e.speed,live.owner.radius*.65)){
+                    if(d<=Math.max(e.speed,normalRadius(live.owner)*.65)){
                         if(!live.reboundRefunded){live.reboundRefunded=true;live.owner.cooldown=Math.max(0,Number(live.owner.cooldown||0))*.5;
                             live.g.addText(live.owner.pos,'리바운드! 쿨타임 50% 감소','#fdba74',19,55);}
                         R.end(e,'returned');return;

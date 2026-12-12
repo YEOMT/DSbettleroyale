@@ -90,7 +90,7 @@ async function sample(on){
   await other.evaluate(async()=>{window.auditApp=await import('/src/main.js');});
   await all(p=>p.evaluate(install));
   const sequences=new Map();
-  let active=false;
+  let active=false,instanceId;
   timer=setInterval(()=>{
    for(const [i,c] of h.clients.entries()){
     c.messages=c.messages.filter(m=>!['SNAPSHOT','EVENT','EVENT_BATCH','PRIVATE_STATE'].includes(m.type));
@@ -98,8 +98,10 @@ async function sample(on){
     const seq=(sequences.get(c)||0)+1;sequences.set(c,seq);
     const aim={x:1,y:0};
     c.send('INPUT_BATCH',{commands:[{seq,clientTick:seq*6,move:{x:seq%20<10?.2:-.2,y:0},aim}]});
-    if(seq%10===1)for(const kind of i===0&&study==='gauntlet'?['attack']:['attack','skill'])
-     c.command('ACTION',{seq,kind,aim,aimPower:1}).catch(()=>{leg.rejected=(leg.rejected||0)+1;});
+    const wield=i===0&&study==='gauntlet';
+    const punch=wield&&glove&&instanceId&&c.snapshot.self.legendary?.id===instanceId;
+    if(seq%10===1)for(const kind of wield?[punch?'legendary':'attack']:['attack','skill'])
+     c.command('ACTION',{seq,kind,aim,aimPower:1,...(punch?{instanceId}:{})}).catch(()=>{leg.rejected=(leg.rejected||0)+1;});
    }
   },100);
   for(let i=0;i<rounds;i++){
@@ -121,7 +123,7 @@ async function sample(on){
    const actions=(await h.rpc('polish-state')).actions;
    row.actions=[actions[0],actions.at(-1)].map(({attack,skill})=>({attack,skill}));
    assert.ok(row.actions.every(a=>a.attack>0&&a.skill>0));
-   if(study==='gauntlet')row.equipment=await h.rpc('stability362-equip');
+   if(study==='gauntlet'){row.equipment=await h.rpc('stability362-equip');instanceId=row.equipment.instanceId;}
    active=true;await all(p=>p.evaluate(()=>probe362.start()));
    const before=await h.rpc('status');await h.rpc('polish-input-window');
    await delay(4300);if(study==='gauntlet')row.during=await h.rpc('stability362-charges');

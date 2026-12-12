@@ -2,7 +2,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {signatureBaseline} from './signature359-metrics.mjs';
 
 // Both cohorts compare releases with identical content. Only the explicit
-// v36.1 -> v36.2 pair crosses a rule revision, with the new supply disabled.
+// v36.2 -> v36.3 pair crosses a rule revision, with the new supply disabled.
 const historicalRevision='v35.7-authority-1-overdrive-ii';
 export function signatureCohort(name,head){
  if(name==='history')return {
@@ -11,9 +11,9 @@ export function signatureCohort(name,head){
   revisions:[historicalRevision,historicalRevision]
  };
  if(name==='upgrade'&&/^[a-f0-9]{40}$/.test(head))return {
-  name,base:{label:'v361',sha:'2d55aafba81cda39a935af72e8ce279b14e55ec3'},candidate:{label:'candidate',sha:head},
+  name,base:{label:'v362',sha:'18e759efdf3e6efb8a6135025f92a81482165011'},candidate:{label:'candidate',sha:head},
   contentHash:'a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84',
-  revisions:['v36.0-authority-1-legends','v36.2-authority-gauntlet']
+  revisions:['v36.2-authority-gauntlet','v36.3-authority-legendary']
  };
  throw Error('INVALID_SIGNATURE_COHORT');
 }

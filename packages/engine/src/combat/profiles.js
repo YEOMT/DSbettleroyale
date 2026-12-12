@@ -1,4 +1,5 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {basicMuzzle,basicReach,basicSizeScale} from './giant.js';
 export function install(__brScope){
 __brScope.brTierValue = function brTierValue(tier,values) { return Number(values[tier]==null?values.C:values[tier]); };
 
@@ -172,20 +173,21 @@ __brScope.brMoveBasicStep = function brMoveBasicStep(pos,aim,distance,radius,wal
             return moved;
         };
 
-__brScope.brAimSpec = function brAimSpec(ability,kind,playerRadius,power,mods) {
+__brScope.brAimSpec = function brAimSpec(ability,kind,playerRadius,power,mods,giant=null) {
             mods=mods||__brScope.brRunClientMods();
             if(kind==='skill'&&__brScope.brReworkDefinition(ability)&&__brScope.BRRework?.aimSpec)return __brScope.BRRework.aimSpec(ability,kind,playerRadius,power,mods);
             var spec=__brScope.brBaseAimSpec(ability,kind,playerRadius,power),caps=__brScope.brRunCapabilities(ability);
             if(kind==='attack'){
-                if(caps.basic.melee){
-                    spec.halfAngle=__brScope.brRunBasicProfile(ability,mods).halfAngle;
-                    spec.step=__brScope.brBasicStepDistance(ability,mods,false);
-                    spec.range=Math.max(playerRadius,(spec.range*Number(mods.basicRange||1))-spec.step);
+                var profile=__brScope.brRunBasicProfile(ability,mods);
+                if(giant)spec.giant=true;
+                if(profile.close){
+                    spec.halfAngle=profile.halfAngle;
+                    spec.step=__brScope.brBasicStepDistance(ability,mods,giant?.haste||false);
+                    spec.range=Math.max(playerRadius,basicReach(playerRadius,profile.rangeBonus,mods,giant)*(giant?.rangeScale||1)-spec.step);
                 }
                 else{
-                    var profile=__brScope.brRunBasicProfile(ability,mods);
-                    spec.width=__brScope.brBasicShotSize(ability,true,mods)*2*Number(mods.basicSize||1);
-                    spec.range=playerRadius*.7+Math.ceil(profile.range/profile.speed)*profile.speed;
+                    spec.width=__brScope.brBasicShotSize(ability,true,mods)*2*basicSizeScale(mods,giant)*(giant?.sizeScale||1);
+                    spec.range=basicMuzzle(playerRadius,spec.width/2,giant)+Math.ceil(profile.range/profile.speed)*profile.speed;
                     if(profile.count>1){spec.shape='cone';spec.halfAngle=profile.spread*(profile.count-1)*.5+.025;}
                 }
             }else{

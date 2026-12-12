@@ -19,7 +19,7 @@ function command(w,p,type,values){
 }
 function drive(w,p,trial){
  const g=w.game,ring=g.ringGeometry,drop=g.combatSupply?.kind==='gauntlet'?g.combatSupply:null;
- const glove=p.combatBuff?.kind==='gauntlet'?p.combatBuff:null;
+ const glove=p.legendary?.kind==='gauntlet'?p.legendary:null;
  let nearest=null,d=Infinity;
  for(const q of g.aliveRealPlayers){
   if(p===q||w.brSmokeConcealed(g.smokes,q,p,g.frame))continue;
@@ -33,15 +33,16 @@ function drive(w,p,trial){
  else if(ring&&Math.hypot(ring.cx-p.pos.x,ring.cy-p.pos.y)>ring.radius-160)move=inward;
  else if(g.frame<3000)move=p.id%2?{x:-inward.y,y:inward.x}:{x:inward.y,y:-inward.x};
  const shot=trial?.active;
- if(trial?.evade&&shot?.aimed===p.remoteId&&trial.picker?.combatBuff?.punch?.start===shot.start&&
+ if(trial?.evade&&shot?.aimed===p.remoteId&&trial.picker?.legendary?.punch?.start===shot.start&&
     !p.stunned&&!w.brSmokeConcealed(g.smokes,trial.picker,p,g.frame)){
   move={x:-shot.dy*shot.side,y:shot.dx*shot.side};
   shot.evadeInputs++;
  }
  command(w,p,'INPUT',{move,aim});
- if(nearest&&!p.stunned&&!p.basicCooldown&&d<=(glove?radius:440)&&(!glove||(!glove.punch&&g.frame>=glove.ready))){
+ if(nearest&&!p.stunned&&(glove||!p.basicCooldown)&&d<=(glove?radius:440)&&(!glove||(!glove.punch&&g.frame>=(glove.ready??0)))){
   if(trial&&glove)trial.aimed=nearest.remoteId;
-  command(w,p,'ACTION',{kind:'attack',aim,gauntlet:!!glove});
+  if(glove)command(w,p,'ACTION',{kind:'legendary',instanceId:glove.id,aim});
+  else command(w,p,'ACTION',{kind:'attack',aim});
  }
 }
 function play(mapIndex,sample){
@@ -75,9 +76,9 @@ function play(mapIndex,sample){
   for(let i=0;i<cutoff&&!w.finished;i++){
    if(g.frame%6===0)for(const p of w.byId.values())if(p.alive)drive(w,p,trial);
    stepWorld(w);
-   if(g.frame===3000){
+   if(!summary.wave && g.combatSupply?.kind==='gauntlet'){
     summary.wave=g.combatSupply?.kind??null;
-    if(summary.wave!=='gauntlet')continue;
+    summary.warningTick=g.frame;
     location={x:g.combatSupply.pos.x,y:g.combatSupply.pos.y};
     for(const [id,p] of w.byId)if(p.alive){
      summary.approaches.push({id,tier:p.ability.t,hp:p.hp,maxHp:p.maxHp,nearest:p.pos.dist(location)});
@@ -85,7 +86,7 @@ function play(mapIndex,sample){
    }
    if(location&&!picker){
     observeDistance();
-    picker=g.aliveRealPlayers.find(p=>p.combatBuff?.kind==='gauntlet');
+    picker=g.aliveRealPlayers.find(p=>p.legendary?.kind==='gauntlet');
     if(picker)summary.claimed={id:picker.remoteId,tick:g.frame,tier:picker.ability.t,
      ability:picker.ability.id,hp:picker.hp,killsAtClaim:picker.kills,aliveAfter10s:null};
     else if(!g.combatSupply){summary.dropRemovedAt=g.frame;location=null;}
@@ -95,13 +96,13 @@ function play(mapIndex,sample){
     }
    }
    if(picker){
-    if(picker.combatBuff?.punch?.start===g.frame)summary.punches.push(g.frame);
+    if(picker.legendary?.punch?.start===g.frame-1)summary.punches.push(g.frame-1);
     if(trial){
-     const punch=picker.combatBuff?.punch;
-     if(punch?.start===g.frame){
+     const punch=picker.legendary?.punch;
+     if(punch?.start===g.frame-1){
       const {x:dx,y:dy}=punch.dir,q=w.byId.get(trial.aimed),{x,y}=picker.pos;
       const across=dx*(q.pos.y-y)-dy*(q.pos.x-x);
-      trial.active={start:g.frame,aimed:q.remoteId,x,y,dx,dy,side:across<0?-1:1,evadeInputs:0,
+      trial.active={start:punch.start,aimed:q.remoteId,x,y,dx,dy,side:across<0?-1:1,evadeInputs:0,
        lateralExit:false,hit:null,initialDistance:picker.pos.dist(q.pos)};
       summary.traces.push(trial.active);
      }
@@ -117,7 +118,7 @@ function play(mapIndex,sample){
        shot.end=g.frame;trial.active=null;
       }
      }
-     if(picker.combatBuff?.kind!=='gauntlet'&&summary.claimed.killsAtRelease===null){
+     if(picker.legendary?.kind!=='gauntlet'&&summary.claimed.killsAtRelease===null){
       Object.assign(summary.claimed,{release:g.frame,killsAtRelease:picker.kills,rankAtRelease:killRank(w,picker)});
      }
     }
@@ -179,8 +180,8 @@ await mkdir('artifacts/v36-2',{recursive:true});
 await writeFile('artifacts/v36-2/'+(stability?'stability-opportunities':'opportunities')+'.json',JSON.stringify({
  sample:'Synthetic solo, '+runs.length+' fixed seeds, 20 actors (4 per tier). Not classroom telemetry or a win-rate estimate.',
  ...(stability?{evade:'Second seed on each map. The aimed-at rival sends perpendicular movement at 10 Hz while the wearer is visible and the rival is not stunned. Kill rank counts all participants strictly ahead on kills, plus one. Placement is survival order.'}:{}),
- policy:'10 Hz movement and basic attacks only. Orbit, chase announced gauntlet, then fight nearest smoke-visible rival. No pathfinding or manual augments.',
- approach:'Alive at warning, current HP and tier at tick 3000. Within 660 world units of the drop centre through pickup/removal, regardless of intervening cover.',
+ policy:'10 Hz movement, basic attacks and dedicated punches. Orbit, chase announced gauntlet, then fight nearest smoke-visible rival. No pathfinding or manual augments.',
+ approach:'Alive at warning, current HP and tier at first gauntlet warning. Within 660 world units of the drop centre through pickup/removal, regardless of intervening cover.',
  observation:'Authority punch start, hit and wall events. Total kills and rank at game end or 18000 ticks. Null means unobserved.',
  total,runs
 },null,2)+'\n');

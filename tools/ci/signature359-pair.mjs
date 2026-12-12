@@ -1,4 +1,4 @@
-// Fixed historical pair or exact v36.1 and PR head. One attempt per build.
+// Fixed historical pair or exact v36.2 and PR head. One attempt per build.
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
@@ -52,7 +52,7 @@ try{
   const result=run(version.label,version.cwd,['tests/combat/recovery356-live.mjs',version.label,renderer,quality],{
    SMOOTH358:'1',OVERDRIVE357:'1',CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',POLISH_ACTION_TRACE:'1',SIGNATURE_INPUT_WINDOWS:'1',
    POLISH_PLAYERS:String(players),POLISH_ROUNDS:String(rounds),POLISH_RUN_TAG:tag,POLISH_MODE:'solo',
-   CLASSROOM_MAP:'0',GAUNTLET_ENABLED:'false',
+   CLASSROOM_MAP:'0',GAUNTLET_ENABLED:'false',LEGENDARY_ENABLED:'false',
   });
   const dir=path.join(version.cwd,'artifacts/v35-8',name(version.label));
   if(fs.existsSync(dir+'/report.json')&&fs.statSync(dir+'/report.json').mtimeMs>=result.startedAt){

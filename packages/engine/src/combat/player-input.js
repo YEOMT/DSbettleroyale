@@ -1,6 +1,7 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {basicMuzzle,basicReach,basicSizeScale,giantEffect,giantPreview,normalRadius} from './giant.js';
 import {activeSupply} from '../farm/combat-supplies.js';
-import {startGauntlet} from './gauntlet.js';
+import {LEGENDARY} from '../../../content/src/legendary-config.js';
 export function install(__brScope){
 __brScope.brFindDirectionalTarget = function brFindDirectionalTarget(p,g,aim,spec,endpointOnly) {
             var best=null,bestScore=Infinity,range=Math.max(1,Number(spec.range||0));
@@ -59,7 +60,7 @@ __brScope.brMakeAimTarget = function brMakeAimTarget(p,point,victim) {
 
 __brScope.brPlayableEnemiesInCone = function brPlayableEnemiesInCone(p,g,aim,range,halfAngle,maxCount) {
             var minDot=Math.cos(halfAngle),found=[];
-            g.getNearbyParticipants(p.pos,range+100).forEach(function(o){
+            g.getNearbyParticipants(p.pos,range+Math.max(100,g.maxBodyRadius||0)).forEach(function(o){
                 if(!o.alive||o===p||o.id===999||(p.team&&o.team===p.team)||!__brScope.brCanHostileTarget(o,p))return;
                 var rel=o.pos.sub(p.pos),dist=rel.mag(),dot=dist>0?(rel.x*aim.x+rel.y*aim.y)/dist:1;
                 if(__brScope.brSectorTouches(p.pos,o,aim,range,halfAngle,__brScope.BR_CONTACT.skillConeTarget)&&!g.checkWallBetween(p.pos,o.pos))found.push({o:o,dist:dist,dot:dot});
@@ -85,7 +86,7 @@ __brScope.brApplyPlayableHit = function brApplyPlayableHit(p,g,target,damage,pus
 __brScope.brStartPlayerDash = function brStartPlayerDash(p,aim,speed,range,damage,push,stun,style,color) {
             const hits=new Set(),direction=__brScope.brNormalizeAimVector(aim.x,aim.y),cast=p._runSkillCast||__brScope.brRunSkillSnapshot(p);
             const token='dash:'+(p.farmActionSeq=(p.farmActionSeq||0)+1),sourceId=p.remoteId||('player-'+p.id);
-            const geometry=__brScope.brFxCommand(p,'capsule',{width:__brScope.brDashWidth(p.radius),token:sourceId+'|'+token,harmless:damage<=0});
+            const skillRadius=normalRadius(p),geometry=__brScope.brFxCommand(p,'capsule',{width:__brScope.brDashWidth(skillRadius),token:sourceId+'|'+token,harmless:damage<=0});
             const dash={dir:direction,speed:Math.max(1,speed),remaining:Math.max(0,range),origin:new __brScope.Vec2(p.pos.x,p.pos.y),lastFxFrame:-9999,
                 contact:function(g,from,to){
                     // Send only a travelled path. Cumulative path replaces its older event every four ticks.
@@ -98,11 +99,11 @@ __brScope.brStartPlayerDash = function brStartPlayerDash(p,aim,speed,range,damag
                     return __brScope.brWithRunSkill(p,g,function(){
                         __brScope.brFarm.line(g,p,from,to,geometry.width*.5,.65,token);
                         __brScope.BRRework?.nativeLineTurrets(g,p,from,to,geometry.width,damage,token);
-                        const segment=to.sub(from),middle=from.add(to).mult(.5),reach=segment.mag()*.5+p.radius+150+Number(g.maxParticipantStep||0);
+                        const segment=to.sub(from),middle=from.add(to).mult(.5),reach=segment.mag()*.5+skillRadius+Math.max(150,g.maxBodyRadius||0)+Number(g.maxParticipantStep||0);
                         const contacts=[];
                         for(const o of g.getNearbyParticipants(middle,reach)){
                             if(o===p||!o.alive||o.id===999||(p.team&&p.team===o.team)||!__brScope.brCanHostileTarget(o,p)||hits.has(o.id))continue;
-                            const hit=__brScope.brDashTouchTime(from,to,o,p.radius,!!g.resolvingDashContacts);
+                            const hit=__brScope.brDashTouchTime(from,to,o,skillRadius,!!g.resolvingDashContacts);
                             if(!hit||g.checkWallBetween(new __brScope.Vec2(hit.x,hit.y),new __brScope.Vec2(hit.targetX,hit.targetY)))continue;
                             contacts.push({o,hit});
                         }
@@ -197,7 +198,7 @@ __brScope.brCastPlayableSkill = function brCastPlayableSkill(p,g,aim,power,info,
                 });
                 if(key==='teleport-lava')g.zones.push(new __brScope.Zone(p,new __brScope.Vec2(landing.x,landing.y),landingRadius,8,120,'rgba(255,100,20,0.5)','dmg',{scaledRadius:true}));
             } else if(key==='ranged-power') {
-                var profile=__brScope.brRangedPowerProfile(p.ability),muzzle=p.radius*.78,count=__brScope.brRunCount(1,__brScope.brRunMod(p,'skillCount',0));
+                var profile=__brScope.brRangedPowerProfile(p.ability),muzzle=normalRadius(p)*.78,count=__brScope.brRunCount(1,__brScope.brRunMod(p,'skillCount',0));
                 for(var shotIndex=0;shotIndex<count;shotIndex++){
                 var shotDir=aim.rotate((shotIndex-(count-1)*.5)*.10);
                 var powerShot=new __brScope.Projectile(p,p.pos.add(shotDir.mult(muzzle)),shotDir,profile.speed,profile.damage,profile.size,'bullet',profile.color,profile.blast,null,
@@ -225,7 +226,7 @@ __brScope.brCastPlayerSkillBase = function brCastPlayerSkillBase(p,g,aim,power) 
             if(__brScope.BRRework?.defs[p.ability.id])return __brScope.BRRework.cast(p,g,aim,power);
             if(!p.alive)return false;
             p.abilityUses++;p.basicContactUntilFrame=-1;
-            var spec=__brScope.brAimSpec(p.ability,'skill',p.radius,power,p.run?.mods||{}),point=__brScope.brAimEndpoint(p,g,aim,Number(spec.range||0));
+            var spec=__brScope.brAimSpec(p.ability,'skill',normalRadius(p),power,p.run?.mods||{}),point=__brScope.brAimEndpoint(p,g,aim,Number(spec.range||0));
             var playable=__brScope.brGetPlayableSkillInfo(p.ability);
             if(playable&&__brScope.brCastPlayableSkill(p,g,aim,power,playable,spec))return true;
             var selfCast=p.ability.type===__brScope.ABILITY_TYPES.BUFF||p.ability.type===__brScope.ABILITY_TYPES.AREA||p.ability.type===__brScope.ABILITY_TYPES.CLONE;
@@ -272,10 +273,11 @@ __brScope.brHumanMoveSpeed = function brHumanMoveSpeed(p) {
             const base = __brScope.brBaseWalkingSpeed(p)*(p.ability.walkDriveScale||1), tick = Number(__brScope.game?.frame || 0);
             const speed = base*(p.escapeBoostUntil>tick?1.30:1)*(p.teamHasteFrames>0?1.12:1)*(p.playerChaseFrames>0?1.12:1)*(p.playerMoveBoostFrames>0?1.48:1)*__brScope.brRunMod(p,'moveSpeed')*(__brScope.BRRework?.moveRate(p)??1);
             const supply = p.combatBuff && activeSupply(p, tick)?.kind;
-            if (supply !== 'haste' && supply !== 'gauntlet') return speed;
+            const glove = p.legendary?.kind==='gauntlet' && p.legendary.phase==='active' && tick<p.legendary.end;
+            if (supply !== 'haste' && !glove) return speed;
             // The supply can add walking speed up to 2x base; existing stronger
             // movement modifiers are never weakened by picking it up.
-            return Math.max(speed, Math.min(speed * (supply === 'gauntlet' ? 1.30 : 1.45), base * 2));
+            return Math.max(speed, Math.min(speed * (supply === 'haste' ? 1.45 : LEGENDARY.gauntlet.speed), base * 2));
         };
 
 __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
@@ -293,10 +295,8 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 const ad=new __brScope.Vec2(Number(input.ax),Number(input.ay));if(ad.mag()>.05){p.lastAimDir=ad.norm();receivedAim=true;}
             }
             if(!receivedAim&&move.mag()>.05&&!locks.steerAllowed)p.lastAimDir=move.norm();
-            const glove=p.combatBuff?.kind==='gauntlet'?p.combatBuff:null;
-            if(glove?.punch)p.lastAimDir=glove.punch.dir;
-            if(glove&&glove.charges<3)p.basicCooldown=Math.max(0,glove.ready-g.frame);
-            else if(p.basicCooldown>0){const rate=__brScope.brCooldownRate(p,'attack');p.basicCooldown=Math.max(0,p.basicCooldown-rate,(p.basicFloorLife===life?p.basicFloorEnd-g.frame:0)*rate);}
+            if(p.legendary?.punch)p.lastAimDir=p.legendary.punch.dir;
+            if(p.basicCooldown>0){const rate=__brScope.brCooldownRate(p,'attack');p.basicCooldown=Math.max(0,p.basicCooldown-rate,(p.basicFloorLife===life?p.basicFloorEnd-g.frame:0)*rate);}
             if(p.cooldown>0)p.cooldown=Math.max(0,p.cooldown-__brScope.brCooldownRate(p,'skill'));
             const steering=input.steer,steerSeq=Number(input.steerSeq||0),steerWireSeq=Number(input.seq||0);
             if(steerWireSeq>Number(p.lastRemoteSteerWire||0)){
@@ -310,7 +310,7 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 if(seq>Number(p[seenKey]||0)) {
                     p[seenKey]=seq;
                     const command=input[kind],valid=command&&command.seq===seq&&command.life===life&&['cast','recast'].includes(command.kind)&&typeof command.castId==='string';
-                    const blocked=isAttack?locks.attack||!!glove&&(locks.move||p.basicCooldown>0):locks.skill;
+                    const blocked=isAttack?locks.attack:locks.skill;
                     if(!fresh||!valid||blocked||(isAttack&&command.kind!=='cast')){__brScope.brCombatTrace('action-rejected',{frame:g.frame,life,kind,seq,reason:!fresh?'stale-life-match':!valid?'command':blocked?'locked':'kind'});p[resolvedKey]=seq;p[pendingKey]=null;}
                     else {const dir=__brScope.brValidateAimHelp(p,g,kind,command);
                         p[pendingKey]={seq,aim:dir.norm(),power:__brScope.brClamp(Number(command.ap??input.ap??1),.18,1),expires:g.frame+6,life,kind:command.kind,castId:command.castId,command};}
@@ -326,7 +326,7 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 p.activeInputCommand={kind,seq:pending.seq,life,castId:pending.castId,distance:!isAttack&&p.ability.id==='emoji-019'&&Number.isFinite(pending.command?.distance)?__brScope.brTrainDistance(pending.power,__brScope.brRunMod(p,'signatureRange',1),pending.command.distance):undefined};
                 try {
                     let accepted=true;
-                    if(isAttack)accepted=glove?startGauntlet(__brScope,g,p,pending):__brScope.brBasicAttack(p,g,pending.aim)===true;
+                    if(isAttack)accepted=__brScope.brBasicAttack(p,g,pending.aim)===true;
                     else if(pending.kind==='recast')accepted=!!R?.recast(p,g,pending.aim,pending.castId,pending.power);
                     else accepted=__brScope.brCastPlayerSkill(p,g,pending.aim,pending.power)!==false;
                     if(accepted){if(__brScope.session.respawnMode)p.spawnProtectionUntilFrame=0;p[isAttack?'firedAttackSeq':'firedSkillSeq']=pending.seq;
@@ -350,6 +350,7 @@ __brScope.brMeleeTargetIntersectsCone = function brMeleeTargetIntersectsCone(ori
 __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
             if(!p.alive||p.stunned>0||__brScope.BRRework?.inputLocks(p,g)?.attack)return false;
             __brScope.brRevealSmoke(p,g,60,'attack');
+            const giant=giantEffect(p),power=giant?LEGENDARY.giant.damage:1;
             var rwBasic=__brScope.BRRework?.basicAttempt(p,g,aim)||null;
             var rwAttackId=(p.remoteId||p.id)+':'+Number(p.lifeSeq||0)+':basic:'+((p.rwBasicSeq=(p.rwBasicSeq||0)+1));
             aim=aim&&aim.mag()>.05?aim.norm():new __brScope.Vec2(1,0);
@@ -358,7 +359,7 @@ __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
             p.attackCommitFrames=Math.max(p.attackCommitFrames,10);
             if(profile.close) {
                 var stepDistance=__brScope.brBasicStepDistance(p.ability,mods,__brScope.brCooldownRate(p,'attack'));
-                var range=Math.max(p.radius,(p.radius+profile.rangeBonus)*Number(mods.basicRange||1)*Number(rwBasic?.rangeScale||1)-stepDistance),damage=__brScope.brTierValue(tier,{S:27,A:24,B:21,C:18,F:13})*profile.damageScale*(__brScope.brClosePolish(p.ability)?1.05:1);
+                var range=Math.max(p.radius,basicReach(p.radius,profile.rangeBonus,mods,giant)*Number(rwBasic?.rangeScale||1)-stepDistance),damage=__brScope.brTierValue(tier,{S:27,A:24,B:21,C:18,F:13})*profile.damageScale*(__brScope.brClosePolish(p.ability)?1.05:1)*power;
                 p.basicContactUntilFrame=g.frame+10;
                 if(stepDistance>0&&p.alive&&p.stunned<=0&&!p.playerDash&&p.dashFrames<=0&&p.launchedFrames<=0) {
                     var stepped=__brScope.brMoveBasicStep(p.pos,aim,stepDistance,p.radius,__brScope.brHostBodyWalls(g),g.worldRadius,g.center,p._combatMoveResult);
@@ -390,11 +391,14 @@ __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
                     g.spawnImpact(p.pos.add(aim.mult(range*.75)),range*.65,color,.65);
                 }
             } else {
-                var damage=__brScope.brTierValue(tier,{S:21,A:18,B:15,C:12,F:8})*profile.damageScale*p.damageMult*.72*__brScope.brCombatPower(p),size=__brScope.brBasicShotSize(p.ability,false,mods)*Number(mods.basicSize||1);
+                var damage=__brScope.brTierValue(tier,{S:21,A:18,B:15,C:12,F:8})*profile.damageScale*p.damageMult*.72*__brScope.brCombatPower(p)*power,size=__brScope.brBasicShotSize(p.ability,false,mods)*basicSizeScale(mods,giant);
                 if(rwBasic?.crayonSpecial){size*=1.5;color='#c084fc';}
+                const width=giant?__brScope.brBasicShotSize(p.ability,true,mods)*basicSizeScale(mods,giant)*(rwBasic?.crayonSpecial?1.5:1):size;
+                const muzzle=basicMuzzle(p.radius,width,giant);
                 for(var i=0;i<profile.count;i++) {
-                    var dir=aim.rotate((i-(profile.count-1)/2)*profile.spread),shot=new __brScope.Projectile(p,p.pos.add(dir.mult(p.radius*.7)),dir,profile.speed,damage,size,profile.type,color,profile.explode,profile.emoji,
-                        {giantScale:Number(mods.basicSize||1),basicSnapshot:rwBasic,basicAttackId:rwAttackId,homingTurnRate:profile.homingTurnRate,knockback:profile.knockback,trailColor:color,impactColor:color,weaponStyle:rwBasic?.crayonSpecial?'crayon-purple':profile.style,impactStyle:'ranged-basic',basicDamageMultiplier:Number(mods.basicDamage||1)*__brScope.brCombatPower(p),pierce:profile.pierce,bounces:profile.bounces,status:profile.status,statusPower:profile.statusPower,spinRate:profile.spin,faceDir:profile.face,hitOncePerPass:true});
+                    var dir=aim.rotate((i-(profile.count-1)/2)*profile.spread),shot=new __brScope.Projectile(p,p.pos.add(dir.mult(muzzle)),dir,profile.speed,damage,size,profile.type,color,profile.explode,profile.emoji,
+                        {giantScale:basicSizeScale(mods,giant),basicSnapshot:rwBasic,basicAttackId:rwAttackId,homingTurnRate:profile.homingTurnRate,knockback:profile.knockback,trailColor:color,impactColor:color,weaponStyle:rwBasic?.crayonSpecial?'crayon-purple':profile.style,impactStyle:'ranged-basic',basicDamageMultiplier:Number(mods.basicDamage||1)*__brScope.brCombatPower(p),pierce:profile.pierce,bounces:profile.bounces,status:profile.status,statusPower:profile.statusPower,spinRate:profile.spin,faceDir:profile.face,hitOncePerPass:true});
+                    if(giant)shot.giantDamage=power;
                     var outward=Math.max(8,Math.ceil(profile.range/profile.speed));shot.life=profile.type==='BOOMERANG'?outward+60:outward;shot.returnAfterLife=60;
                     shot.farmDamage=farmUnits;shot.farmToken=farmToken;
                     g.projectiles.push(shot);
@@ -405,8 +409,8 @@ __brScope.brBasicAttack = function brBasicAttack(p,g,aim) {
             __brScope.brCombatTrace('basic-executed',{frame:g.frame,life:p.lifeSeq,seq:p.activeInputCommand?.seq,id:p.ability.id,profile:profile.close?'melee':'ranged',x:p.pos.x,y:p.pos.y,dx:aim.x,dy:aim.y});return true;
         };
 
-__brScope.brAimHelpProfile = function brAimHelpProfile(a,kind,radius=38,power=1,mods={}) {
-            const basic=__brScope.brRunBasicProfile(a,mods),def=__brScope.brReworkDefinition(a)?.skill,spec=__brScope.brAimSpec(a,kind,radius,power,mods);
+__brScope.brAimHelpProfile = function brAimHelpProfile(a,kind,radius=38,power=1,mods={},giant=null) {
+            const basic=__brScope.brRunBasicProfile(a,mods),def=__brScope.brReworkDefinition(a)?.skill,spec=__brScope.brAimSpec(a,kind,kind==='skill'&&giant?giant.normalRadius:radius,power,mods,giant);
             let name='none',reason='자가 광역·지원·지점·이동 스킬은 수동 유지';
             if(kind==='attack') {if(basic.type==='missile')reason='기존 유도 규칙 유지';else name=basic.close?'melee':'ranged';}
             else if(/homing/.test(def?.kind||''))reason='기존 유도 규칙 유지';
@@ -419,19 +423,19 @@ __brScope.brAimHelpProfile = function brAimHelpProfile(a,kind,radius=38,power=1,
                 name==='skill'&&['fireball','sequential-barrage','hunter-mark','power-shot','heavy-book','thorn-pot'].includes(def?.kind);
             const help={...__brScope.BR_AIM_HELP[name],...(straight?(kind==='attack'?{cone:14,max:5,gain:.36}:{cone:12,max:4,gain:.36}):{})};
             return {name,reason:name==='none'?reason:'',...help,spec,basic,kind,
-                range:Math.max(0,spec.range||0),width:kind==='attack'&&!basic.close?__brScope.brBasicShotSize(a,true,mods)*Number(mods.basicSize||1):Math.max(0,(spec.width||0)/2),
+                range:Math.max(0,spec.range||0),width:Math.max(0,(spec.width||0)/2),
                 slow:kind==='attack'?!basic.close&&basic.speed<13:!!def?.speed&&def.speed<13};
         };
 
 __brScope.brAimHelpAngle = function brAimHelpAngle(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));};
 
-__brScope.brAimHelpContext = function brAimHelpContext(kind,power,p,g){if(!p||!g)return null;const a=p.ability,mods=p.run?.mods||{},profile=__brScope.brAimHelpProfile(a,kind,p.radius,power,mods),bounds=__brScope.brViewerBounds(p,__brScope.session.inputs[p.remoteId]);bounds.hw-=__brScope.BR_VIEW_PAD;bounds.hh-=__brScope.BR_VIEW_PAD;return {host:true,self:p,g,a,origin:p.pos,radius:p.radius,profile,bounds,now:__brScope.now(),team:p.team,walls:g.walls,boxes:g.farmBoxes||[]};};
+__brScope.brAimHelpContext = function brAimHelpContext(kind,power,p,g){if(!p||!g)return null;const a=p.ability,mods=p.run?.mods||{},profile=__brScope.brAimHelpProfile(a,kind,p.radius,power,mods,giantPreview(__brScope,p)),bounds=__brScope.brViewerBounds(p,__brScope.session.inputs[p.remoteId]);if(profile.spec.giant)profile.range+=profile.spec.step||0;bounds.hw-=__brScope.BR_VIEW_PAD;bounds.hh-=__brScope.BR_VIEW_PAD;return {host:true,self:p,g,a,origin:p.pos,radius:p.radius,profile,bounds,now:__brScope.now(),team:p.team,walls:g.walls,boxes:g.farmBoxes||[]};};
 
 __brScope.brAimHelpCandidates = function brAimHelpCandidates(c,force=false) {
             const key=__brScope.brRingKey()+':'+Number(c.self.rw?.life??c.self.lifeSeq??0),cache=__brScope.session.aimHelpCache;
             if(!c.host&&!force&&cache?.key===key&&c.now-cache.at<__brScope.BR_AIM_HELP.searchMs)return cache.list;
             const list=[];
-            if(c.host){for(const p of c.g.getNearbyParticipants(c.origin,c.profile.range+160))if(p!==c.self)list.push({id:'p:'+p.remoteId,life:Number(p.lifeSeq||0),ref:p,type:'player'});
+            if(c.host){for(const p of c.g.getNearbyParticipants(c.origin,c.profile.range+Math.max(160,c.g.maxBodyRadius||0)+c.profile.width))if(p!==c.self)list.push({id:'p:'+p.remoteId,life:Number(p.lifeSeq||0),ref:p,type:'player'});
                 for(const t of __brScope.BRRework.turrets(c.g,c.origin,c.profile.range+80))list.push({id:'t:'+t.id,life:Number(t.ctx?.ownerLifeSeq||0),ref:t,type:'turret'});
             } else {
                 __brScope.session.drawPlayers?.forEach((p,id)=>{if(id!==String(__brScope.session.playerId))list.push({id:'p:'+id,life:Number(p.rw?.life||0),ref:p,type:'player'});});
@@ -456,7 +460,7 @@ __brScope.brAimHelpTarget = function brAimHelpTarget(c,entry) {
             }
             if(!c.host&&__brScope.brSmokeConcealed(__brScope.session.latestView?.smokes||[],{pos:{x,y},team:entry.type==='crate'?0:Number(p.row?.[8]??p.team??0),invisible:!!(Number(p.row?.[23])&32),lifeSeq:p.rw?.life||0,smokeRevealLife:p.rw?.life||0,smokeRevealEnd:p.rw?.smokeRevealEnd||0}, {pos:c.origin,team:c.team},__brScope.session.latestView?.frame||0))return null;
             if(![x,y,r].every(Number.isFinite)||!__brScope.brViewContains(c.bounds,x,y,0))return null;
-            const distance=Math.hypot(x-c.origin.x,y-c.origin.y);if(distance-r>c.profile.range)return null;
+            const distance=Math.hypot(x-c.origin.x,y-c.origin.y);if(distance-r>c.profile.range+(c.profile.spec.giant&&!c.profile.basic.close?c.profile.width:0))return null;
             return {...entry,x,y,r,box,vx,vy,distance,angle:Math.atan2(y-c.origin.y,x-c.origin.x)};
         };
 
@@ -481,7 +485,7 @@ __brScope.brAimHelpClear = function brAimHelpClear(c,t,angle=t.angle) {
 
 __brScope.brValidateAimHelp = function brValidateAimHelp(p,g,kind,command) {
             const raw=__brScope.brNormalizeAimVector(command.rax??command.ax,command.ray??command.ay,p.lastAimDir?.x??1,p.lastAimDir?.y??0);
-            if(!command.assist||p.combatBuff?.kind==='gauntlet')return raw;
+            if(!command.assist)return raw;
             const c=__brScope.brAimHelpContext(kind,__brScope.brClamp(Number(command.ap??1),.18,1),p,g),cfg=c?.profile,a=command.assist;
             if(!cfg||cfg.name==='none'||!['tap','drag'].includes(a.mode)||a.mode==='tap'&&kind!=='attack'||!Number.isFinite(command.ax)||!Number.isFinite(command.ay))return raw;
             const proposed=__brScope.brNormalizeAimVector(command.ax,command.ay),ra=Math.atan2(raw.y,raw.x),pa=Math.atan2(proposed.y,proposed.x),cap=(a.mode==='tap'?cfg.tap:cfg.max)*Math.PI/180;

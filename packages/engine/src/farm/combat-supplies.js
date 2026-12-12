@@ -1,21 +1,20 @@
-import {equipGauntlet, hasGauntlet} from '../combat/gauntlet.js';
+import {giveLegendary} from '../combat/legendary.js';
+import {LEGENDARY as L, LEGENDARY_KINDS} from '../../../content/src/legendary-config.js';
 
-const specialSlot = 3000, specialWarning = 300;
 const realPlayer = p => p.alive && p.remoteId && p.id !== 999 && !p.isClone && !p.cloneOwner && !p.isReworkTurret;
 
-// All deadlines are authority frames. One random stream per match keeps supply
-// placement independent of combat rolls and ordinary farm waves.
-const kinds = ['attack', 'haste', 'guard'];
 const warning = 180, groundLifetime = 720, buffLifetime = 600;
 const clearance = 75, approach = 100;
 
 export function initSoloSupplies(r, g) {
     if (r.session?.roomMeta?.mode !== 'solo') return;
+    const meta = r.session.roomMeta, rng = name => r.brHashRandom(meta.seed + '|' + r.matchId + '|' + name);
+    // Location attempts, lottery and type never advance the XP or combat streams.
     g.soloSupplies = {
-        random: r.brHashRandom(r.session.roomMeta.seed + '|' + r.matchId + '|supplies'),
-        special: r.session.roomMeta.drawRule === 'normal' && r.session.roomMeta.gauntletEnabled !== false
-            ? r.brHashRandom(r.session.roomMeta.seed + '|' + r.matchId + '|gauntlet') : null,
-        nextCombat: 1500, lastKind: null
+        random:rng('supplies'), ordinary:rng('haste'), location:rng('legendary-position'),
+        roll:rng('legendary-roll'), type:rng('legendary-kind'), count:0, nextCombat:L.interval,
+        kinds:meta.drawRule==='normal' && meta.legendaryEnabled!==false
+            ? LEGENDARY_KINDS.filter(k=>k!=='gauntlet'||meta.gauntletEnabled!==false) : []
     };
 }
 
@@ -61,9 +60,8 @@ function chooseGround(r, g, fallFrames, isXp, random = g.soloSupplies.random) {
     return null;
 }
 
-function chooseKind(schedule) {
-    const choices = schedule.lastKind ? kinds.filter(kind => kind !== schedule.lastKind) : kinds;
-    return schedule.lastKind = choices[Math.floor(schedule.random() * choices.length)];
+export function legendaryChance(tick) {
+    return L.chances[Math.min(L.chances.length, Math.floor(tick/L.interval))-1] || 0;
 }
 
 export function scheduleSoloSupplies(r, g) {
@@ -81,19 +79,20 @@ export function scheduleSoloSupplies(r, g) {
         }
     }
     if (g.frame < schedule.nextCombat) return;
-    const special = schedule.nextCombat === specialSlot && schedule.special
-        && g.aliveRealPlayers.filter(realPlayer).length >= 4;
-    schedule.nextCombat = g.frame + 1500;
+    const chance = legendaryChance(schedule.nextCombat);
+    schedule.nextCombat += L.interval;
     if (g.combatSupply) return;
-    // Consume the original wave (including lastKind) even when it is replaced.
-    const ordinary = chooseGround(r, g, warning, false);
-    const fallback = ordinary && chooseKind(schedule);
-    const golden = special && chooseGround(r, g, specialWarning, false, schedule.special);
+    const kinds = schedule.kinds;
+    const eligible = kinds.length && schedule.count < L.limit && g.aliveRealPlayers.filter(realPlayer).length >= 4;
+    // Advance the ordinary stream for every slot, including a replaced wave.
+    const ordinary = chooseGround(r, g, warning, false, schedule.ordinary);
+    const golden = eligible && schedule.roll() < chance && chooseGround(r, g, L.warning, false, schedule.location);
     const pos = golden || ordinary;
     if (!pos) return;
-    const kind = golden ? 'gauntlet' : fallback;
-    const landAt = g.frame + (golden ? specialWarning : warning);
-    g.combatSupply = {pos, kind, landAt, expires: landAt + groundLifetime, landed: false};
+    const kind = golden ? kinds[Math.floor(schedule.type()*kinds.length)] : 'haste';
+    if (golden) schedule.count++;
+    const landAt = g.frame + (golden ? L.warning : warning);
+    g.combatSupply = {pos, kind, landAt, expires: landAt + (golden ? L.ground : groundLifetime), landed: false};
     r.brFarm.changed(g);
     g.announceClassroom?.('supply-incoming', {supply: kind});
 }
@@ -126,18 +125,19 @@ export function updateSoloSupplies(r, g) {
         drop.landed = true;
         r.brFarm.changed(g);
     }
+    const legendary = LEGENDARY_KINDS.includes(drop.kind);
     let picker = null, best = Infinity;
     for (const p of g.getNearbyParticipants(drop.pos, Math.max(150, g.maxBodyRadius + 43))) {
-        if (!realPlayer(p) || hasGauntlet(p, g.frame)) continue;
+        if (!realPlayer(p) || (legendary && p.legendary)) continue;
         const distance = p.pos.dist(drop.pos);
         if (distance >= p.radius + 43 || distance > best || (distance === best && p.id >= picker.id)) continue;
         if (g.checkWallBetween(p.pos, drop.pos)) continue;
-        if (drop.kind === 'gauntlet' && r.combatTraceWalls(p.pos, drop.pos, 8, r.brHostBodyWalls(g))) continue;
+        if (r.combatTraceWalls(p.pos, drop.pos, 8, r.brHostBodyWalls(g))) continue;
         best = distance;
         picker = p;
     }
     if (!picker) return;
-    if (drop.kind === 'gauntlet') equipGauntlet(r, g, picker);
+    if (legendary) giveLegendary(r, g, picker, drop.kind);
     else picker.combatBuff = {kind: drop.kind, end: g.frame + buffLifetime, life: picker.lifeSeq};
     g.combatSupply = null;
     r.brFarm.changed(g);

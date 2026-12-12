@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorld, destroyWorld, applyCommand, getVisibleState, getTeacherState, finishGauntlets} from '../../packages/engine/src/index.js';
 import {scheduleSoloSupplies, updateSoloSupplies} from '../../packages/engine/src/farm/combat-supplies.js';
-import {clearGauntlet} from '../../packages/engine/src/combat/gauntlet.js';
+import {clearLegendary} from '../../packages/engine/src/combat/legendary.js';
 import {snapshotEncoder} from '../../apps/server/src/ws/snapshot.js';
 import {readConfig} from '../../apps/server/src/config.js';
 import {Room,RoomManager} from '../../apps/server/src/rooms/room.js';
@@ -11,6 +11,8 @@ function fixture(t,{count=4,drawRule='normal',abilityId='emoji-056',...options}=
     const w=createWorld(undefined,{mode:'solo',mapIndex:0,matchId:'test:1',drawRule,...options},'supply-test',
         Array.from({length:count},(_,i)=>({id:'p'+i,name:'P'+i,abilityId})));
     t.after(()=>destroyWorld(w));
+    w.game.soloSupplies.roll=()=>w.game.frame===3000?0:.99;
+    w.game.soloSupplies.type=()=>0;
     return w;
 }
 // Vec2 has a distinct prototype per independent rule context. Compare every owned field.
@@ -44,12 +46,12 @@ test('room locks its supply flag at creation; old and new rooms cannot change ea
 
 test('25/50/55/67/75 s, XP and ordinary random stream, no additional special waves',t=>{
     for(let mapIndex=0;mapIndex<5;mapIndex++){
-        const a=fixture(t,{mapIndex}),b=fixture(t,{mapIndex,gauntletEnabled:false});
+        const a=fixture(t,{mapIndex}),b=fixture(t,{mapIndex,legendaryEnabled:false});
         for(const w of [a,b])w.game.supplyDropSpawnFrame=3000;
         sameDrop(wave(a,1500),wave(b,1500));
         for(const w of [a,b])update(w,2400);
         const d=wave(a,3000),old=wave(b,3000);
-        assert.ok(['guard','haste','attack'].includes(old.kind));
+        assert.ok(old.kind==='haste');
         assert.equal(old.landAt,3180);
         assert.equal(d.kind,'gauntlet');
         assert.equal(d.landAt,3300);
@@ -80,12 +82,12 @@ test('3 survivors, clones, restricted draws and failed special search use the or
         if(options.count===4)w.game.participants[3].isClone=true;
         if(!Object.keys(options).length){
             // Reject only the independent stream by forcing every special sample onto a player.
-            w.game.soloSupplies.special=()=>0;
+            w.game.soloSupplies.location=()=>0;
             w.game.participants[0].pos=new w.Vec2(0,0);
         }
         const d=second(w);
         assert.equal(d.landAt,3180);
-        assert.ok(['guard','haste','attack'].includes(d.kind));
+        assert.ok(d.kind==='haste');
     }
     for(const at of [3030,3300,3330]){
         const w=fixture(t),d=second(w);
@@ -106,13 +108,13 @@ test('strict pickup radius, wall, tie, visibility on the wire, no theft and end 
     g.walls=[new w.Wall(d.pos.x+20,d.pos.y,2,180,0)];
     set(p,50);update(w,3302);assert.equal(g.combatSupply,d);
     g.walls=walls;
-    p.combatBuff={kind:'guard',end:3900,life:p.lifeSeq};
+    p.combatBuff={kind:'haste',end:3900,life:p.lifeSeq};
     set(p,0);set(q,0);update(w,3303);
-    assert.equal(p.combatBuff.kind,'gauntlet');assert.ok(!q.combatBuff);
+    assert.equal(p.legendary.kind,'gauntlet');assert.ok(!q.legendary);
     assert.equal(g.combatSupply,null);
     const mine=getVisibleState(w,p.remoteId).self;
-    assert.equal(mine.gauntlet.charges,3);assert.equal(mine.supplyEnd,3723);
-    assert.equal(mine.gauntlet.shield,Math.min(100,p.maxHp*.6));
+    assert.equal(mine.legendary.phase,'held');assert.equal(mine.legendary.end,4023);
+    assert.equal(mine.gauntlet,undefined);assert.equal(mine.supplyEnd,3900);
     g.smokes=[{x:p.pos.x,y:p.pos.y,radius:100}];set(q,300);
     const teacher=getTeacherState(w),encode=snapshotEncoder(teacher,42,0);
     const view=getVisibleState(w,q.remoteId,undefined,teacher);
@@ -121,10 +123,10 @@ test('strict pickup radius, wall, tie, visibility on the wire, no theft and end 
     assert.equal(packed.announcements.events.at(-1).kind,'supply-claimed');
     assert.ok(!('playerId' in packed.announcements.events.at(-1)));
     assert.equal(JSON.parse(encode(teacher,{})).payload.announcements.events.at(-1).playerId,p.remoteId);
-    g.combatSupply={...d,kind:'guard'};
-    update(w,3304);assert.equal(g.combatSupply.kind,'guard');
+    g.combatSupply={...d,kind:'giant'};
+    update(w,3304);assert.equal(g.combatSupply.kind,'giant');
     g.combatSupply=d;
-    finishGauntlets(w);assert.equal(p.combatBuff,null);assert.equal(g.combatSupply,null);
+    finishGauntlets(w);assert.equal(p.legendary,null);assert.equal(p.combatBuff.kind,'haste');assert.equal(g.combatSupply,null);
 });
 
 test('held skill, recast and late actions resolve without firing across both weapon changes',t=>{
@@ -132,14 +134,16 @@ test('held skill, recast and late actions resolve without firing across both wea
     const action=(kind,seq,extra={})=>applyCommand(w,{type:'ACTION',playerId:p.remoteId,lifeSeq:p.lifeSeq,kind,seq,aim:{x:1,y:0},...extra});
     assert.ok(action('skill',1,{skillPhase:'PRESS'}).accepted);
     p.pos=d.pos;g.rebuildSpatialGrid();update(w,3300);
+    assert.equal(w.actionPending.size,1);
+    assert.ok(action('legendary',1,{instanceId:p.legendary.id}).accepted);
     assert.equal(w.actionPending.size,0);
     for(const [index,phase] of ['PRESS','RELEASE','CANCEL',null].entries()){
         const result=action('skill',2+index,phase?{skillPhase:phase}:{castId:'old'});
-        assert.equal(result.reason,'GAUNTLET_LOCKED');
+        assert.equal(result.reason,'LOCKED');
     }
-    assert.equal(action('attack',1,{gauntlet:false}).reason,'WEAPON_CHANGED');
-    clearGauntlet(w,g,p);
-    assert.equal(action('attack',2,{gauntlet:true}).reason,'WEAPON_CHANGED');
+    assert.equal(action('attack',1,{gauntlet:false}).reason,'LOCKED');
+    clearLegendary(w,g,p);g.frame++;
+    assert.equal(action('attack',2,{gauntlet:true}).reason,'LOCKED');
     assert.equal(action('skill',5).reason,'OLD_ACTION');
     assert.deepEqual(getVisibleState(w,p.remoteId).self.actions,{attack:2,skill:5,firedAttack:0,firedSkill:0});
     assert.ok(action('attack',3,{gauntlet:false}).accepted);

@@ -3,6 +3,26 @@ import {effectLife} from './effect-life.js';
 import {shotKey,previewShots,previewCue,terminalPoints} from './previews.js';
 import {createMovementKernel,predictMovement} from '../../../../packages/engine/src/movement/prediction.js';
 import {sampleFlight} from './flight.js';
+
+// The right sample may already contain a burst while the displayed clock
+// is still in the last 1–3 warning ticks. Only carry a naturally expiring
+// sphere across that boundary. Cancellation and visibility loss stay final.
+function sampleSpheres(left,right,tick,alpha){
+ let rows=right.spheres;
+ if(tick>=right.serverTick||!left.spheres?.length)return rows;
+ for(const prev of left.spheres){
+  const index=rows?.findIndex(s=>s.id===prev.id)??-1;
+  if(index<0){
+   if(prev.end<=right.serverTick&&prev.end>tick)rows=(rows||[]).concat(prev);
+  }else if(prev.start!==rows[index].start){
+   // A personal time stop moves both endpoints forward by the frozen ticks.
+   const next=rows[index],shift=(next.start-prev.start)*alpha;
+   if(rows===right.spheres)rows=rows.slice();
+   rows[index]={...next,start:prev.start+shift,end:prev.end+shift};
+  }
+ }
+ return rows;
+}
 function byId(rows){const index=new Map();for(const row of rows)index.set(row.id,row);return index;}
 // Snapshot rows remain immutable after hydration. Cache only the playback and
 // newest samples, not all 40 history entries; reset drops these references too.
@@ -125,6 +145,6 @@ export class Timeline{
     }
    }
    return this.renderTick-(e.displayTick??e.tick)<effectLife(e)*.06&&(e.firstVisibleAt==null||now-e.firstVisibleAt<effectLife(e));
-  });return {...right.state,escape:this.escape,actors,shots,effectTick:effectTick(this.renderTick,last.state.serverTick),renderTick:this.renderTick,effects:this.effects.filter(e=>e.tick<=this.renderTick).concat(residuals)};
+  });return {...right.state,escape:this.escape,actors,shots,spheres:sampleSpheres(left.state,right.state,statusTick,alpha),effectTick:statusTick,renderTick:this.renderTick,effects:this.effects.filter(e=>e.tick<=this.renderTick).concat(residuals)};
  }
 }

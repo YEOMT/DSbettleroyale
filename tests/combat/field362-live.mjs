@@ -36,6 +36,7 @@ try{
     other.on('pageerror',e=>h.errors.push(e.message));
     await other.goto(h.url+'/?renderer='+renderer);
     await other.locator('#br-student-wait').waitFor();
+    await other.evaluate(async()=>{window.auditApp=await import('/src/main.js');});
     await bot.close();
     const pages=[host,student,other];
     // One team capture rematch follows the solo equipment test.
@@ -61,7 +62,8 @@ try{
             await snap(host,'focus');
         }
         if(!capture){
-            // Seek to the second slot. Keep its real search, eligibility and once-only schedule.
+            // Force only the two draws for this fixture. Exercise real eligibility, placement and landing.
+            g.soloSupplies.roll=()=>0;g.soloSupplies.type=()=>0;
             g.frame=2999;g.soloSupplies.nextCombat=3000;
             tick(1);
             const d=g.combatSupply;
@@ -77,20 +79,21 @@ try{
             tick(3);await delay(210);
             await student.waitForFunction(()=>auditApp.timeline.samples.at(-1).state.farm.c?.[3]==='gauntlet');
             await snap(student,'warning');
-            tick(296);assert.ok(!p.combatBuff);
-            tick(1);assert.equal(p.combatBuff.kind,'gauntlet');
+            tick(296);assert.ok(!p.legendary);
+            tick(1);assert.equal(p.legendary.kind,'gauntlet');
             tick(3);
-            await student.locator('#br-gauntlet-status').waitFor();
-            assert.match(await student.locator('#br-gauntlet-status').innerText(),/인피니티 건틀렛.*3회/);
-            assert.equal(await student.locator('#br-skill-label').textContent(),'스킬 잠금');
+            await student.locator('#br-legendary-status').waitFor();
+            assert.match(await student.locator('#br-legendary-status').innerText(),/인피니티 건틀렛.*보유/);
+            assert.notEqual(await student.locator('#br-skill-label').textContent(),'스킬 잠금');
+            assert.equal(await student.locator('#br-attack-label').textContent(),'공격');
             await snap(student,'equipped');
             // Reload while wearing it. The very next touch must be a punch.
             await student.reload();
-            await student.locator('#br-gauntlet-status').waitFor();
+            await student.locator('#br-legendary-status').waitFor();
             await student.evaluate(async()=>{window.auditApp=await import('/src/main.js');});
-            await student.waitForFunction(()=>auditApp.timeline.predicted?.gauntlet?.charges===3&&auditApp.renderer.cameraPose);
+            await student.waitForFunction(()=>auditApp.timeline.predicted?.legendary?.phase==='held'&&auditApp.renderer.cameraPose);
             await student.bringToFront();
-            const rect=await student.locator('#br-attack').boundingBox();
+            const rect=await student.locator('#br-legendary').boundingBox();
             const x=rect.x+rect.width/2,y=rect.y+rect.height/2;
             const cdp=await student.context().newCDPSession(student);
             const touch=(type,length)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{id:1,x:x+Math.cos(angle)*length,y:y+Math.sin(angle)*length}]});
@@ -98,12 +101,13 @@ try{
             await student.waitForFunction(()=>auditApp.renderer.aimGuide?.gauntlet===true);
             await snap(student,'guide');
             await touch('touchEnd',0);
-            await waitServer(()=>w.actionPending.get(p.remoteId)?.length,'one touch action');
-            const action=w.actionPending.get(p.remoteId)[0];
-            assert.equal(action.gauntlet,true);assert.equal(action.kind,'attack');
+            await waitServer(()=>p.firedLegendarySeq>0,'one touch action');
+            const action=await student.evaluate(()=>auditApp.controls.feedback.legendary);
+            assert.equal(p.firedLegendarySeq,1);
+            assert.equal(action.instanceId,p.legendary.id);assert.equal(action.kind,'gauntlet');
             const hp=q.hp,origin=p.pos;
             tick(1);
-            assert.equal(p.firedAttackSeq,action.seq);
+            assert.equal(p.firedLegendarySeq,action.seq);
             tick(9);await delay(170);
             assert.equal(p.pos.dist(origin),0);
             await snap(other,'windup');
@@ -113,12 +117,12 @@ try{
             tick(6);
             const loss=hp-q.hp;
             assert.ok(Math.abs(loss-111)<1e-6,'actual student punch loss '+loss);
-            assert.equal(p.combatBuff.charges,2);assert.ok(q.stunned>0);
+            assert.equal(p.legendary.charges,2);assert.ok(q.stunned>0);
             await Promise.all(pages.map(page=>page.waitForFunction(({id,hp})=>auditApp.timeline.samples.at(-1).state.actors.some(a=>a.id===id&&Math.abs(a.hp-hp)<1e-5),{id:q.remoteId,hp:q.hp})));
-            report.contact={loss,charges:p.combatBuff.charges,stun:q.stunned,receivedBy:pages.length,resumed:true};
+            report.contact={loss,charges:p.legendary.charges,stun:q.stunned,receivedBy:pages.length,resumed:true};
             await snap(student,'hit');
-            tick(p.combatBuff.end-g.frame);
-            assert.equal(p.combatBuff,null);
+            tick(p.legendary.end-g.frame);
+            assert.equal(p.legendary,null);
             await student.waitForFunction(()=>!auditApp.timeline.predicted.gauntlet&&document.querySelector('#br-attack-label').textContent==='공격');
             await student.locator('#br-skill').tap();
             await waitServer(()=>w.actionPending.get(p.remoteId)?.some(a=>a.kind==='skill'),'restored skill');

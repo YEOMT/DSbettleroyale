@@ -1,0 +1,1136 @@
+{
+  "initial": [
+    {
+      "status": "TIMEOUT",
+      "leg": "baseline",
+      "players": 20,
+      "cause": "Fixture did not increment round; match transition rejected before combat."
+    },
+    {
+      "status": "FAIL",
+      "leg": "baseline",
+      "players": 20,
+      "quality": "balanced",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.2-authority-gauntlet",
+      "softwareGL": true,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "ticks": 76,
+      "connected": 20,
+      "overloads": 1,
+      "replaced": 0
+    }
+  ],
+  "runs": [
+    {
+      "tag": "v36.2",
+      "status": "PASS",
+      "leg": "baseline",
+      "players": 20,
+      "quality": "balanced",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.2-authority-gauntlet",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 350,
+      "connected": 20,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 350,
+          "mean": 1.295,
+          "p95": 3.668,
+          "p99": 6.092,
+          "max": 16.174
+        },
+        "debtMs": {
+          "count": 447,
+          "mean": 8.783,
+          "p95": 15.802,
+          "p99": 16.456,
+          "max": 16.659
+        },
+        "snapshotMs": {
+          "count": 117,
+          "mean": 4.674,
+          "p95": 9.326,
+          "p99": 10.88,
+          "max": 14.421
+        },
+        "pumpMs": {
+          "count": 447,
+          "mean": 3.293,
+          "p95": 10.911,
+          "p99": 18.133,
+          "max": 20.999
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.571,
+          "p95": 0.766,
+          "p99": 1.515,
+          "max": 3.325
+        },
+        "snapshotMs": {
+          "n": 39,
+          "mean": 3.819,
+          "p95": 6.175,
+          "p99": 6.308,
+          "max": 7.833
+        },
+        "hostSnapshotBytes": {
+          "n": 39,
+          "mean": 23468.487,
+          "p95": 23482,
+          "p99": 23482,
+          "max": 23482
+        },
+        "studentSnapshotBytes": {
+          "n": 780,
+          "mean": 19661.144,
+          "p95": 23184,
+          "p99": 23569,
+          "max": 23569
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 119,
+            "mean": 16.664,
+            "p95": 17,
+            "p99": 17.3,
+            "max": 17.4
+          },
+          "drawMs": {
+            "n": 120,
+            "mean": 3.499,
+            "p95": 4.3,
+            "p99": 5.2,
+            "max": 5.3
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 118,
+            "mean": 16.944,
+            "p95": 17.7,
+            "p99": 23.1,
+            "max": 33
+          },
+          "drawMs": {
+            "n": 119,
+            "mean": 7.899,
+            "p95": 10.8,
+            "p99": 11.7,
+            "max": 13.3
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 1.909,
+          "p95": 4.33,
+          "p99": 7.927,
+          "max": 16.174
+        },
+        "snapshotMs": {
+          "n": 55,
+          "mean": 5.401,
+          "p95": 10.859,
+          "p99": 11.77,
+          "max": 14.421
+        },
+        "hostSnapshotBytes": {
+          "n": 55,
+          "mean": 31779.909,
+          "p95": 38559,
+          "p99": 38853,
+          "max": 40270
+        },
+        "studentSnapshotBytes": {
+          "n": 1100,
+          "mean": 27910.899,
+          "p95": 36240,
+          "p99": 38279,
+          "max": 40288
+        },
+        "intents": 51,
+        "host": {
+          "gapMs": {
+            "n": 161,
+            "mean": 16.668,
+            "p95": 17.2,
+            "p99": 18.7,
+            "max": 23
+          },
+          "drawMs": {
+            "n": 162,
+            "mean": 5.12,
+            "p95": 8.3,
+            "p99": 10.2,
+            "max": 13.4
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 149,
+            "mean": 18.009,
+            "p95": 32.6,
+            "p99": 34,
+            "max": 34.9
+          },
+          "drawMs": {
+            "n": 150,
+            "mean": 9.319,
+            "p95": 12,
+            "p99": 13.4,
+            "max": 21.7
+          },
+          "visible": 0
+        }
+      }
+    },
+    {
+      "tag": "pre-cache",
+      "status": "PASS",
+      "leg": "candidate",
+      "players": 20,
+      "quality": "balanced",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.3-authority-legendary",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 350,
+      "connected": 20,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 350,
+          "mean": 1.421,
+          "p95": 3.819,
+          "p99": 7.553,
+          "max": 16.722
+        },
+        "debtMs": {
+          "count": 444,
+          "mean": 8.988,
+          "p95": 15.937,
+          "p99": 16.545,
+          "max": 16.66
+        },
+        "snapshotMs": {
+          "count": 118,
+          "mean": 4.681,
+          "p95": 8.709,
+          "p99": 10.596,
+          "max": 12.008
+        },
+        "pumpMs": {
+          "count": 444,
+          "mean": 3.368,
+          "p95": 10.806,
+          "p99": 16.941,
+          "max": 25.868
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.609,
+          "p95": 1.247,
+          "p99": 2.085,
+          "max": 2.368
+        },
+        "snapshotMs": {
+          "n": 40,
+          "mean": 4.284,
+          "p95": 8.02,
+          "p99": 10.596,
+          "max": 12.008
+        },
+        "hostSnapshotBytes": {
+          "n": 40,
+          "mean": 23469.175,
+          "p95": 23482,
+          "p99": 23482,
+          "max": 23482
+        },
+        "studentSnapshotBytes": {
+          "n": 800,
+          "mean": 19661.861,
+          "p95": 23184,
+          "p99": 23569,
+          "max": 23569
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 119,
+            "mean": 16.674,
+            "p95": 16.9,
+            "p99": 17.2,
+            "max": 17.3
+          },
+          "drawMs": {
+            "n": 120,
+            "mean": 3.323,
+            "p95": 4.2,
+            "p99": 4.5,
+            "max": 5
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 118,
+            "mean": 16.839,
+            "p95": 17.5,
+            "p99": 17.8,
+            "max": 27.2
+          },
+          "drawMs": {
+            "n": 119,
+            "mean": 7.622,
+            "p95": 9.6,
+            "p99": 10.7,
+            "max": 14.5
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 2.124,
+          "p95": 4.432,
+          "p99": 8.835,
+          "max": 15.776
+        },
+        "snapshotMs": {
+          "n": 54,
+          "mean": 5.149,
+          "p95": 8.709,
+          "p99": 10.232,
+          "max": 10.631
+        },
+        "hostSnapshotBytes": {
+          "n": 54,
+          "mean": 27848.37,
+          "p95": 36835,
+          "p99": 37435,
+          "max": 38446
+        },
+        "studentSnapshotBytes": {
+          "n": 1080,
+          "mean": 26790.479,
+          "p95": 34982,
+          "p99": 37217,
+          "max": 38618
+        },
+        "intents": 51,
+        "host": {
+          "gapMs": {
+            "n": 145,
+            "mean": 18.507,
+            "p95": 33.3,
+            "p99": 41,
+            "max": 84.8
+          },
+          "drawMs": {
+            "n": 146,
+            "mean": 9.485,
+            "p95": 12.9,
+            "p99": 14.8,
+            "max": 18.4
+          },
+          "visible": 145
+        },
+        "student": {
+          "gapMs": {
+            "n": 100,
+            "mean": 26.294,
+            "p95": 36,
+            "p99": 44,
+            "max": 82.6
+          },
+          "drawMs": {
+            "n": 101,
+            "mean": 13.609,
+            "p95": 18.5,
+            "p99": 21.2,
+            "max": 22.5
+          },
+          "visible": 101
+        }
+      }
+    },
+    {
+      "tag": "final",
+      "status": "PASS",
+      "leg": "candidate",
+      "players": 20,
+      "quality": "balanced",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.3-authority-legendary",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 350,
+      "connected": 20,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 350,
+          "mean": 1.497,
+          "p95": 4.12,
+          "p99": 8.196,
+          "max": 14.099
+        },
+        "debtMs": {
+          "count": 421,
+          "mean": 8.354,
+          "p95": 15.89,
+          "p99": 16.459,
+          "max": 16.633
+        },
+        "snapshotMs": {
+          "count": 118,
+          "mean": 4.943,
+          "p95": 8.923,
+          "p99": 10.135,
+          "max": 21.624
+        },
+        "pumpMs": {
+          "count": 421,
+          "mean": 3.814,
+          "p95": 13.61,
+          "p99": 20.764,
+          "max": 32.071
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.653,
+          "p95": 1.615,
+          "p99": 2.881,
+          "max": 3.501
+        },
+        "snapshotMs": {
+          "n": 40,
+          "mean": 3.935,
+          "p95": 5.915,
+          "p99": 6.684,
+          "max": 8.334
+        },
+        "hostSnapshotBytes": {
+          "n": 40,
+          "mean": 23474.1,
+          "p95": 23482,
+          "p99": 23482,
+          "max": 23482
+        },
+        "studentSnapshotBytes": {
+          "n": 800,
+          "mean": 19666.74,
+          "p95": 23184,
+          "p99": 23569,
+          "max": 23569
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 120,
+            "mean": 16.663,
+            "p95": 17.6,
+            "p99": 18.3,
+            "max": 18.8
+          },
+          "drawMs": {
+            "n": 121,
+            "mean": 3.379,
+            "p95": 4.3,
+            "p99": 4.6,
+            "max": 5.1
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 118,
+            "mean": 16.924,
+            "p95": 18.7,
+            "p99": 19.2,
+            "max": 32.8
+          },
+          "drawMs": {
+            "n": 119,
+            "mean": 7.738,
+            "p95": 9.9,
+            "p99": 11.1,
+            "max": 14.8
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 2.268,
+          "p95": 5.622,
+          "p99": 8.911,
+          "max": 13.057
+        },
+        "snapshotMs": {
+          "n": 54,
+          "mean": 5.737,
+          "p95": 9.566,
+          "p99": 17.057,
+          "max": 21.624
+        },
+        "hostSnapshotBytes": {
+          "n": 54,
+          "mean": 27850.5,
+          "p95": 36304,
+          "p99": 37690,
+          "max": 38446
+        },
+        "studentSnapshotBytes": {
+          "n": 1080,
+          "mean": 26815.928,
+          "p95": 34728,
+          "p99": 37432,
+          "max": 38618
+        },
+        "intents": 51,
+        "host": {
+          "gapMs": {
+            "n": 152,
+            "mean": 17.544,
+            "p95": 17.7,
+            "p99": 33.2,
+            "max": 100
+          },
+          "drawMs": {
+            "n": 153,
+            "mean": 7.694,
+            "p95": 10.7,
+            "p99": 17.1,
+            "max": 24.3
+          },
+          "visible": 152
+        },
+        "student": {
+          "gapMs": {
+            "n": 128,
+            "mean": 20.836,
+            "p95": 34.6,
+            "p99": 35.1,
+            "max": 78.9
+          },
+          "drawMs": {
+            "n": 129,
+            "mean": 11.282,
+            "p95": 14.8,
+            "p99": 17.1,
+            "max": 24.8
+          },
+          "visible": 129
+        }
+      },
+      "afterBurst": [
+        {
+          "pixi": true,
+          "sand": 0
+        },
+        {
+          "pixi": true,
+          "sand": 0
+        }
+      ]
+    },
+    {
+      "tag": "v36.2",
+      "status": "PASS",
+      "leg": "baseline",
+      "players": 30,
+      "quality": "high",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.2-authority-gauntlet",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 351,
+      "connected": 30,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 351,
+          "mean": 1.854,
+          "p95": 5.051,
+          "p99": 11.326,
+          "max": 27.783
+        },
+        "debtMs": {
+          "count": 221,
+          "mean": 9.577,
+          "p95": 16.265,
+          "p99": 16.572,
+          "max": 43.844
+        },
+        "snapshotMs": {
+          "count": 110,
+          "mean": 8.662,
+          "p95": 14.534,
+          "p99": 17.932,
+          "max": 18.333
+        },
+        "pumpMs": {
+          "count": 221,
+          "mean": 10.027,
+          "p95": 29.233,
+          "p99": 48.288,
+          "max": 58.517
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.931,
+          "p95": 1.808,
+          "p99": 4.402,
+          "max": 5.096
+        },
+        "snapshotMs": {
+          "n": 40,
+          "mean": 7.73,
+          "p95": 13.264,
+          "p99": 13.35,
+          "max": 17.932
+        },
+        "hostSnapshotBytes": {
+          "n": 40,
+          "mean": 34693.975,
+          "p95": 34705,
+          "p99": 34705,
+          "max": 34705
+        },
+        "studentSnapshotBytes": {
+          "n": 1200,
+          "mean": 27918.611,
+          "p95": 32782,
+          "p99": 33706,
+          "max": 33706
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 119,
+            "mean": 16.673,
+            "p95": 17.2,
+            "p99": 17.9,
+            "max": 18.1
+          },
+          "drawMs": {
+            "n": 120,
+            "mean": 4.613,
+            "p95": 5.7,
+            "p99": 6.2,
+            "max": 6.6
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 111,
+            "mean": 17.877,
+            "p95": 32.7,
+            "p99": 33.2,
+            "max": 50.3
+          },
+          "drawMs": {
+            "n": 112,
+            "mean": 10.819,
+            "p95": 13,
+            "p99": 14.7,
+            "max": 17.4
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 2.637,
+          "p95": 5.829,
+          "p99": 11.333,
+          "max": 19.882
+        },
+        "snapshotMs": {
+          "n": 47,
+          "mean": 9.218,
+          "p95": 14.534,
+          "p99": 17.204,
+          "max": 18.333
+        },
+        "hostSnapshotBytes": {
+          "n": 47,
+          "mean": 52240.894,
+          "p95": 60231,
+          "p99": 60636,
+          "max": 61215
+        },
+        "studentSnapshotBytes": {
+          "n": 1410,
+          "mean": 45602.121,
+          "p95": 56044,
+          "p99": 57690,
+          "max": 60259
+        },
+        "intents": 81,
+        "host": {
+          "gapMs": {
+            "n": 160,
+            "mean": 16.768,
+            "p95": 17.6,
+            "p99": 19.3,
+            "max": 33
+          },
+          "drawMs": {
+            "n": 161,
+            "mean": 6.738,
+            "p95": 9.2,
+            "p99": 10.5,
+            "max": 14.5
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 115,
+            "mean": 23.337,
+            "p95": 34.3,
+            "p99": 36.1,
+            "max": 50.8
+          },
+          "drawMs": {
+            "n": 116,
+            "mean": 13.272,
+            "p95": 17.8,
+            "p99": 22.2,
+            "max": 34.4
+          },
+          "visible": 0
+        }
+      }
+    },
+    {
+      "tag": "pre-cache",
+      "status": "PASS",
+      "leg": "candidate",
+      "players": 30,
+      "quality": "high",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.3-authority-legendary",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 350,
+      "connected": 30,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 350,
+          "mean": 2.081,
+          "p95": 5.366,
+          "p99": 9.309,
+          "max": 18.415
+        },
+        "debtMs": {
+          "count": 220,
+          "mean": 8.696,
+          "p95": 16.161,
+          "p99": 24.694,
+          "max": 27.746
+        },
+        "snapshotMs": {
+          "count": 108,
+          "mean": 9.603,
+          "p95": 16.937,
+          "p99": 26.478,
+          "max": 52.251
+        },
+        "pumpMs": {
+          "count": 220,
+          "mean": 10.861,
+          "p95": 35.399,
+          "p99": 47.552,
+          "max": 63.366
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.744,
+          "p95": 1.803,
+          "p99": 2.687,
+          "max": 2.92
+        },
+        "snapshotMs": {
+          "n": 39,
+          "mean": 8.107,
+          "p95": 13.705,
+          "p99": 19.475,
+          "max": 21.519
+        },
+        "hostSnapshotBytes": {
+          "n": 39,
+          "mean": 34691.256,
+          "p95": 34705,
+          "p99": 34705,
+          "max": 34705
+        },
+        "studentSnapshotBytes": {
+          "n": 1170,
+          "mean": 27915.827,
+          "p95": 32781,
+          "p99": 33704,
+          "max": 33706
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 116,
+            "mean": 16.853,
+            "p95": 17.4,
+            "p99": 18.5,
+            "max": 33.7
+          },
+          "drawMs": {
+            "n": 117,
+            "mean": 4.796,
+            "p95": 6.4,
+            "p99": 7.1,
+            "max": 10
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 113,
+            "mean": 17.106,
+            "p95": 17.9,
+            "p99": 19.4,
+            "max": 50
+          },
+          "drawMs": {
+            "n": 114,
+            "mean": 10.589,
+            "p95": 12.9,
+            "p99": 13.8,
+            "max": 16.9
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 3.186,
+          "p95": 6.336,
+          "p99": 13.996,
+          "max": 18.415
+        },
+        "snapshotMs": {
+          "n": 48,
+          "mean": 8.482,
+          "p95": 13.335,
+          "p99": 14.9,
+          "max": 16.937
+        },
+        "hostSnapshotBytes": {
+          "n": 48,
+          "mean": 40218.667,
+          "p95": 49765,
+          "p99": 52777,
+          "max": 54472
+        },
+        "studentSnapshotBytes": {
+          "n": 1440,
+          "mean": 37932.649,
+          "p95": 48093,
+          "p99": 50556,
+          "max": 53668
+        },
+        "intents": 81,
+        "host": {
+          "gapMs": {
+            "n": 134,
+            "mean": 20.016,
+            "p95": 33.5,
+            "p99": 36.1,
+            "max": 73.1
+          },
+          "drawMs": {
+            "n": 135,
+            "mean": 11.447,
+            "p95": 15.1,
+            "p99": 20.4,
+            "max": 25.3
+          },
+          "visible": 135
+        },
+        "student": {
+          "gapMs": {
+            "n": 79,
+            "mean": 33.737,
+            "p95": 40.8,
+            "p99": 47.5,
+            "max": 118
+          },
+          "drawMs": {
+            "n": 80,
+            "mean": 18.168,
+            "p95": 24.7,
+            "p99": 28.4,
+            "max": 32.6
+          },
+          "visible": 80
+        }
+      }
+    },
+    {
+      "tag": "final",
+      "status": "PASS",
+      "leg": "candidate",
+      "players": 30,
+      "quality": "high",
+      "viewport": {
+        "width": 1024,
+        "height": 700
+      },
+      "engine": "v36.3-authority-legendary",
+      "softwareGL": false,
+      "scope": "Local Vite / one Pixi teacher and student / other live WS receivers. Fixed seed, coordinates and direct engine intents. Empty collision field and 100k HP. Same-machine short samples; no production load.",
+      "browser": "157.0.8103.81",
+      "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "ticks": 350,
+      "connected": 30,
+      "overloads": 0,
+      "replaced": 0,
+      "allTicks": {
+        "stepMs": {
+          "count": 350,
+          "mean": 2.009,
+          "p95": 5.38,
+          "p99": 8.684,
+          "max": 22.006
+        },
+        "debtMs": {
+          "count": 236,
+          "mean": 8.487,
+          "p95": 16.075,
+          "p99": 25.193,
+          "max": 47.369
+        },
+        "snapshotMs": {
+          "count": 111,
+          "mean": 8.35,
+          "p95": 14.712,
+          "p99": 15.762,
+          "max": 20.641
+        },
+        "pumpMs": {
+          "count": 236,
+          "mean": 9.422,
+          "p95": 29.208,
+          "p99": 46.42,
+          "max": 51.194
+        },
+        "safePaused": false
+      },
+      "control": {
+        "stepMs": {
+          "n": 120,
+          "mean": 0.681,
+          "p95": 1.274,
+          "p99": 1.508,
+          "max": 6.308
+        },
+        "snapshotMs": {
+          "n": 40,
+          "mean": 6.825,
+          "p95": 13.825,
+          "p99": 14.088,
+          "max": 15.72
+        },
+        "hostSnapshotBytes": {
+          "n": 40,
+          "mean": 34685.4,
+          "p95": 34705,
+          "p99": 34705,
+          "max": 34705
+        },
+        "studentSnapshotBytes": {
+          "n": 1200,
+          "mean": 27910.127,
+          "p95": 32771,
+          "p99": 33705,
+          "max": 33706
+        },
+        "intents": 0,
+        "host": {
+          "gapMs": {
+            "n": 119,
+            "mean": 16.667,
+            "p95": 17.2,
+            "p99": 17.5,
+            "max": 18.5
+          },
+          "drawMs": {
+            "n": 120,
+            "mean": 4.687,
+            "p95": 6,
+            "p99": 6.5,
+            "max": 7.5
+          },
+          "visible": 0
+        },
+        "student": {
+          "gapMs": {
+            "n": 113,
+            "mean": 17.554,
+            "p95": 18.3,
+            "p99": 33.4,
+            "max": 35.9
+          },
+          "drawMs": {
+            "n": 114,
+            "mean": 10.639,
+            "p95": 13,
+            "p99": 14.6,
+            "max": 17
+          },
+          "visible": 0
+        }
+      },
+      "overlap": {
+        "stepMs": {
+          "n": 162,
+          "mean": 3.235,
+          "p95": 6.565,
+          "p99": 10.708,
+          "max": 15.611
+        },
+        "snapshotMs": {
+          "n": 48,
+          "mean": 9.332,
+          "p95": 15.606,
+          "p99": 15.762,
+          "max": 20.641
+        },
+        "hostSnapshotBytes": {
+          "n": 48,
+          "mean": 40567.021,
+          "p95": 50139,
+          "p99": 53271,
+          "max": 54559
+        },
+        "studentSnapshotBytes": {
+          "n": 1440,
+          "mean": 38239.567,
+          "p95": 48437,
+          "p99": 51567,
+          "max": 53755
+        },
+        "intents": 81,
+        "host": {
+          "gapMs": {
+            "n": 141,
+            "mean": 18.893,
+            "p95": 33.4,
+            "p99": 34.6,
+            "max": 84.4
+          },
+          "drawMs": {
+            "n": 142,
+            "mean": 9.477,
+            "p95": 12.4,
+            "p99": 15.7,
+            "max": 35.6
+          },
+          "visible": 142
+        },
+        "student": {
+          "gapMs": {
+            "n": 87,
+            "mean": 30.639,
+            "p95": 35.5,
+            "p99": 55.3,
+            "max": 63.1
+          },
+          "drawMs": {
+            "n": 88,
+            "mean": 16.17,
+            "p95": 22.2,
+            "p99": 33.7,
+            "max": 35
+          },
+          "visible": 88
+        }
+      },
+      "afterBurst": [
+        {
+          "pixi": true,
+          "sand": 0
+        },
+        {
+          "pixi": true,
+          "sand": 0
+        }
+      ]
+    }
+  ]
+}

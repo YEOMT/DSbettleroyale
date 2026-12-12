@@ -24,7 +24,7 @@ test('queued input and action floors survive discarded queues; old seq never fir
   applyCommand(w,{...c,type:'INPUT',seq:100000,clientTick:100001,move:{x:1,y:0},aim:{x:1,y:0}});
   const action={...c,type:'ACTION',kind:'attack',seq:1000,aim:{x:1,y:0}};
   assert.equal(applyCommand(w,action).accepted,true);assert.equal(applyCommand(w,action).reason,'OLD_ACTION');
-  assert.deepEqual(getPrivateSelfState(w,p.remoteId,undefined,true).inputFloor,{move:100000,tick:100001,attack:1000,skill:0});
+  assert.deepEqual(getPrivateSelfState(w,p.remoteId,undefined,true).inputFloor,{move:100000,tick:100001,attack:1000,skill:0,legendary:0});
   assert.equal(p.lastAppliedSeq||0,0);
  }finally{destroyWorld(w);}
 });

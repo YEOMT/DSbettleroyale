@@ -20,9 +20,15 @@ export async function verifyCombatSupply(h) {
         };
     })));
     try {
-        g.soloSupplies.nextCombat=g.frame+1;stepWorld(w);
+        // Exercise the ordinary 3 s warning even on legendary-eligible seeds.
+        const roll=g.soloSupplies.roll;
+        try {
+            g.soloSupplies.roll=()=>.99;
+            g.soloSupplies.nextCombat=g.frame+1;stepWorld(w);
+        } finally { g.soloSupplies.roll=roll; }
         const drop=g.combatSupply;
         assert.ok(drop&&!drop.landed);
+        assert.equal(drop.kind,'haste');
         student.pos=new w.Vec2(drop.pos.x,drop.pos.y);
         student.vel=new w.Vec2(0,0);student.warpSeq=(student.warpSeq||0)+1;g.rebuildSpatialGrid();
         await publish();

@@ -17,10 +17,29 @@ body.br-capture-host #br-focus-toggle:disabled{display:inline-block;cursor:defau
 
 .br-escape-map{position:absolute;right:8px;top:110px;width:90px;height:90px;border-radius:8px;pointer-events:none;z-index:2}
 .br-escape-map[height="130"]{height:104px}
-#br-gauntlet-status{color:#ffcf63;font-weight:800;font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums}
-#br-gauntlet-status[hidden]{display:none}
+/* Reserve the corner for the minimap on short landscape screens. Both
+   native controls and the item button stay reachable at their usual spots. */
+@media(max-height:450px) and (min-width:520px){
+ #br-student-battle:has(.br-escape-map:not([hidden])) .br-battle-hud{right:108px}
+ .br-escape-map{top:8px}
+}
+#br-legendary-status,#br-legendary-error{color:#ffcf63;font-weight:800;font-size:11px;line-height:1.5;font-variant-numeric:tabular-nums}
+#br-legendary-status[hidden],#br-legendary[hidden],#br-legendary-error:empty{display:none}
 #br-gauntlet-shield{color:#7dd3fc;white-space:nowrap}
-#br-attack[data-gauntlet="true"] #br-attack-label{color:#ffe29a;font-size:11px}
+#br-legendary-error{color:#ffbaac}
+#br-legendary{--br-ring-color:#ffc54e;right:calc(26px + env(safe-area-inset-right));bottom:calc(158px + env(safe-area-inset-bottom));
+ width:66px;height:66px;display:grid;place-items:center;border:2px solid #ffcf63;background:radial-gradient(circle at 42% 23%,#563918,#1e1620 84%);color:#fff;padding:0;box-shadow:0 4px 10px #090a1355}
+#br-legendary::before{inset:-6px;mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+#br-legendary[data-phase="active"]{--br-ring-color:#80ffe1;background:radial-gradient(circle at 45% 12%,#b77a15,#382212 84%)}
+#br-legendary-icon canvas{display:block;width:32px;height:32px}
+#br-legendary-timer{font-size:12px;font-weight:900;font-variant-numeric:tabular-nums}
+#br-legendary-ready{font-size:11px;min-width:21px;height:21px;right:-7px;top:-6px;border-color:#ffd480;color:#ffedbc}
+#br-legendary[aria-disabled="true"] #br-legendary-ready{border-color:#b6c0d3;color:#ddd}
+#br-legendary.aiming .br-aim-knob{width:22px;height:22px;margin:-11px}
+@media(max-width:800px){
+ #br-legendary{right:calc(17px + env(safe-area-inset-right));bottom:calc(144px + env(safe-area-inset-bottom));width:60px;height:60px}
+ #br-legendary-icon canvas{width:28px;height:28px}
+}
 .br-classroom-banner canvas{width:22px;height:22px;vertical-align:middle;margin-right:4px}
 .br-cap-objectives{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.br-cap-objectives>div{background:#0f172ae8;border:1px solid #64748b;border-radius:7px;padding:5px;font-size:11px;line-height:1.4}.br-cap-notice{pointer-events:none;text-align:center;background:#172554eb;color:#f8fafc;padding:5px;font-weight:700}
 
