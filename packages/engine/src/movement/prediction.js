@@ -14,7 +14,7 @@ export function predictMovement(kernel,state,input,walls,arena){
  if(dash){vx=dash.dx*Math.min(dash.speed,dash.remaining);vy=dash.dy*Math.min(dash.speed,dash.remaining);}
  // Captures/leaps are owned by the authoritative forced-motion entity; only its documented target is followed.
  if(state.rw?.capture){const c=state.rw.capture,x=c.toX-state.x,y=c.toY-state.y,n=Math.hypot(x,y)||1,d=Math.min(n,c.speed);vx=x/n*d;vy=y/n*d;}
- if(state.rw?.channel){vx=0;vy=0;}
+ if(state.rw?.channel||state.gauntlet?.phase==='windup'||state.gauntlet?.phase==='dash'&&!dash){vx=0;vy=0;}
  const moved=kernel.combatMoveCircle({x:state.x,y:state.y},{x:vx,y:vy},state.radius,state.phaseWalls?(arena?.boundary?.blocks||[]):walls,!!dash);
  Object.assign(next,{x:moved.x,y:moved.y,vx:moved.vx,vy:moved.vy,stunned:Math.max(0,(state.stunned||0)-1)});
  if(arena?.boundary){const b=arena.boundary,p=state.radius+4,{x,y}=captureClamp(b,next,p,kernel);if(x!==next.x)next.vx=0;if(y!==next.y)next.vy=0;next.x=x;next.y=y;}

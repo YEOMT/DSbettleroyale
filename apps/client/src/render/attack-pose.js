@@ -136,12 +136,14 @@ export class AttackPoses{
   // teleport with its own event ID can drive this very short stretch.
   const blink=fx&&d.kind==='teleport'&&d.style==='teleport-assassin'&&!g&&!!event.eventId;
   const hit=fx&&d.kind==='hit'&&g?.confirmed;
-  const wall=fx&&d.style==='heavy-wall'&&g?.confirmed&&g.stage==='wall'&&impactProfiles.has(g.profile);
+  const punch=hit&&d.style==='gauntlet-punch';
+  const wall=fx&&g?.confirmed&&g.stage==='wall'&&(d.style==='heavy-wall'&&impactProfiles.has(g.profile)||d.style==='gauntlet-wall'&&d.kind==='impact');
   const reflect=event.type==='SHOT_TURN'&&d.returned===true||fx&&d.style==='pan-contact'&&g?.confirmed;
   if(!shot&&!hit&&!wall&&!reflect&&!blink&&!(fx&&['attack','skill'].includes(g?.kind)&&g.seq))return;
   if(hit&&g.periodic)return; // Existing rim/flash still shows DOT; no whole-body tremor.
   if(!hit&&!wall&&!reflect&&fx&&g?.windup)return;
-  if(hit){
+  if(punch&&!(d.amount>0))return;
+  if(hit&&!punch){
    const source=actors.find(p=>p.id===d.sourceId),old=this.contacts.get(d.sourceId),last=this.contactLedger.get(d.sourceId);
    const contactKey=[d.targetId,g.targetLife,g.castId,g.projectileId,g.ordinal,event.serverTick].join(':');
    const family=source&&poseFamily(source.abilityId,'attack',d.style);
@@ -161,6 +163,7 @@ export class AttackPoses{
    const old=this.wallLedger.get(id);
    if(old?.life===life&&(old.castId===g.castId||event.serverTick<=old.tick))return;
    const entry=this.entry(event,actor,'wall',life,id,now,signatureProfile(actor.abilityId,'wall'));
+   if(d.style==='gauntlet-wall'){entry.signature=null;entry.gauntlet=true;}
    bounded(this.wallLedger,id,{life,castId:g.castId,tick:event.serverTick});bounded(this.walls,id,entry);return;
   }
   if(hit||reflect){
@@ -178,11 +181,12 @@ export class AttackPoses{
    }
    bounded(this.hurtLedger,id,{life,key,tick:event.serverTick});
    const source=hit&&actors.find(p=>p.id===d.sourceId&&p.lifeSeq===g.lifeSeq);
-   const signature=hit?(source?signatureForHit(source.abilityId,d.style,g):null):signatureProfile(actor.abilityId,'skill');
+   const signature=hit?(source&&!punch?signatureForHit(source.abilityId,d.style,g):null):signatureProfile(actor.abilityId,'skill');
    // Unknown/cull-hidden sources retain the neutral confirmed hit. Never bind
    // incoming damage to the victim's own attack or a different source life.
    const entry=this.entry(event,actor,hit?'hit':'reflection',life,id,now,signature);entry.signature=signature;
-   const strong=hit&&source?.alive&&strongImpact(d,source,actor,event.serverTick);
+   if(punch)entry.gauntlet=true;
+   const strong=hit&&!punch&&source?.alive&&strongImpact(d,source,actor,event.serverTick);
    if(strong){
     entry.impact=strong;entry.eventId=event.eventId;entry.sourceId=source.id;
     holdPeak(entry,strong,now);
@@ -210,7 +214,7 @@ export class AttackPoses{
  }
  update(map,actor,zoom,tick,now){
   const s=map.get(actor.id);if(!s)return null;
-  const profile=poses[s.family],ms=s.family==='hit'?hitDuration[s.level]:profile[0];
+  const profile=poses[s.family],ms=s.family==='hit'?hitDuration[s.level]:s.gauntlet?100:profile[0];
   const age=s.origin!=null&&(s.smear||s.holdMs)?Math.max(now-s.born,(tick-s.origin)*1000/60):(tick-s.tick)*1000/60;
   // Events validate against the newest authority snapshot, while this actor
   // can still belong to the previous life in the interpolation buffer. That
@@ -244,7 +248,7 @@ export class AttackPoses{
   if(s.smearOnly){s.shift=s.squash=s.rotation=0;return s;}
   const wave=s.signature&&s.family!=='reflection'?signatureEnvelope(s.signature,s.family,u,s.wave):poseEnvelope(s.family,u,s.wave),px=s.family==='hit'?hitOffset[s.level]:profile[1];
   s.shift=Math.min(Math.abs(px),actor.radius*zoom*.30)*Math.sign(px)*wave.shift;
-  s.squash=(s.family==='hit'?hitSquash[s.level]:profile[3])*wave.squash;
+  s.squash=(s.gauntlet?(s.family==='hit'?.18:.09):s.family==='hit'?hitSquash[s.level]:profile[3])*wave.squash;
   s.rotation=(s.family==='hit'?.035*s.level:profile[2]||.035)*(s.dx||1)*(s.signature&&s.family!=='reflection'?wave.turn:wave.shift);
   return s;
  }
@@ -282,11 +286,11 @@ export class AttackPoses{
    const dx=rw.impulseX/force,dy=rw.impulseY/force;
    if(!low){x-=dx*2*impulse;y-=dy*2*impulse;}
    rotation+=clamp(dx*.10*impulse,-.10,.10);
-   if(!primary){axisX=-dy;axisY=dx;}squash+=.055*impulse;
+   if(!primary){axisX=-dy;axisY=dx;}if(!reaction?.gauntlet)squash+=.055*impulse;
   }
   const lod=host&&zoom<.7?.60:1,limit=Math.min(w?4:10,actor.radius*zoom*.30),length=Math.hypot(x,y),scale=length>limit?limit/length:1;
   out.life=actor.lifeSeq;out.x=x*scale*lod/zoom;out.y=y*scale*lod/zoom;out.rotation=clamp(rotation,-.18,.18)*lod;
-  out.squash=clamp(squash,-.22,.26)*lod;out.axisX=axisX;out.axisY=axisY;
+  out.squash=clamp(squash,-.22,.26)*(reaction?.gauntlet?1:lod);out.axisX=axisX;out.axisY=axisY;
   out.smear=!reaction&&a?.smear?a.smear.stretch:0;out.freezeMs=primary?.freezeMs||0;
   out.hurt=h?.family==='hit';out.reflection=h?.family==='reflection';out.wall=!!w;out.impulse=!!impulse;
   return out;

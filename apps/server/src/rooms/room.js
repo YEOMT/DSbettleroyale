@@ -1,5 +1,5 @@
 import {randomUUID,randomBytes,randomInt} from 'node:crypto';
-import {createRuleContext,exportResult,destroyWorld,applyCommand,getParticipation} from '../../../../packages/engine/src/index.js';
+import {createRuleContext,exportResult,finishGauntlets,destroyWorld,applyCommand,getParticipation} from '../../../../packages/engine/src/index.js';
 import {abilityAllowed,validDrawRule} from '../../../../packages/content/src/battle-rules.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
 import {initializeQuiz,publicQuiz,answer} from './quiz.js';
@@ -8,6 +8,7 @@ import {classroomName} from '../../../../packages/protocol/src/player-name.js';
 const fail=code=>{throw Error(code);};
 export class Room{
  constructor(manager,code,hostName){
+  this.gauntletEnabled=manager.config.gauntletEnabled!==false;
   this.manager=manager;this.code=code;this.id=randomUUID();this.round=1;this.matchId=randomUUID();this.phase='LOBBY';this.revision=1;this.safePaused=false;this.lastFault=null;
   this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'balanced'};
   this.rules=createRuleContext({matchId:this.matchId});this.quizBank=manifest.questions;this.members=new Map();this.world=null;this.lastOccupied=manager.now();
@@ -109,7 +110,7 @@ export class Room{
  finish({natural=false}={}){
   if(this.phase!=='BATTLE')return;
   this.result={...exportResult(this.world),drawRule:this.config.drawRule,resultId:this.matchId+':result',finalizedTick:this.world.game.frame};
-  this.world.finished=true;cancelCombatInputs(this.world);this.phase='RESULTS';this.revision++;
+  this.world.finished=true;finishGauntlets(this.world);cancelCombatInputs(this.world);this.phase='RESULTS';this.revision++;
   const alive=this.world.game.participants.filter(p=>p.alive&&p.id!==999),winner=alive[0],startedAt=this.manager.now();
   this.resultPresentation=natural&&this.config.mode==='solo'&&this.world.game.isGameOver&&alive.length===1&&this.result.winnerId===winner.remoteId?
    {id:this.result.resultId,matchId:this.matchId,kind:'last-survivor',winnerId:winner.remoteId,winnerName:winner.name,abilityId:winner.ability.id,emoji:winner.ability.e,finalizedTick:this.world.game.frame,startedAt,showResultsAt:startedAt+3500,durationMs:3500}:null;

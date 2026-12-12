@@ -21,7 +21,15 @@ export class Controls{
   for(const kind of ['attack','skill']){const el=document.getElementById('br-'+kind),knob=el.querySelector('.br-aim-knob');
    const update=e=>{const g=this.gestures.get(kind);if(!g||g.id!==e.pointerId)return;const x=e.clientX-g.x,y=e.clientY-g.y,n=Math.hypot(x,y),extent=Math.max(el.clientWidth,el.clientHeight),train=kind==='skill'&&this.timeline.predicted?.abilityId==='emoji-019';if(n>10){g.aim={x:x/n,y:y/n};g.moved=true;}g.power=train?(g.moved?.18+.82*clamp((n-10)/Math.max(1,extent*.92-10),0,1):this.assist.trainPower(220,(this.timeline.predicted?.aimProfiles?.skill?.range||1480)/1480)):g.moved?clamp(n/(extent*.92),.18,1):1;if(knob)knob.style.transform=`translate(${g.aim.x*Math.min(extent*.56,n)}px,${g.aim.y*Math.min(extent*.56,n)}px)`;};
    const clear=e=>{const g=this.gestures.get(kind);if(!g||g.id!==e.pointerId)return;this.gestures.delete(kind);el.classList.remove('aiming');el.setAttribute('aria-pressed','false');if(knob)knob.style.transform='';};
-   el.addEventListener('pointerdown',e=>{if(!this.enabled||e.button>0||this.gestures.has(kind))return;e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch{return;}const initial=kind==='attack'?this.rememberMove():this.aim;this.mousePoint=null;this.gestures.set(kind,{x:e.clientX,y:e.clientY,id:e.pointerId,aim:{...initial},power:1,moved:false,at:performance.now()});el.classList.add('aiming');el.setAttribute('aria-pressed','true');update(e);if(kind==='skill'&&this.heldSkillEnabled()){this.gestures.get(kind).held=true;this.beginHeld('pointer:'+e.pointerId);}});
+   el.addEventListener('pointerdown',e=>{
+    const gauntlet=!!this.timeline.predicted?.gauntlet;
+    if(!this.enabled||e.button>0||this.gestures.has(kind)||gauntlet&&!this.state(kind).canAim)return;
+    e.preventDefault();try{el.setPointerCapture(e.pointerId);}catch{return;}
+    const initial=kind==='attack'?this.rememberMove():this.aim;this.mousePoint=null;
+    this.gestures.set(kind,{x:e.clientX,y:e.clientY,id:e.pointerId,aim:{...initial},power:1,moved:false,at:performance.now(),gauntlet});
+    el.classList.add('aiming');el.setAttribute('aria-pressed','true');update(e);
+    if(kind==='skill'&&this.heldSkillEnabled()){this.gestures.get(kind).held=true;this.beginHeld('pointer:'+e.pointerId);}
+   });
    el.addEventListener('pointermove',update);el.addEventListener('pointerup',e=>{const g=this.gestures.get(kind);if(!g||g.id!==e.pointerId)return;update(e);if(g.held)this.endHeld('RELEASE',this.gestureAim(kind,g));else this.fire(kind,{aim:this.gestureAim(kind,g),power:g.power,tap:kind==='attack'&&!g.moved&&performance.now()-g.at<=220});clear(e);});for(const type of ['pointercancel','lostpointercapture'])el.addEventListener(type,e=>{if(this.gestures.get(kind)?.id===e.pointerId){if(this.gestures.get(kind).held)this.endHeld('CANCEL');clear(e);this.setFeedback(kind,'cancelled');this.aim=this.lastDirection;}});
    el.addEventListener('contextmenu',e=>e.preventDefault());
   }
@@ -93,8 +101,12 @@ export class Controls{
   aim??=gesture?this.gestureAim(kind,gesture):mouse?.direction||(kind==='attack'?this.rememberMove():this.aim);
   const profile=self.aimProfiles?.[kind];power??=gesture?.power??this.cursorPower(profile,mouse);
   const now=performance.now();
-  this.aim=aim;const helped=this.assist.resolve(kind,aim,power,tap);this.lastFire[kind]=now;const seq=++this.actions[kind];this.timeline.preview(kind,seq,helped.aim,power);this.sounds.set(kind,{life:self.lifeSeq,seq,expires:now+2200,onShot:kind==='skill'&&(self.visualProfiles?.skill?.windup>0||poseFamily(self.abilityId,kind)==='recoil'),sound:kind==='skill'?(['emoji-023','emoji-074','emoji-137'].includes(self.abilityId)?'sniper':'skill'):self.visualProfiles?.attack?.close?'melee':'shoot',weight:['heavy','recoil'].includes(poseFamily(self.abilityId,kind))?3:poseFamily(self.abilityId,kind)==='quick'?1:2});const sent=this.lastAction={kind,seq,life:self.lifeSeq,epoch:this.net.scope.connectionEpoch,match:this.net.scope.matchId,state:'sent',at:now};this.feedback[kind]=sent;this.onStateChange?.();
-  this.net.command('ACTION',{kind,seq,...helped,aimPower:power,castId:kind==='skill'?self.rw?.recast?.id||'':''}).then(()=>{if(this.feedback[kind]===sent&&this.currentFeedback(sent)&&sent.state==='sent'){sent.state='queued';sent.at=performance.now();this.onStateChange?.();}}).catch(error=>{
+  this.aim=aim;const helped=this.assist.resolve(kind,aim,power,tap);this.lastFire[kind]=now;const seq=++this.actions[kind];
+  // Never preview the character's original shot while the server owns a punch.
+  if(!self.gauntlet)this.timeline.preview(kind,seq,helped.aim,power);
+  this.sounds.set(kind,self.gauntlet?{life:self.lifeSeq,seq,expires:now+2200,onShot:false,sound:'melee',weight:3}:{life:self.lifeSeq,seq,expires:now+2200,onShot:kind==='skill'&&(self.visualProfiles?.skill?.windup>0||poseFamily(self.abilityId,kind)==='recoil'),sound:kind==='skill'?(['emoji-023','emoji-074','emoji-137'].includes(self.abilityId)?'sniper':'skill'):self.visualProfiles?.attack?.close?'melee':'shoot',weight:['heavy','recoil'].includes(poseFamily(self.abilityId,kind))?3:poseFamily(self.abilityId,kind)==='quick'?1:2});
+  const sent=this.lastAction={kind,seq,life:self.lifeSeq,epoch:this.net.scope.connectionEpoch,match:this.net.scope.matchId,state:'sent',at:now};this.feedback[kind]=sent;this.onStateChange?.();
+  this.net.command('ACTION',{kind,seq,...helped,aimPower:power,...(kind==='attack'?{gauntlet:!!self.gauntlet}:{}),castId:kind==='skill'?self.rw?.recast?.id||'':''}).then(()=>{if(this.feedback[kind]===sent&&this.currentFeedback(sent)&&sent.state==='sent'){sent.state='queued';sent.at=performance.now();this.onStateChange?.();}}).catch(error=>{
    if(sent.state!=='executed'){sent.state='rejected';sent.at=performance.now();sent.reason=error.message;}if(this.feedback[kind]===sent&&this.currentFeedback(sent))this.onStateChange?.();if(this.sounds.get(kind)?.seq===seq)this.sounds.delete(kind);
    if(sent.life===this.net.lifeSeq&&sent.epoch===this.net.scope.connectionEpoch)this.timeline.cancelPreview(kind,seq);
   });
@@ -122,9 +134,10 @@ export class Controls{
   }
  }
  clearBlockedGestures(self){
-  const holdingState=this.state('skill',self);if(this.heldSkill&&(!this.heldCurrent()||!holdingState.canAim&&holdingState.state!=='FROZEN'))this.endHeld('CANCEL');
+  const holdingState=this.state('skill',self);
+  if(this.heldSkill&&(self.gauntlet||!this.heldCurrent()||!holdingState.canAim&&holdingState.state!=='FROZEN'))this.endHeld('CANCEL',this.aim,!self.gauntlet);
   for(const [kind,g] of this.gestures){
-   if(this.state(kind,self).canAim||g.held&&this.state(kind,self).state==='FROZEN')continue;
+   if(!!g.gauntlet===!!self.gauntlet&&(this.state(kind,self).canAim||g.held&&this.state(kind,self).state==='FROZEN'))continue;
    const el=document.getElementById('br-'+kind);
    this.gestures.delete(kind);el.classList.remove('aiming');el.setAttribute('aria-pressed','false');this.setFeedback(kind,'cancelled');const knob=el.querySelector('.br-aim-knob');if(knob)knob.style.transform='';
    try{if(el.hasPointerCapture(g.id))el.releasePointerCapture(g.id);}catch{/* Scene was detached. */}

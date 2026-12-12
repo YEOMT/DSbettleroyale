@@ -9,7 +9,7 @@ export class AimAssist{
   this.scope.BRMP.aimHelpHeld=held?{...held}:undefined;
   try{return this.resolve(kind,raw,power,tap);}finally{this.scope.BRMP.aimHelpHeld=held;this.context=context;this.targets=targets;}
  }
- resolve(kind,raw,power=1,tap=false){const out={aim:raw,rawAim:raw},self=this.timeline.predicted,last=this.timeline.samples.at(-1);if(!this.enabled||!self||!last||performance.now()-last.at>450)return out;
+ resolve(kind,raw,power=1,tap=false){const out={aim:raw,rawAim:raw},self=this.timeline.predicted,last=this.timeline.samples.at(-1);if(!this.enabled||!self||self.gauntlet||!last||performance.now()-last.at>450)return out;
   const spec=self.aimProfiles?.[kind];if(!spec)return out;const profile={...spec,range:spec.rangeMin+(spec.range-spec.rangeMin)*(power-.18)/.82};profile.spec={...spec.spec,range:profile.range};
   const view=last.state,now=performance.now(),aspect=globalThis.innerWidth/globalThis.innerHeight||1,bounds={hw:aspect>=1?900:900*aspect,hh:aspect>=1?900/aspect:900};this.context={self,host:false,origin:{x:self.x,y:self.y},team:self.team,profile,walls:this.timeline.walls||[],boxes:view.farm?.b||[],now};
   const targets=[];const add=(id,life,x,y,r,vx,vy,box)=>{const distance=Math.hypot(x-self.x,y-self.y);if(distance-r>profile.range||Math.abs(x-self.x)>bounds.hw||Math.abs(y-self.y)>bounds.hh)return;targets.push({id,life,x,y,r,vx:vx||0,vy:vy||0,box,distance,angle:Math.atan2(y-self.y,x-self.x)});};

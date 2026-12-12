@@ -3,6 +3,7 @@ import {FLASH_MS,markHealthHit,drawStudentHealth,pruneHealthTrails} from './heal
 import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legends360.js';
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply, supplyTypes} from './supplies.js';
+import {drawGauntlet,punchPose} from './gauntlet.js';
 import {StaticFloor} from './static-floor.js';
 import {hostAssetsReady} from './host-projectile.js';
 import {captureScene,captureFrameCost} from './capture-scene.js';
@@ -71,7 +72,8 @@ export class Renderer{
  }
  glyph(emoji,x,y,r,key,squash=0,alpha=1){this.image(this.paint.brGetEmojiSprite(emoji),x,y,r,key,0,alpha,squash);}
  actorBody(source,a,x,y,rad,key,zoom,now,alpha=1,hit=0){
-  const pose=this.poses.sample(a,zoom,this.poseTick,now,this.session.reducedMotion,this.session.roomMeta?.graphicsPreset==='low',this.teacher);
+  let pose=this.poses.sample(a,zoom,this.poseTick,now,this.session.reducedMotion,this.session.roomMeta?.graphicsPreset==='low',this.teacher);
+  if(a.alive&&a.gauntlet&&!this.session.reducedMotion&&!pose?.wall&&!pose?.hurt)pose=punchPose(this,a,this.poseTick)||pose;
   // hitStates still owns the existing rim/flash. Body reaction is exclusively
   // the confirmed life-scoped pose, avoiding a second vertical/DOT squash.
   const squash=pose?.squash||0,legendTurn=legendsRotation(a,this.poseTick,now,this.legendMotions,this.timeline.paused);
@@ -96,7 +98,9 @@ export class Renderer{
  reset(){this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
-    this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,f.impactLevel,f.geometry||{});
+    // Tier 4 of the original painter also starts a whole-screen shake.
+    const feedbackLevel=f.style==='gauntlet-punch'?Math.min(3,f.impactLevel||3):f.impactLevel;
+    this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,feedbackLevel,f.geometry||{});
     // A 50ms snapshot interval can consume the contact silhouette's entire
     // life. Match the loss on its own clock, without replaying that contact.
     const level=!this.session.reducedMotion&&this.poses.impactLevel(f,now,view.renderTick,FLASH_MS);
@@ -212,7 +216,7 @@ export class Renderer{
    };
    for(const [kind,g] of c.gestures)show(kind,c.gestureAim(kind,g),g.power,kind==='attack'&&!g.moved&&now-g.at<=220);
    if(c.heldSkill&&!c.gestures.has('skill'))show('skill',c.aim,1,false);
-   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show('skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
+   if(!c.gestures.size&&!c.heldSkill&&c.mousePoint){const mouse=c.cursorAim();if(mouse)show(logical.gauntlet?'attack':'skill',mouse.direction,c.cursorPower(logical.aimProfiles?.skill,mouse),false);}
   }
   if(!this.teacher&&self?.alive){const speed=Math.hypot(self.vx||0,self.vy||0);if(speed>3.2){const ux=self.vx/speed,uy=self.vy/speed;for(let i=0;i<3;i++){const side=(i-1)*42/zoom,phase=((now*.12+i*29)%52)/zoom,x=self.x-ux*(58/zoom+phase)-uy*side,y=self.y-uy*(58/zoom+phase)+ux*side;p.line(x,y,x-ux*(24+i*3)/zoom,y-uy*(24+i*3)/zoom,'#bfdbfe',Math.min(.42,(speed-3)*.065),Math.max(1.5,2.2/zoom),'round');}}}
   if(this.teacher){if(this.pixi)drawHostActors(this,p,foreground,view,pose,now);else this.hostCanvas(view,pose,now);}
@@ -233,7 +237,11 @@ export class Renderer{
   }
   drawLegends(this,foreground,view,zoom);
   let accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
-  for(const fx of view.effects){const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
+  for(const fx of view.effects){
+   // The existing damage rim and life-scoped poses own these contacts. Do
+   // not play the original character's signature or fallback particles too.
+   if(fx.style==='gauntlet-wall'||fx.style==='gauntlet-punch')continue;
+   const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
    // Reuse Timeline's current-life actor index; no per-frame map or actor scan.
    // Unknown or retired sources retain the original contact instead of guessing.
    const source=this.timeline.frameActors.get(fx.sourceId),signature=fx.kind==='hit'&&source&&source.lifeSeq===fx.geometry?.lifeSeq?signatureForHit(source.abilityId,fx.style,fx.geometry):null;
@@ -251,10 +259,11 @@ export class Renderer{
   const ids=this.actorIds??=new Set();ids.clear();
   for(const a of view.actors){
    ids.add(a.id);
-   if(a.alive && a.supply && a.supplyEnd>view.effectTick) {
+   if(a.alive&&a.gauntlet)drawGauntlet(this,p,a,view,zoom);
+   else if(a.alive && a.supply && a.supply!=='gauntlet' && a.supplyEnd>view.effectTick) {
     const size=Math.max(8/zoom, a.radius*.34);
     this.glyph(supplyTypes[a.supply].icon,a.x+a.radius+size*.5,a.y,size,'supply-buff-'+a.id);
-    p.arc(a.x+a.radius+size*.5,a.y,size+3/zoom,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(a.supplyEnd-view.effectTick)/600),supplyTypes[a.supply].color,1,2/zoom);
+    p.arc(a.x+a.radius+size*.5,a.y,size+3/zoom,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,(a.supplyEnd-view.effectTick)/supplyTypes[a.supply].duration),supplyTypes[a.supply].color,1,2/zoom);
    }
   }
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);

@@ -3,16 +3,16 @@ import assert from 'node:assert/strict';
 import {createWorld, destroyWorld, stepWorld, getTeacherState, getVisibleState} from '../../packages/engine/src/index.js';
 import {activeSupply, scheduleSoloSupplies, updateSoloSupplies} from '../../packages/engine/src/farm/combat-supplies.js';
 
-function fixture(mode='solo', count=5, seed='supply-test'){
-    return createWorld(undefined,{mode, mapIndex:0, matchId:'fixture:1'},seed,
+function fixture(mode='solo', count=5, seed='supply-test', gauntletEnabled=true){
+    return createWorld(undefined,{mode, gauntletEnabled, mapIndex:0, matchId:'fixture:1'},seed,
         Array.from({length:count},(_,i)=>({id:'p'+i,name:'P'+i,team:mode==='solo'?0:1+(i%2),abilityId:i<2?'emoji-052':'emoji-034'})));
 }
 function advance(w, n){for(let i=0;i<n;i++)stepWorld(w);}
 function near(actual, expected){assert.ok(Math.abs(actual-expected)<1e-8, actual+' vs '+expected);}
 
-test('solo schedules use frames, one active per kind, deterministic non-repeating random kinds through the last two',()=>{
+test('legacy solo (special off) schedules use frames, one active per kind, deterministic non-repeating random kinds through the last two',()=>{
     function run(){
-        const w=fixture(),g=w.game, kinds=[], first=g.supplyDropSpawnFrame;
+        const w=fixture('solo',5,'supply-test',false),g=w.game, kinds=[], first=g.supplyDropSpawnFrame;
         try{
             assert.ok(first>=1050&&first<=1750);
             let xp;

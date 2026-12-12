@@ -1,5 +1,6 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 import {initSoloSupplies, scheduleSoloSupplies, updateSoloSupplies} from '../farm/combat-supplies.js';
+import {clearGauntlet, tickGauntlet} from '../combat/gauntlet.js';
 import {announcePlayerKill,recordClassroomEvent} from './classroom-announcements.js';
 export function install(__brScope){
 __brScope.GameWorld = class GameWorld {
@@ -906,7 +907,7 @@ __brScope.GameWorld = class GameWorld {
                     __brScope.BRRework?.tick(this);
                     this.refreshAliveCache();this.rebuildSpatialGrid();
                     this.maxParticipantStep=0;this.pendingDashContacts.length=0;this.deferDashContacts=true;
-                    for(const p of this.activeParticipants){p.combatPreviousX=p.pos.x;p.combatPreviousY=p.pos.y;p.combatPreviousWarp=Number(p.warpSeq||0);}
+                    for(const p of this.activeParticipants){p.combatPreviousX=p.pos.x;p.combatPreviousY=p.pos.y;p.combatPreviousWarp=Number(p.warpSeq||0);p.combatPreviousLife=p.lifeSeq;}
                     // Sample one common time for this tick, independent of host rendering rate.
                     __brScope.brRingHostUpdate(this);
                     
@@ -924,8 +925,9 @@ __brScope.GameWorld = class GameWorld {
                     
                     // v21.16: 한 플레이어의 입력/능력 런타임 오류가 경기 전체 requestAnimationFrame을 죽이지 않게 격리.
                     for(const p of this.activeParticipants) {
-                        if (p.combatBuff && (p.combatBuff.end <= this.frame || p.combatBuff.life !== p.lifeSeq)) p.combatBuff = null;
                         try {
+                            if (p.combatBuff?.kind==='gauntlet') tickGauntlet(__brScope,this,p);
+                            else if (p.combatBuff && (p.combatBuff.end <= this.frame || p.combatBuff.life !== p.lifeSeq)) p.combatBuff = null;
                             p.update(this);
                         } catch(err) {
                             p.runtimeFaults=(p.runtimeFaults||0)+1;
@@ -934,6 +936,7 @@ __brScope.GameWorld = class GameWorld {
                                 p.lastRuntimeFaultFrame=this.frame;
                             }
                             p.dashFrames=0;p.playerDash=null;p.comboHitsRemaining=0;
+                            clearGauntlet(__brScope,this,p);
                             p.pendingAttack=null;p.pendingSkill=null;p.vel=new __brScope.Vec2(0,0);
                         }
                     }

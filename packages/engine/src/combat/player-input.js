@@ -1,5 +1,6 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 import {activeSupply} from '../farm/combat-supplies.js';
+import {startGauntlet} from './gauntlet.js';
 export function install(__brScope){
 __brScope.brFindDirectionalTarget = function brFindDirectionalTarget(p,g,aim,spec,endpointOnly) {
             var best=null,bestScore=Infinity,range=Math.max(1,Number(spec.range||0));
@@ -270,10 +271,11 @@ __brScope.brBaseWalkingSpeed = function brBaseWalkingSpeed(p) {
 __brScope.brHumanMoveSpeed = function brHumanMoveSpeed(p) {
             const base = __brScope.brBaseWalkingSpeed(p)*(p.ability.walkDriveScale||1), tick = Number(__brScope.game?.frame || 0);
             const speed = base*(p.escapeBoostUntil>tick?1.30:1)*(p.teamHasteFrames>0?1.12:1)*(p.playerChaseFrames>0?1.12:1)*(p.playerMoveBoostFrames>0?1.48:1)*__brScope.brRunMod(p,'moveSpeed')*(__brScope.BRRework?.moveRate(p)??1);
-            if (!p.combatBuff || activeSupply(p, tick)?.kind !== 'haste') return speed;
+            const supply = p.combatBuff && activeSupply(p, tick)?.kind;
+            if (supply !== 'haste' && supply !== 'gauntlet') return speed;
             // The supply can add walking speed up to 2x base; existing stronger
             // movement modifiers are never weakened by picking it up.
-            return Math.max(speed, Math.min(speed * 1.45, base * 2));
+            return Math.max(speed, Math.min(speed * (supply === 'gauntlet' ? 1.30 : 1.45), base * 2));
         };
 
 __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
@@ -291,7 +293,10 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 const ad=new __brScope.Vec2(Number(input.ax),Number(input.ay));if(ad.mag()>.05){p.lastAimDir=ad.norm();receivedAim=true;}
             }
             if(!receivedAim&&move.mag()>.05&&!locks.steerAllowed)p.lastAimDir=move.norm();
-            if(p.basicCooldown>0){const rate=__brScope.brCooldownRate(p,'attack');p.basicCooldown=Math.max(0,p.basicCooldown-rate,(p.basicFloorLife===life?p.basicFloorEnd-g.frame:0)*rate);}
+            const glove=p.combatBuff?.kind==='gauntlet'?p.combatBuff:null;
+            if(glove?.punch)p.lastAimDir=glove.punch.dir;
+            if(glove&&glove.charges<3)p.basicCooldown=Math.max(0,glove.ready-g.frame);
+            else if(p.basicCooldown>0){const rate=__brScope.brCooldownRate(p,'attack');p.basicCooldown=Math.max(0,p.basicCooldown-rate,(p.basicFloorLife===life?p.basicFloorEnd-g.frame:0)*rate);}
             if(p.cooldown>0)p.cooldown=Math.max(0,p.cooldown-__brScope.brCooldownRate(p,'skill'));
             const steering=input.steer,steerSeq=Number(input.steerSeq||0),steerWireSeq=Number(input.seq||0);
             if(steerWireSeq>Number(p.lastRemoteSteerWire||0)){
@@ -305,7 +310,7 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 if(seq>Number(p[seenKey]||0)) {
                     p[seenKey]=seq;
                     const command=input[kind],valid=command&&command.seq===seq&&command.life===life&&['cast','recast'].includes(command.kind)&&typeof command.castId==='string';
-                    const blocked=isAttack?locks.attack:locks.skill;
+                    const blocked=isAttack?locks.attack||!!glove&&(locks.move||p.basicCooldown>0):locks.skill;
                     if(!fresh||!valid||blocked||(isAttack&&command.kind!=='cast')){__brScope.brCombatTrace('action-rejected',{frame:g.frame,life,kind,seq,reason:!fresh?'stale-life-match':!valid?'command':blocked?'locked':'kind'});p[resolvedKey]=seq;p[pendingKey]=null;}
                     else {const dir=__brScope.brValidateAimHelp(p,g,kind,command);
                         p[pendingKey]={seq,aim:dir.norm(),power:__brScope.brClamp(Number(command.ap??input.ap??1),.18,1),expires:g.frame+6,life,kind:command.kind,castId:command.castId,command};}
@@ -321,7 +326,7 @@ __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {
                 p.activeInputCommand={kind,seq:pending.seq,life,castId:pending.castId,distance:!isAttack&&p.ability.id==='emoji-019'&&Number.isFinite(pending.command?.distance)?__brScope.brTrainDistance(pending.power,__brScope.brRunMod(p,'signatureRange',1),pending.command.distance):undefined};
                 try {
                     let accepted=true;
-                    if(isAttack)accepted=__brScope.brBasicAttack(p,g,pending.aim)===true;
+                    if(isAttack)accepted=glove?startGauntlet(__brScope,g,p,pending):__brScope.brBasicAttack(p,g,pending.aim)===true;
                     else if(pending.kind==='recast')accepted=!!R?.recast(p,g,pending.aim,pending.castId,pending.power);
                     else accepted=__brScope.brCastPlayerSkill(p,g,pending.aim,pending.power)!==false;
                     if(accepted){if(__brScope.session.respawnMode)p.spawnProtectionUntilFrame=0;p[isAttack?'firedAttackSeq':'firedSkillSeq']=pending.seq;
@@ -476,7 +481,7 @@ __brScope.brAimHelpClear = function brAimHelpClear(c,t,angle=t.angle) {
 
 __brScope.brValidateAimHelp = function brValidateAimHelp(p,g,kind,command) {
             const raw=__brScope.brNormalizeAimVector(command.rax??command.ax,command.ray??command.ay,p.lastAimDir?.x??1,p.lastAimDir?.y??0);
-            if(!command.assist)return raw;
+            if(!command.assist||p.combatBuff?.kind==='gauntlet')return raw;
             const c=__brScope.brAimHelpContext(kind,__brScope.brClamp(Number(command.ap??1),.18,1),p,g),cfg=c?.profile,a=command.assist;
             if(!cfg||cfg.name==='none'||!['tap','drag'].includes(a.mode)||a.mode==='tap'&&kind!=='attack'||!Number.isFinite(command.ax)||!Number.isFinite(command.ay))return raw;
             const proposed=__brScope.brNormalizeAimVector(command.ax,command.ay),ra=Math.atan2(raw.y,raw.x),pa=Math.atan2(proposed.y,proposed.x),cap=(a.mode==='tap'?cfg.tap:cfg.max)*Math.PI/180;

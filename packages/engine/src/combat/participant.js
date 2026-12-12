@@ -4,6 +4,7 @@ import {heavySkill} from './heavy-feedback.js';
 import {sniperCast} from './reflection.js';
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 import {activeSupply, supplyDirectHit} from '../farm/combat-supplies.js';
+import {stepGauntlet} from './gauntlet.js';
 export function install(__brScope){
 // Explicit room-scoped deltas let frozen parity fixtures neutralize only the
 // approved balance changes without replacing their original combat assertions.
@@ -363,6 +364,7 @@ __brScope.Participant = class Participant {
 
                 // 학생 입력은 위치 적분보다 먼저 반영한다. 한 물리 프레임 늦게 출발하던 체감 지연을 제거한다.
                 if(this.applyPlayerInput)this.applyPlayerInput(this,game);
+                if(this.combatBuff?.kind==='gauntlet'&&stepGauntlet(__brScope,game,this))return;
 
                 if(__brScope.BRRework?.ownsMovement(this,game))return;
                 const playerDashStep=this.playerDash&&this.playerDash.remaining>0?this.playerDash:null;
@@ -963,13 +965,18 @@ __brScope.Participant = class Participant {
                 if (this.ability.sub === 'WEAK' || this.ability.sub === 'PAPER_THIN') amt *= 3;
                 const guard=this.teamGuardFrames>0?Number(this.teamGuardStrength||0):0;
                 let reduction=Math.max(guard,__brScope.BRRework?.damageReduction(this)||0);
+                let glove;
                 if ((attacker?.combatBuff || this.combatBuff || damageContext?.returnSupply!==undefined || damageContext?.ctx?.returnSupply!==undefined) && supplyDirectHit(attacker, this, reflected, damageContext)) {
                     const tick = __brScope.game?.frame || 0;
                     amt *= damageContext?.returnSupply??damageContext?.ctx?.returnSupply??(activeSupply(attacker,tick)?.kind==='attack'?1.45:1);
-                    if (activeSupply(this, tick)?.kind === 'guard') reduction = Math.max(reduction, .4);
+                    const defensive = activeSupply(this, tick);
+                    if (defensive?.kind === 'guard') reduction = Math.max(reduction, .4);
+                    else if (defensive?.kind === 'gauntlet') glove = defensive;
                 }
                 amt*=Math.max(.55,1-reduction);
-                const absorbed=__brScope.BRRework?__brScope.BRRework.absorb(this,amt):0;
+                const temporary=glove?Math.min(glove.shield,amt):0;
+                if(temporary)glove.shield-=temporary;
+                const absorbed=temporary+(__brScope.BRRework?__brScope.BRRework.absorb(this,amt-temporary):0);
                 const actualDamage = Math.max(0, Math.min(this.hp, amt-absorbed));
                 this._lastDamageResult.shieldAbsorbed=absorbed;this._lastDamageResult.hpDamage=actualDamage;
                 if(actualDamage+absorbed>0&&attacker&&attacker!==this&&attacker.id!==999&&(!this.team||attacker.team!==this.team))__brScope.brRevealSmoke(this,__brScope.game,36,'hit');
@@ -996,7 +1003,7 @@ __brScope.Participant = class Participant {
                 // v23: 참고 파일처럼 피격 자체를 하나의 짧은 이벤트로 보낸다.
                 // 독/다단히트가 몰려도 3프레임에 한 번만 보내 네트워크와 렌더 부하를 제한한다.
                 if(__brScope.game && attacker && attacker!==this && (actualDamage+absorbed)>0 &&
-                   __brScope.game.frame-Number(this.lastStudentHitFxFrame??-9999)>=(damageContext?.periodic||damageContext?.visualPeriodic?9:__brScope.brFeelRepeated(attacker,damageContext,impactStyle)?4:0)) {
+                    __brScope.game.frame-Number(this.lastStudentHitFxFrame??-9999)>=(damageContext?.periodic||damageContext?.visualPeriodic?9:!damageContext?.ctx?.gauntlet&&__brScope.brFeelRepeated(attacker,damageContext,impactStyle)?4:0)) {
                     const hitDir=contactDirection&&contactDirection.mag()>.001?contactDirection.norm():this.pos.sub(attacker.pos||this.pos).norm();
                     const ctx=damageContext?.ctx||damageContext?.basicSnapshot?.ctx,entity=damageContext?.entity;
                     const periodic=!!(damageContext?.periodic||damageContext?.visualPeriodic);
@@ -1021,10 +1028,10 @@ __brScope.Participant = class Participant {
                 this.flashUntilFrame=Number(__brScope.game?.frame||0)+(damageContext?.periodic?2:Math.min(7,3+Math.floor(amt/18)));
                 if(__brScope.game) {
                     if(attacker && attacker !== this) __brScope.game.lastCombatFrame = __brScope.game.frame;
-                    if(!damageContext?.periodic)__brScope.game.punchScreen(amt, this.pos, attacker);
+                    if(!damageContext?.periodic&&!damageContext?.ctx?.gauntlet)__brScope.game.punchScreen(amt, this.pos, attacker);
                     if(!damageContext?.periodic&&actualDamage >= 18) __brScope.game.addText(this.pos, `-${Math.round(actualDamage)}`, actualDamage >= 35 ? '#fde047' : '#ffffff', actualDamage >= 35 ? 30 : 22, 28);
                     const hitFxScale = __brScope.game.getFxScale();
-                    const hitParticleCount = damageContext?.periodic||hitFxScale <= 0 ? 0 : Math.max(2, Math.ceil(Math.min(18, Math.floor(amt/5 + 2)) * hitFxScale));
+                    const hitParticleCount = damageContext?.periodic||damageContext?.ctx?.gauntlet||hitFxScale <= 0 ? 0 : Math.max(2, Math.ceil(Math.min(18, Math.floor(amt/5 + 2)) * hitFxScale));
                     for(let i=0; i<hitParticleCount; i++) {
                         let phase=(__brScope.game.frame*17+this.id*13+i*7)%31;let v=new __brScope.Vec2((phase/31-.5)*22,(((phase*11)%31)/31-.5)*22);
                         __brScope.game.particles.push(new __brScope.Particle(this.pos, v, '#ffffff', 8+phase%8, 2+phase%4));

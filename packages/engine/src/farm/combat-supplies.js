@@ -1,3 +1,8 @@
+import {equipGauntlet, hasGauntlet} from '../combat/gauntlet.js';
+
+const specialSlot = 3000, specialWarning = 300;
+const realPlayer = p => p.alive && p.remoteId && p.id !== 999 && !p.isClone && !p.cloneOwner && !p.isReworkTurret;
+
 // All deadlines are authority frames. One random stream per match keeps supply
 // placement independent of combat rolls and ordinary farm waves.
 const kinds = ['attack', 'haste', 'guard'];
@@ -8,6 +13,8 @@ export function initSoloSupplies(r, g) {
     if (r.session?.roomMeta?.mode !== 'solo') return;
     g.soloSupplies = {
         random: r.brHashRandom(r.session.roomMeta.seed + '|' + r.matchId + '|supplies'),
+        special: r.session.roomMeta.drawRule === 'normal' && r.session.roomMeta.gauntletEnabled !== false
+            ? r.brHashRandom(r.session.roomMeta.seed + '|' + r.matchId + '|gauntlet') : null,
         nextCombat: 1500, lastKind: null
     };
 }
@@ -39,10 +46,9 @@ function accessible(r, g, pos, ring) {
     return false;
 }
 
-function chooseGround(r, g, fallFrames, isXp) {
+function chooseGround(r, g, fallFrames, isXp, random = g.soloSupplies.random) {
     const ring = landingRing(r, g, fallFrames);
     if (!ring || ring.radius <= clearance) return null;
-    const random = g.soloSupplies.random;
     const radius = Math.min(ring.radius - clearance, isXp ? 720 : g.worldRadius);
     const other = isXp ? g.combatSupply : g.supplyDrop;
     for (let attempt = 0; attempt < 48; attempt++) {
@@ -75,12 +81,19 @@ export function scheduleSoloSupplies(r, g) {
         }
     }
     if (g.frame < schedule.nextCombat) return;
+    const special = schedule.nextCombat === specialSlot && schedule.special
+        && g.aliveRealPlayers.filter(realPlayer).length >= 4;
     schedule.nextCombat = g.frame + 1500;
     if (g.combatSupply) return;
-    const pos = chooseGround(r, g, warning, false);
+    // Consume the original wave (including lastKind) even when it is replaced.
+    const ordinary = chooseGround(r, g, warning, false);
+    const fallback = ordinary && chooseKind(schedule);
+    const golden = special && chooseGround(r, g, specialWarning, false, schedule.special);
+    const pos = golden || ordinary;
     if (!pos) return;
-    const kind = chooseKind(schedule);
-    g.combatSupply = {pos, kind, landAt: g.frame + warning, expires: g.frame + warning + groundLifetime, landed: false};
+    const kind = golden ? 'gauntlet' : fallback;
+    const landAt = g.frame + (golden ? specialWarning : warning);
+    g.combatSupply = {pos, kind, landAt, expires: landAt + groundLifetime, landed: false};
     r.brFarm.changed(g);
     g.announceClassroom?.('supply-incoming', {supply: kind});
 }
@@ -115,15 +128,17 @@ export function updateSoloSupplies(r, g) {
     }
     let picker = null, best = Infinity;
     for (const p of g.getNearbyParticipants(drop.pos, Math.max(150, g.maxBodyRadius + 43))) {
-        if (!p.alive || !p.remoteId || p.id === 999 || p.isClone || p.cloneOwner) continue;
+        if (!realPlayer(p) || hasGauntlet(p, g.frame)) continue;
         const distance = p.pos.dist(drop.pos);
         if (distance >= p.radius + 43 || distance > best || (distance === best && p.id >= picker.id)) continue;
         if (g.checkWallBetween(p.pos, drop.pos)) continue;
+        if (drop.kind === 'gauntlet' && r.combatTraceWalls(p.pos, drop.pos, 8, r.brHostBodyWalls(g))) continue;
         best = distance;
         picker = p;
     }
     if (!picker) return;
-    picker.combatBuff = {kind: drop.kind, end: g.frame + buffLifetime, life: picker.lifeSeq};
+    if (drop.kind === 'gauntlet') equipGauntlet(r, g, picker);
+    else picker.combatBuff = {kind: drop.kind, end: g.frame + buffLifetime, life: picker.lifeSeq};
     g.combatSupply = null;
     r.brFarm.changed(g);
     g.announceClassroom?.('supply-claimed', {supply: drop.kind, playerId: picker.remoteId});
