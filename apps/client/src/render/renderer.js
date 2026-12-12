@@ -174,18 +174,22 @@ export class Renderer{
   else{const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle=this.teacher?'#101a30':'#07101d';c.fillRect(0,0,w,h);c.translate(pose.screenX,pose.screenY);c.scale(zoom,zoom);c.translate(-this.cam.x,-this.cam.y);p=this.paint.brCombatPainter(c,false);}
   if(this.pixi){this.app.renderer.background.color=this.teacher?'#101a30':'#07101d';if(map.boundary){this.worldMask??=new Graphics();if(!this.worldMask.parent)this.world.addChild(this.worldMask);const b=map.boundary;if(this.maskBoundary!==b){this.worldMask.clear().rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY).fill(0xffffff);this.maskBoundary=b;}this.world.mask=this.worldMask;}else this.world.mask=null;}else{this.ctx.save();if(map.boundary){const b=map.boundary;this.ctx.beginPath();this.ctx.rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);this.ctx.clip();}else if(!this.teacher){this.ctx.beginPath();this.ctx.arc(0,0,map.worldRadius,0,Math.PI*2);this.ctx.clip();}}
   const foreground=this.pixi?this.paint.brCombatPainter(this.fg,true):p;
+  const field=this.staticFloor.field,themed=field.begin(this,map,pose,w,h,Sprite,Texture);
   this.staticFloor.floor(this,map,this.teacher);
-  const grid=view.capture&&this.teacher?240:this.teacher?(pose.lod==='performance'?400:200):160;
-  this.staticFloor.grid(this,this.cam,w,h,zoom,grid,!(this.teacher&&view.capture&&!this.pixi));
-  if(this.pixi){if(this.smokeMap!==map){this.smokeMap=map;this.smoke.clear();const painter=this.paint.brCombatPainter(this.smoke,true);for(const s of map.smokes)this.paint.brPaintSmoke(painter,s.x,s.y,s.radius,3);}}
-  else for(const s of map.smokes)this.paint.brPaintSmoke(p,s.x,s.y,s.radius,3);
+  if(!themed){
+   const grid=view.capture&&this.teacher?240:this.teacher?(pose.lod==='performance'?400:200):160;
+   this.staticFloor.grid(this,this.cam,w,h,zoom,grid,!(this.teacher&&view.capture&&!this.pixi));
+   if(this.pixi){if(this.smokeMap!==map){this.smokeMap=map;this.smoke.clear();const painter=this.paint.brCombatPainter(this.smoke,true);for(const s of map.smokes)this.paint.brPaintSmoke(painter,s.x,s.y,s.radius,3);}}
+   else for(const s of map.smokes)this.paint.brPaintSmoke(p,s.x,s.y,s.radius,3);
+  }
   if(!view.capture&&view.ring){const ring=view.ring;if(this.pixi&&ring.radius<map.worldRadius)this.danger.circle(ring.cx,ring.cy,map.worldRadius).fill({color:0xc02648,alpha:.28}).circle(ring.cx,ring.cy,Math.max(0,ring.radius)).cut();else if(!this.pixi)this.scene.dangerFill(this.ctx,ring.cx,ring.cy,ring.radius,map.worldRadius);}
-  for(const [i,wall]of map.walls.entries()){if(wall.terrain)continue;const angle=view.movingWalls?.find(r=>r[0]===i)?.[1]??wall.angle;if(!this.pixi){if(this.teacher)this.scene.hostWall(this.ctx,{...wall,angle});else this.scene.wall(this.ctx,[wall.x,wall.y,wall.w,wall.h,angle,wall.kind]);}else{const key=[wall.kind,wall.w,wall.h].join(':');let source=this.wallImages.get(key);if(!source){source=document.createElement('canvas');source.width=Math.ceil(wall.w+8);source.height=Math.ceil(wall.h+8);const c=source.getContext('2d');c.translate(source.width/2,source.height/2);this.scene.wall(c,[0,0,wall.w,wall.h,0,wall.kind]);this.wallImages.set(key,source);}this.image(source,wall.x,wall.y,1,'wall-'+i,angle);const sprite=this.sprites.get('wall-'+i);sprite.width=source.width;sprite.height=source.height;}}
+  if(themed)field.walls(this,view.movingWalls);
+  else for(const [i,wall]of map.walls.entries()){if(wall.terrain)continue;const angle=view.movingWalls?.find(r=>r[0]===i)?.[1]??wall.angle;if(!this.pixi){if(this.teacher)this.scene.hostWall(this.ctx,{...wall,angle});else this.scene.wall(this.ctx,[wall.x,wall.y,wall.w,wall.h,angle,wall.kind]);}else{const key=[wall.kind,wall.w,wall.h].join(':');let source=this.wallImages.get(key);if(!source){source=document.createElement('canvas');source.width=Math.ceil(wall.w+8);source.height=Math.ceil(wall.h+8);const c=source.getContext('2d');c.translate(source.width/2,source.height/2);this.scene.wall(c,[0,0,wall.w,wall.h,0,wall.kind]);this.wallImages.set(key,source);}this.image(source,wall.x,wall.y,1,'wall-'+i,angle);const sprite=this.sprites.get('wall-'+i);sprite.width=source.width;sprite.height=source.height;}}
 
   this.drawCrates(p,view.farm?.b);
   for(const d of view.farm?.x||[]){const heal=d[4]===2,radius=heal?28:d[4]?26:20,x=d[1],y=d[2];if(heal){p.circle(x,y,radius,'#dcfce7',1);p.circle(x,y,radius,'#22c55e',1,2);p.rect(x-4,y-13,8,26,'#16a34a',1);p.rect(x-13,y-4,26,8,'#16a34a',1);}else{const points=[[x,y-radius],[x+radius,y],[x,y+radius],[x-radius,y]];p.polygon(points,d[4]?'#c4b5fd':'#67e8f9',1);p.polygon(points,'#ecfeff',1,2);}if(zoom>.20)this.text(heal?'HP 20%':'XP ×'+d[3],x,y+radius+15,17,heal?'#bbf7d0':'#ecfeff','drop-'+d[0]);}
   drawSupply(this,p,view.farm?.s,zoom,!!map.escapeMap);
-  if(view.farm?.c)drawSupply(this,p,view.farm.c,zoom,true);
+  if(view.farm?.c)drawSupply(this,p,view.farm.c,zoom,true,view.effectTick);
 
   if(view.capture&&map.captureMap)captureScene(this,view,map,zoom);
   escapeScene(this,p,view,map,zoom);
