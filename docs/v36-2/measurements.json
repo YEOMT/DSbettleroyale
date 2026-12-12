@@ -1,0 +1,1666 @@
+{
+  "build": {
+    "protocolVersion": 33,
+    "contentHash": "a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84",
+    "engineRevision": "v36.2-authority-gauntlet",
+    "buildId": "v33-65f1d525cb81ae73",
+    "sourceHash": "65f1d525cb81ae7368b1f6309e0a89031ded48ab3dfebb4da2ade3e23c4bd5d5"
+  },
+  "browser": {
+    "canvas": {
+      "renderer": "canvas",
+      "rooms": [
+        {
+          "theme": 1,
+          "views": [
+            {
+              "theme": 1,
+              "stats": {
+                "bytes": 3315936,
+                "builds": 58,
+                "tiles": 1,
+                "stamps": 57
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.07781856166310006,
+              "seq": 18
+            },
+            {
+              "theme": 1,
+              "stats": {
+                "bytes": 5773156,
+                "builds": 17,
+                "tiles": 12,
+                "stamps": 5
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.6222222222222222,
+              "alive": true,
+              "seq": 18
+            },
+            {
+              "theme": 1,
+              "stats": {
+                "bytes": 5478280,
+                "builds": 15,
+                "tiles": 12,
+                "stamps": 3
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.5444444444444444,
+              "alive": true,
+              "seq": 18
+            }
+          ]
+        },
+        {
+          "theme": 5,
+          "views": [
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 2645424,
+                "builds": 67,
+                "tiles": 1,
+                "stamps": 8
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.0808203125,
+              "seq": 9
+            },
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 5469184,
+                "builds": 23,
+                "tiles": 12,
+                "stamps": 1
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.6222222222222222,
+              "alive": true,
+              "seq": 9
+            },
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 4209472,
+                "builds": 39,
+                "tiles": 9,
+                "stamps": 1
+              },
+              "backend": "canvas",
+              "error": null,
+              "zoom": 0.5444444444444444,
+              "alive": true,
+              "seq": 9
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "contact": {
+        "loss": 111,
+        "charges": 2,
+        "stun": 14,
+        "receivedBy": 3,
+        "resumed": true
+      },
+      "errors": [],
+      "ms": 17699.139199999998
+    },
+    "pixi": {
+      "renderer": "pixi",
+      "rooms": [
+        {
+          "theme": 4,
+          "views": [
+            {
+              "theme": 4,
+              "stats": {
+                "bytes": 3532132,
+                "builds": 52,
+                "tiles": 1,
+                "stamps": 51
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.08529973228763675,
+              "seq": 20
+            },
+            {
+              "theme": 4,
+              "stats": {
+                "bytes": 7006640,
+                "builds": 20,
+                "tiles": 15,
+                "stamps": 5
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.6222222222222222,
+              "alive": true,
+              "seq": 20
+            },
+            {
+              "theme": 4,
+              "stats": {
+                "bytes": 6982768,
+                "builds": 19,
+                "tiles": 12,
+                "stamps": 7
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.5444444444444444,
+              "alive": true,
+              "seq": 20
+            }
+          ]
+        },
+        {
+          "theme": 5,
+          "views": [
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 2645424,
+                "builds": 147,
+                "tiles": 1,
+                "stamps": 8
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.0808203125,
+              "seq": 10
+            },
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 5469184,
+                "builds": 30,
+                "tiles": 12,
+                "stamps": 1
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.6222222222222222,
+              "alive": true,
+              "seq": 10
+            },
+            {
+              "theme": 5,
+              "stats": {
+                "bytes": 5469184,
+                "builds": 49,
+                "tiles": 12,
+                "stamps": 1
+              },
+              "backend": "pixi",
+              "error": null,
+              "zoom": 0.5444444444444444,
+              "alive": true,
+              "seq": 10
+            }
+          ]
+        }
+      ],
+      "status": "PASS",
+      "contact": {
+        "loss": 111,
+        "charges": 2,
+        "stun": 14,
+        "receivedBy": 3,
+        "resumed": true
+      },
+      "errors": [],
+      "ms": 18031.038899999996
+    }
+  },
+  "perf": [
+    {
+      "n": 20,
+      "label": "off",
+      "status": "PASS",
+      "mode": "solo",
+      "quality": "balanced",
+      "ms": 46133.744199999994,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "off",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -327.92391871476457,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 421.32293309010464,
+          "y": 270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15124.420999999995,
+        "stepP95Ms": 5.43760000000475,
+        "snapshotP95Ms": 9.412199999998847,
+        "gapP95Ms": 62.32459999999992,
+        "cpuMsPerSec": 502.1018655854662,
+        "txBytes": 212494138,
+        "rssBytes": 182386688,
+        "heapBytes": 45456688
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 904,
+            "p95": 9,
+            "p99": 12.399999991059303,
+            "max": 16.400000005960464
+          },
+          "gap": {
+            "count": 903,
+            "p95": 17.700000002980232,
+            "p99": 27.400000005960464,
+            "max": 39.69999998807907
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 51973414,
+          "heap": 39898600,
+          "rxBytes": 11068158,
+          "rxMs": 15259.5,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 847,
+            "p95": 13.100000008940697,
+            "p99": 15.799999997019768,
+            "max": 17.900000005960464
+          },
+          "gap": {
+            "count": 846,
+            "p95": 33,
+            "p99": 34.1000000089407,
+            "max": 37.5
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 83471589,
+          "heap": 42992493,
+          "rxBytes": 9033730,
+          "rxMs": 15241.09999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 830,
+            "p95": 13.600000008940697,
+            "p99": 15.800000011920929,
+            "max": 18.599999994039536
+          },
+          "gap": {
+            "count": 829,
+            "p95": 33.29999999701977,
+            "p99": 34.30000001192093,
+            "max": 51.79999999701977
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 42600619,
+          "heap": 82634213,
+          "rxBytes": 9439925,
+          "rxMs": 15188.59999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "connected": 20,
+      "paused": false,
+      "overloads": 0,
+      "server": {
+        "start": 3216.6666666666597,
+        "end": 18383.33333333324,
+        "step": {
+          "count": 910,
+          "mean": 1.9681016483515323,
+          "p95": 5.43760000000475,
+          "p99": 9.251499999998487,
+          "max": 16.779900000001362,
+          "p50": 1.390399999996589,
+          "sampleCount": 910,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 302,
+          "mean": 5.739940066225148,
+          "p95": 9.412199999998847,
+          "p99": 13.965799999998126,
+          "max": 18.017299999999523,
+          "p50": 5.195100000004459,
+          "sampleCount": 302,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 302,
+          "mean": 50.18307682119206,
+          "p95": 62.32459999999992,
+          "p99": 67.47909999999683,
+          "max": 77.2251000000033,
+          "p50": 47.88749999999709,
+          "sampleCount": 302,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 33.914879,
+          "p99": 46.202879,
+          "max": 75.497471
+        },
+        "cpuMs": {
+          "user": 5969,
+          "system": 1625,
+          "total": 7594
+        },
+        "stops": []
+      },
+      "clean": [
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        }
+      ]
+    },
+    {
+      "n": 20,
+      "label": "on",
+      "status": "PASS",
+      "mode": "solo",
+      "quality": "balanced",
+      "ms": 46257.519499999995,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "on",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -325.97593132779394,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 421.32293309010464,
+          "y": 270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15184.423499999997,
+        "stepP95Ms": 5.433799999998882,
+        "snapshotP95Ms": 9.998400000000402,
+        "gapP95Ms": 63.25930000000517,
+        "cpuMsPerSec": 498.0762028930503,
+        "txBytes": 211055290,
+        "rssBytes": 195862528,
+        "heapBytes": 74979200
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 911,
+            "p95": 9.299999997019768,
+            "p99": 13.100000008940697,
+            "max": 16
+          },
+          "gap": {
+            "count": 910,
+            "p95": 17.69999998807907,
+            "p99": 21.400000005960464,
+            "max": 34.69999998807907
+          },
+          "field": {
+            "bytes": 3226036,
+            "builds": 56,
+            "tiles": 1,
+            "stamps": 55,
+            "theme": 0
+          },
+          "heapBefore": 34298951,
+          "heap": 60297137,
+          "rxBytes": 11026369,
+          "rxMs": 15346.59999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 853,
+            "p95": 13.299999997019768,
+            "p99": 16,
+            "max": 20.599999994039536
+          },
+          "gap": {
+            "count": 852,
+            "p95": 33,
+            "p99": 34.20000000298023,
+            "max": 50.79999999701977
+          },
+          "field": {
+            "bytes": 3742756,
+            "builds": 23,
+            "tiles": 12,
+            "stamps": 4,
+            "theme": 0
+          },
+          "heapBefore": 54968892,
+          "heap": 48784164,
+          "rxBytes": 8674375,
+          "rxMs": 15309.39999999106,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 834,
+            "p95": 14,
+            "p99": 16.899999991059303,
+            "max": 20.899999991059303
+          },
+          "gap": {
+            "count": 833,
+            "p95": 33.29999999701977,
+            "p99": 34.6000000089407,
+            "max": 48.5
+          },
+          "field": {
+            "bytes": 3988772,
+            "builds": 24,
+            "tiles": 12,
+            "stamps": 9,
+            "theme": 0
+          },
+          "heapBefore": 83332024,
+          "heap": 63771640,
+          "rxBytes": 9823343,
+          "rxMs": 15301.90000000596,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "connected": 20,
+      "paused": false,
+      "overloads": 0,
+      "server": {
+        "start": 3183.3333333333267,
+        "end": 18449.999999999913,
+        "step": {
+          "count": 916,
+          "mean": 2.0280401746724723,
+          "p95": 5.433799999998882,
+          "p99": 11.354800000000978,
+          "max": 21.629899999999907,
+          "p50": 1.3602000000028056,
+          "sampleCount": 916,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 300,
+          "mean": 5.763680333333165,
+          "p95": 9.998400000000402,
+          "p99": 13.725600000005215,
+          "max": 19.915899999999965,
+          "p50": 5.051500000001397,
+          "sampleCount": 300,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 300,
+          "mean": 50.68751600000001,
+          "p95": 63.25930000000517,
+          "p99": 83.0593000000008,
+          "max": 138.2510000000002,
+          "p50": 47.71280000000115,
+          "sampleCount": 300,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 37.355519,
+          "p99": 63.242239,
+          "max": 103.153663
+        },
+        "cpuMs": {
+          "user": 6063,
+          "system": 1500,
+          "total": 7563
+        },
+        "stops": []
+      },
+      "clean": [
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        }
+      ]
+    },
+    {
+      "n": 30,
+      "label": "on",
+      "status": "FAIL",
+      "mode": "team-capture",
+      "quality": "high",
+      "ms": 47670.86719999999,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "on",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -321.1656980730922,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 467.2474748818519,
+          "y": 630,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15113.7418,
+        "stepP95Ms": 9.945400000000518,
+        "snapshotP95Ms": 16.099200000000565,
+        "gapP95Ms": 124.57760000000053,
+        "cpuMsPerSec": 92.03544816413365,
+        "txBytes": 14782318,
+        "rssBytes": 97030144,
+        "heapBytes": 31997960
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 462,
+            "p95": 9.799999997019768,
+            "p99": 21.299999997019768,
+            "max": 1119.5
+          },
+          "gap": {
+            "count": 461,
+            "p95": 33.79999999701977,
+            "p99": 48.80000001192093,
+            "max": 1141.7999999970198
+          },
+          "field": {
+            "bytes": 2645424,
+            "builds": 18,
+            "tiles": 1,
+            "stamps": 8,
+            "theme": 5
+          },
+          "heapBefore": 21848459,
+          "heap": 23965341,
+          "rxBytes": 723774,
+          "rxMs": 15222.20000000298,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 847,
+            "p95": 14.799999997019768,
+            "p99": 16.900000005960464,
+            "max": 115.59999999403954
+          },
+          "gap": {
+            "count": 846,
+            "p95": 17.200000002980232,
+            "p99": 35.099999994039536,
+            "max": 221.09999999403954
+          },
+          "field": {
+            "bytes": 2936064,
+            "builds": 32,
+            "tiles": 12,
+            "stamps": 1,
+            "theme": 5
+          },
+          "heapBefore": 56233987,
+          "heap": 25503957,
+          "rxBytes": 537002,
+          "rxMs": 15217.79999999702,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 847,
+            "p95": 14.799999997019768,
+            "p99": 18.799999997019768,
+            "max": 105.20000000298023
+          },
+          "gap": {
+            "count": 846,
+            "p95": 17.30000001192093,
+            "p99": 38.79999999701977,
+            "max": 319.20000000298023
+          },
+          "field": {
+            "bytes": 3888640,
+            "builds": 34,
+            "tiles": 16,
+            "stamps": 1,
+            "theme": 5
+          },
+          "heapBefore": 65545186,
+          "heap": 87855998,
+          "rxBytes": 579089,
+          "rxMs": 15199.60000000894,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: overload guard must not pause",
+      "connected": 30,
+      "paused": true,
+      "overloads": 1,
+      "server": {
+        "start": 3649.999999999989,
+        "end": 4066.666666666652,
+        "step": {
+          "count": 25,
+          "mean": 6.0878200000000655,
+          "p95": 9.945400000000518,
+          "p99": 10.107299999999668,
+          "max": 28.475399999999354,
+          "p50": 5.276499999999942,
+          "sampleCount": 25,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 5,
+          "mean": 13.410559999999531,
+          "p95": 16.099200000000565,
+          "p99": 16.099200000000565,
+          "max": 18.209200000001147,
+          "p50": 12.067199999997683,
+          "sampleCount": 5,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 5,
+          "mean": 105.54540000000051,
+          "p95": 124.57760000000053,
+          "p99": 124.57760000000053,
+          "max": 169.19980000000214,
+          "p50": 112.1823000000004,
+          "sampleCount": 5,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 16.441343,
+          "p99": 21.741567,
+          "max": 197.132287
+        },
+        "cpuMs": {
+          "user": 1000,
+          "system": 391,
+          "total": 1391
+        },
+        "stops": [
+          {
+            "debtMs": 386.20333333333133,
+            "simTime": 4066.666666666652,
+            "queueBytes": 0,
+            "bufferBytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 30,
+      "label": "off",
+      "status": "FAIL",
+      "mode": "team-capture",
+      "quality": "high",
+      "ms": 47945.180700000004,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "off",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -288.3892685064814,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 448.31873579208144,
+          "y": 630,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15827.009699999995,
+        "stepP95Ms": 4.492099999995844,
+        "snapshotP95Ms": 8.42580000000089,
+        "gapP95Ms": 63.55500000000029,
+        "cpuMsPerSec": 308.96550218200736,
+        "txBytes": 441341638,
+        "rssBytes": 270491648,
+        "heapBytes": 88388072
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 411,
+            "p95": 15.800000011920929,
+            "p99": 35.099999994039536,
+            "max": 739.1000000089407
+          },
+          "gap": {
+            "count": 410,
+            "p95": 66.20000000298023,
+            "p99": 92,
+            "max": 147.29999999701977
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 46504355,
+          "heap": 49122787,
+          "rxBytes": 17573044,
+          "rxMs": 16501.79999999702,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 818,
+            "p95": 10.400000005960464,
+            "p99": 31.099999994039536,
+            "max": 87.29999999701977
+          },
+          "gap": {
+            "count": 817,
+            "p95": 33.6000000089407,
+            "p99": 87.70000000298023,
+            "max": 205.79999999701977
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 72869291,
+          "heap": 32150470,
+          "rxBytes": 12133702,
+          "rxMs": 16061.79999999702,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 825,
+            "p95": 9.900000005960464,
+            "p99": 29.799999997019768,
+            "max": 102.5
+          },
+          "gap": {
+            "count": 824,
+            "p95": 34,
+            "p99": 81.40000000596046,
+            "max": 127.29999999701977
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 40950419,
+          "heap": 55476339,
+          "rxBytes": 12138182,
+          "rxMs": 16059.70000000298,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: overload guard must not pause",
+      "connected": 30,
+      "paused": true,
+      "overloads": 1,
+      "server": {
+        "start": 3333.3333333333253,
+        "end": 16866.666666666464,
+        "step": {
+          "count": 812,
+          "mean": 2.0101999999999554,
+          "p95": 4.492099999995844,
+          "p99": 11.931499999998778,
+          "max": 130.7864000000045,
+          "p50": 1.1576999999997497,
+          "sampleCount": 812,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 262,
+          "mean": 4.894143893129479,
+          "p95": 8.42580000000089,
+          "p99": 18.186900000000605,
+          "max": 149.89190000000235,
+          "p50": 3.087500000001455,
+          "sampleCount": 262,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 262,
+          "mean": 55.56127213740459,
+          "p95": 63.55500000000029,
+          "p99": 157.80950000000303,
+          "max": 456.6082000000024,
+          "p50": 48.16519999999582,
+          "sampleCount": 262,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 31.211519,
+          "p99": 104.726527,
+          "max": 943.718399
+        },
+        "cpuMs": {
+          "user": 3734,
+          "system": 1156,
+          "total": 4890
+        },
+        "stops": [
+          {
+            "debtMs": 2032.264633333332,
+            "simTime": 16866.666666666464,
+            "queueBytes": 0,
+            "bufferBytes": 0
+          }
+        ]
+      }
+    },
+    {
+      "n": 30,
+      "label": "off-repeat",
+      "status": "PASS",
+      "mode": "team-capture",
+      "quality": "high",
+      "ms": 46362.4157,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "off",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -295.67291945934375,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 429.3899967017054,
+          "y": 630,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15139.236799999999,
+        "stepP95Ms": 8.113999999997759,
+        "snapshotP95Ms": 12.678299999999581,
+        "gapP95Ms": 65.55210000000079,
+        "cpuMsPerSec": 693.6280962326979,
+        "txBytes": 481657951,
+        "rssBytes": 275226624,
+        "heapBytes": 86411008
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 423,
+            "p95": 15.299999997019768,
+            "p99": 33.1000000089407,
+            "max": 134.79999999701977
+          },
+          "gap": {
+            "count": 422,
+            "p95": 48.69999998807907,
+            "p99": 52.8999999910593,
+            "max": 165.3999999910593
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 28412453,
+          "heap": 38477559,
+          "rxBytes": 19650262,
+          "rxMs": 15365.5,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 840,
+            "p95": 13.299999997019768,
+            "p99": 17.5,
+            "max": 21.400000005960464
+          },
+          "gap": {
+            "count": 839,
+            "p95": 33.20000000298023,
+            "p99": 34.8999999910593,
+            "max": 47
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 77763403,
+          "heap": 91433886,
+          "rxBytes": 13003064,
+          "rxMs": 15351.59999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 837,
+            "p95": 14.200000002980232,
+            "p99": 17.700000002980232,
+            "max": 24
+          },
+          "gap": {
+            "count": 836,
+            "p95": 33.29999999701977,
+            "p99": 34.5,
+            "max": 49.1000000089407
+          },
+          "field": {
+            "bytes": 0,
+            "builds": 0,
+            "tiles": 0,
+            "stamps": 0,
+            "theme": -1
+          },
+          "heapBefore": 27963541,
+          "heap": 92962415,
+          "rxBytes": 13747307,
+          "rxMs": 15250.199999988079,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "connected": 30,
+      "paused": false,
+      "overloads": 0,
+      "server": {
+        "start": 3383.333333333325,
+        "end": 18749.999999999935,
+        "step": {
+          "count": 922,
+          "mean": 3.069271258134565,
+          "p95": 8.113999999997759,
+          "p99": 13.189899999997579,
+          "max": 26.31550000000061,
+          "p50": 2.2789000000011583,
+          "sampleCount": 922,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 297,
+          "mean": 8.228759259259311,
+          "p95": 12.678299999999581,
+          "p99": 17.40350000000035,
+          "max": 20.864300000001094,
+          "p50": 7.696700000000419,
+          "sampleCount": 297,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 297,
+          "mean": 51.16111582491581,
+          "p95": 65.55210000000079,
+          "p99": 82.96669999999722,
+          "max": 121.8881999999976,
+          "p50": 48.916999999994005,
+          "sampleCount": 297,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 51.707903,
+          "p99": 68.091903,
+          "max": 132.120575
+        },
+        "cpuMs": {
+          "user": 8610,
+          "system": 1891,
+          "total": 10501
+        },
+        "stops": []
+      },
+      "clean": [
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        }
+      ]
+    },
+    {
+      "n": 30,
+      "label": "on-repeat",
+      "status": "PASS",
+      "mode": "team-capture",
+      "quality": "high",
+      "ms": 46420.3645,
+      "environment": {
+        "browser": "msedge",
+        "built": true,
+        "sameMachine": true,
+        "physicalDevices": false,
+        "fieldArt": "on",
+        "clientBundle": true
+      },
+      "inputCheck": [
+        {
+          "alive": true,
+          "x": -302.9565704122931,
+          "y": -270,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        },
+        {
+          "alive": true,
+          "x": 448.14105457287985,
+          "y": 630,
+          "life": 0,
+          "attack": 1,
+          "skill": 1
+        }
+      ],
+      "fieldServer": {
+        "windowMs": 15124.006500000003,
+        "stepP95Ms": 8.01589999999851,
+        "snapshotP95Ms": 12.660799999997835,
+        "gapP95Ms": 70.35059999999794,
+        "cpuMsPerSec": 736.643428446027,
+        "txBytes": 478297608,
+        "rssBytes": 289280000,
+        "heapBytes": 100104160
+      },
+      "frames": [
+        {
+          "draw": {
+            "count": 416,
+            "p95": 15.599999994039536,
+            "p99": 28.099999994039536,
+            "max": 145.69999998807907
+          },
+          "gap": {
+            "count": 415,
+            "p95": 49.20000000298023,
+            "p99": 52.8999999910593,
+            "max": 189
+          },
+          "field": {
+            "bytes": 2645424,
+            "builds": 9,
+            "tiles": 1,
+            "stamps": 8,
+            "theme": 5
+          },
+          "heapBefore": 32055874,
+          "heap": 33031800,
+          "rxBytes": 19329907,
+          "rxMs": 15281.09999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 834,
+            "p95": 13.599999994039536,
+            "p99": 17.599999994039536,
+            "max": 25.100000008940697
+          },
+          "gap": {
+            "count": 833,
+            "p95": 33.20000000298023,
+            "p99": 35,
+            "max": 49
+          },
+          "field": {
+            "bytes": 2936064,
+            "builds": 19,
+            "tiles": 12,
+            "stamps": 1,
+            "theme": 5
+          },
+          "heapBefore": 76513080,
+          "heap": 47330245,
+          "rxBytes": 12669670,
+          "rxMs": 15272.90000000596,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        },
+        {
+          "draw": {
+            "count": 813,
+            "p95": 14.299999997019768,
+            "p99": 19,
+            "max": 22.30000001192093
+          },
+          "gap": {
+            "count": 812,
+            "p95": 33.400000005960464,
+            "p99": 35.8999999910593,
+            "max": 45.19999998807907
+          },
+          "field": {
+            "bytes": 3888640,
+            "builds": 25,
+            "tiles": 16,
+            "stamps": 1,
+            "theme": 5
+          },
+          "heapBefore": 70500814,
+          "heap": 57120953,
+          "rxBytes": 13592397,
+          "rxMs": 15257.09999999404,
+          "graphics": "ANGLE (Intel, Intel(R) Iris(R) Xe Graphics (0x0000A7A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+          "connected": true
+        }
+      ],
+      "connected": 30,
+      "paused": false,
+      "overloads": 0,
+      "server": {
+        "start": 3283.3333333333258,
+        "end": 18566.666666666588,
+        "step": {
+          "count": 917,
+          "mean": 3.163082115594462,
+          "p95": 8.01589999999851,
+          "p99": 14.409399999996822,
+          "max": 22.178400000000693,
+          "p50": 2.380799999998999,
+          "sampleCount": 917,
+          "scope": "entire-window"
+        },
+        "snapshot": {
+          "count": 295,
+          "mean": 8.660162033898407,
+          "p95": 12.660799999997835,
+          "p99": 18.684100000005856,
+          "max": 21.337500000001455,
+          "p50": 8.287600000003295,
+          "sampleCount": 295,
+          "scope": "entire-window"
+        },
+        "gap": {
+          "count": 295,
+          "mean": 51.53912542372882,
+          "p95": 70.35059999999794,
+          "p99": 87.27319999999963,
+          "max": 128.11829999999827,
+          "p50": 48.627699999997276,
+          "sampleCount": 295,
+          "scope": "entire-window"
+        },
+        "loop": {
+          "p95": 56.492031,
+          "p99": 86.835199,
+          "max": 115.802111
+        },
+        "cpuMs": {
+          "user": 9344,
+          "system": 1797,
+          "total": 11141
+        },
+        "stops": []
+      },
+      "clean": [
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        },
+        {
+          "sprites": 0,
+          "textures": 0,
+          "labels": 0,
+          "samples": 0,
+          "effects": 0,
+          "history": 0,
+          "poses": 0
+        }
+      ]
+    }
+  ],
+  "synthetic": {
+    "sample": "Synthetic solo, 5 fixed seeds, 20 actors (4 per tier). Not classroom telemetry or a win-rate estimate.",
+    "policy": "10 Hz movement and basic attacks only. Orbit, chase announced gauntlet, then fight nearest smoke-visible rival. No pathfinding or manual augments.",
+    "approach": "Alive at warning, current HP and tier at tick 3000. Within 660 world units of the drop centre through pickup/removal, regardless of intervening cover.",
+    "observation": "Authority punch start, hit and wall events. Total kills and rank at game end or 18000 ticks. Null means unobserved.",
+    "total": {
+      "warnings": 5,
+      "claims": 5,
+      "punches": 15,
+      "hits": 14,
+      "wallStops": 0,
+      "wallRate": 0,
+      "surviving10s": 3,
+      "observed10s": 5,
+      "byTier": {
+        "S": {
+          "alive": 20,
+          "approached": 2,
+          "claimed": 1,
+          "claimPerApproach": 0.5
+        },
+        "A": {
+          "alive": 18,
+          "approached": 5,
+          "claimed": 2,
+          "claimPerApproach": 0.4
+        },
+        "B": {
+          "alive": 19,
+          "approached": 5,
+          "claimed": 2,
+          "claimPerApproach": 0.4
+        },
+        "C": {
+          "alive": 19,
+          "approached": 7,
+          "claimed": 0,
+          "claimPerApproach": 0
+        },
+        "F": {
+          "alive": 12,
+          "approached": 2,
+          "claimed": 0,
+          "claimPerApproach": 0
+        }
+      },
+      "byHp": {
+        ">400": {
+          "alive": 13,
+          "approached": 3,
+          "claimed": 2,
+          "claimPerApproach": 0.6667
+        },
+        "<=200": {
+          "alive": 36,
+          "approached": 7,
+          "claimed": 0,
+          "claimPerApproach": 0
+        },
+        "301-400": {
+          "alive": 21,
+          "approached": 8,
+          "claimed": 3,
+          "claimPerApproach": 0.375
+        },
+        "201-300": {
+          "alive": 18,
+          "approached": 3,
+          "claimed": 0,
+          "claimPerApproach": 0
+        }
+      }
+    },
+    "runs": [
+      {
+        "mapIndex": 0,
+        "seed": "field362-opportunity-0",
+        "wave": "gauntlet",
+        "claimed": {
+          "id": "sim11",
+          "tick": 3300,
+          "tier": "A",
+          "ability": "emoji-025",
+          "hp": 351.56083389439993,
+          "killsAtClaim": 0,
+          "aliveAfter10s": true,
+          "kills": 5,
+          "placement": 4
+        },
+        "lastTick": 6835,
+        "punches": [
+          3301,
+          3379,
+          3457
+        ],
+        "hits": [
+          {
+            "tick": 3316,
+            "damage": 104.49526907999999
+          },
+          {
+            "tick": 3394,
+            "damage": 111
+          },
+          {
+            "tick": 3472,
+            "damage": 71.06615630000007
+          }
+        ],
+        "walls": []
+      },
+      {
+        "mapIndex": 1,
+        "seed": "field362-opportunity-1",
+        "wave": "gauntlet",
+        "claimed": {
+          "id": "sim19",
+          "tick": 3300,
+          "tier": "S",
+          "ability": "emoji-008",
+          "hp": 106.31167199999997,
+          "killsAtClaim": 0,
+          "aliveAfter10s": false,
+          "kills": 1,
+          "placement": 13
+        },
+        "lastTick": 9397,
+        "punches": [
+          3307,
+          3385,
+          3463
+        ],
+        "hits": [
+          {
+            "tick": 3322,
+            "damage": 101.98978368000002
+          },
+          {
+            "tick": 3400,
+            "damage": 111
+          },
+          {
+            "tick": 3478,
+            "damage": 111
+          }
+        ],
+        "walls": []
+      },
+      {
+        "mapIndex": 2,
+        "seed": "field362-opportunity-2",
+        "wave": "gauntlet",
+        "claimed": {
+          "id": "sim4",
+          "tick": 3300,
+          "tier": "A",
+          "ability": "emoji-031",
+          "hp": 175.14043776,
+          "killsAtClaim": 0,
+          "aliveAfter10s": false,
+          "kills": 0,
+          "placement": 10
+        },
+        "lastTick": 6505,
+        "punches": [
+          3319,
+          3397,
+          3475
+        ],
+        "hits": [
+          {
+            "tick": 3334,
+            "damage": 111
+          },
+          {
+            "tick": 3412,
+            "damage": 111
+          },
+          {
+            "tick": 3490,
+            "damage": 111
+          }
+        ],
+        "walls": []
+      },
+      {
+        "mapIndex": 3,
+        "seed": "field362-opportunity-3",
+        "wave": "gauntlet",
+        "claimed": {
+          "id": "sim9",
+          "tick": 3300,
+          "tier": "B",
+          "ability": "emoji-112",
+          "hp": 662.4244137096001,
+          "killsAtClaim": 0,
+          "aliveAfter10s": true,
+          "kills": 8,
+          "placement": 1
+        },
+        "lastTick": 8125,
+        "punches": [
+          3301,
+          3379,
+          3457
+        ],
+        "hits": [
+          {
+            "tick": 3316,
+            "damage": 111
+          },
+          {
+            "tick": 3394,
+            "damage": 49.19506752000001
+          },
+          {
+            "tick": 3472,
+            "damage": 111
+          }
+        ],
+        "walls": []
+      },
+      {
+        "mapIndex": 4,
+        "seed": "field362-opportunity-4",
+        "wave": "gauntlet",
+        "claimed": {
+          "id": "sim18",
+          "tick": 3300,
+          "tier": "B",
+          "ability": "emoji-040",
+          "hp": 408.9573846,
+          "killsAtClaim": 1,
+          "aliveAfter10s": true,
+          "kills": 5,
+          "placement": 2
+        },
+        "lastTick": 5377,
+        "punches": [
+          3307,
+          3385,
+          3463
+        ],
+        "hits": [
+          {
+            "tick": 3322,
+            "damage": 95.46
+          },
+          {
+            "tick": 3400,
+            "damage": 31.285148419560024
+          }
+        ],
+        "walls": []
+      }
+    ]
+  }
+}

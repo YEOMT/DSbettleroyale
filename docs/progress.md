@@ -1,5 +1,13 @@
 # Progress
 
+## v36.2 전장 6종과 인피니티 건틀렛 · 2026-12-12
+
+PR #34 병합본 `2d55aaf`에서 시작했다. [구현 및 측정표](v36-2/report.md)에 공개 가능한 합성 시험 결과를 담았다.
+전장, 은폐, 보급, 111 피해·방어, 91종 정합성, 빌드, 재접속 후 공격·해제·점령전 재경기 3화면(Canvas/Pixi), 20인 테마 비교는 PASS다.
+로컬 Quick은 TIMEOUT이었다. v36.1 코드 고정 검사의 FAIL을 보급 변경분만 구분해 수정했고 해당 재검사는 PASS다.
+30인 점령전은 테마 양쪽 최초 과부하 FAIL, 제한된 재측정은 양쪽 PASS로 종합 PARTIAL이다.
+물리 기기·실교실·운영 장시간 시험은 NOT_RUN이다. 30인 부하와 하위 등급 획득 기회가 남은 확인 항목이다. 병합과 운영 배포는 하지 않았다.
+
 ## v35.3 Combat Feel & Controls — PR24 review patch
 
 Baseline main `5cba0f9bd6eba793d91fa16efd833a582456ee09` includes merged PR #23. Input focus/rotation/recovery discrepancies were reproduced in the real browser; authoritative instant-skill identity and private alien return origin were missing from display data. Fixes reuse the existing controls, profiles, rendering and sound lifecycle. An actual minimum-range alien dash opens recast at five ticks: only an authority-confirmed recast can bypass the old 100ms local guard. Server rules and normal action guards remain unchanged.
