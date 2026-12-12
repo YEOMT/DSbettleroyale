@@ -13,6 +13,21 @@ export function paintSignatureContact(p,row,alpha,zoom,profile){
  // The original partial-absorption cue remains cyan; full shields take the
  // original painter path and never become an HP contact or hurt animation.
  const c=g.absorbed>0?'#67e8f9':color;
+ if(row[14]&&level>=3){
+  // Replace the contact itself. Four primitives even for a full arena.
+  const cut=motif==='soul-arc'||motif==='cut'||motif==='slash';
+  const radius=size*(cut?.28:motif==='fist'?.53:.44);
+  p.circle(x,y,radius,'#101526',a);
+  p.circle(x,y,radius*.72,'#ffffff',a);
+  if(cut){
+   p.line(x-px*size-ux*size*.25,y-py*size-uy*size*.25,x+px*size+ux*size*.25,y+py*size+uy*size*.25,c,a,width);
+   p.line(x-px*size*.62,y-py*size*.62,x+px*size*.62,y+py*size*.62,'#ffffff',a,width*.7);
+  }else{
+   p.arc(x,y,radius*1.45,angle-1.25,angle+1.25,c,a,width*1.2);
+   p.arc(x,y,radius*1.26,angle+2.5,angle+3.78,c,a,width*.72);
+  }
+  return true;
+ }
  switch(motif){
   case 'silver-cut': case 'cut': case 'slash':
    p.line(x-px*size*.68-ux*size*.20,y-py*size*.68-uy*size*.20,x+px*size*.68+ux*size*.20,y+py*size*.68+uy*size*.20,'#fff',a,width*1.2);

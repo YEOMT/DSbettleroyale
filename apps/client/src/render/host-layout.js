@@ -1,4 +1,5 @@
 // Host-only CSS-pixel layout. No values flow back to actor physics or aiming.
+import {drawHostHealthFlash} from './health-feedback.js';
 const inkCache=new WeakMap();
 export function hostDisplayRadius(radius,zoom,width=1366,height=768){return Math.max(radius,(width<1000||height<650?12:14)/Math.max(.01,zoom));}
 export function hostInk(source,square=false){
@@ -40,6 +41,7 @@ export function drawHostInfo(r,p,a,rad,z,now,frame,names,lite=false){
  });
  if(!overlap){stamp(r,name,box,'host-info-name-'+a.id);names.push(box);}
  const hp=layout.hp,pct=Math.max(0,Math.min(1,a.hp/Math.max(1,a.maxHp)));p.rect(hp.x,hp.y,hp.w,hp.h,'#4b1620',1);p.rect(hp.x,hp.y,hp.w*pct,hp.h,pct>.35?'#4ade80':'#fb4b63',1);
+ drawHostHealthFlash(r,p,a,hp,now);
  r.paint.brPaintReworkStatus(p,a.x,a.y,rad,z,a.rw,a.statusTick??frame,a.maxHp,true);
  // Bounded instrumentation also gives accessibility/debug tools actual bounds.
  layout.nameVisible=!overlap;layout.levelGapCss=5;layout.nameGapCss=3;layout.inkRadiusY=inkRadiusY;r.hostLayouts??=new Map();r.hostLayouts.set(a.id,layout);
