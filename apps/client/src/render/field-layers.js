@@ -123,7 +123,10 @@ export class FieldLayers {
     const x=this.overview?0:(i+.5)*span,y=this.overview?0:(j+.5)*span;
     if(!b&&Math.hypot(Math.max(0,Math.abs(x)-size/2),Math.max(0,Math.abs(y)-size/2))>radius)continue;
     t=this.bake(r,r.grid,x,y,size,size,scale,(c,art)=>{
-     if(!b){c.beginPath();c.arc(size/2-x,size/2-y,radius,0,Math.PI*2);c.clip();}
+     c.beginPath();
+     if(b)c.rect(size/2-x+b.minX,size/2-y+b.minY,b.maxX-b.minX,b.maxY-b.minY);
+     else c.arc(size/2-x,size/2-y,radius,0,Math.PI*2);
+     c.clip();
      if(this.overview) {c.translate(radius,radius);art.overview(radius);}
      else {c.translate(bleed,bleed);art.floorTile(i,j,bleed);}
     });
