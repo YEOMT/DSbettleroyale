@@ -39,9 +39,16 @@ export function requestCombatTurn(r,event,now=performance.now()){
  // At most one ticket per renderer. Coalesce a synchronous EVENT_BATCH
  // before drawing, and do not submit extra frames on a healthy display.
  if(due-now>150||tick>sample.state.serverTick+4.5)return;
- if(r.cueTurn&&r.cueTurn.due<=due)return;
+ // A hit can arrive just after a launch draw but before a stalled
+ // compositor takes the main thread. Only a confirmed contact whose
+ // tick is already visible may use that task. Its draw records a short
+ // frame interval, so further hits cannot open an immediate draw loop.
+ const contact=past&&event.type==='FX'&&g?.confirmed&&(d.kind==='hit'||g.stage==='wall');
+ const wait=contact?0:Math.ceil(Math.max(due-now,16-quiet));
+ const wake=now+Math.max(0,wait);
+ if(r.cueTurn&&r.cueTurn.wake<=wake)return;
  cancelCombatTurn(r);
- const ticket=r.cueTurn={due,tick};
+ const ticket=r.cueTurn={wake,tick};
  const run=()=>{
   if(r.cueTurn!==ticket)return;
   r.cueTurn=null;
@@ -54,7 +61,6 @@ export function requestCombatTurn(r,event,now=performance.now()){
   if(r.raf!=null)cancelAnimationFrame(r.raf);
   r.frame(at);
  };
- const wait=Math.ceil(Math.max(due-now,16-quiet));
  if(wait>0)ticket.timer=setTimeout(run,wait);
  else queueMicrotask(run);
 }

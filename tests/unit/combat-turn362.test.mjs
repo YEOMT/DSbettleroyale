@@ -51,3 +51,20 @@ test('normal delivery, end or rematch can cancel both immediate and interpolated
  requestCombatTurn(r,hit,now);assert.ok(r.cueTurn.timer);cancelCombatTurn(r);
  await Promise.resolve();assert.equal(r.cueTurn,null);assert.equal(draws.length,0);
 });
+
+test('already visible hit arriving 11ms after a stalled Pixi launch beats the compositor task',async t=>{
+ const {r,timeline,now,draws,cancel}=fixture(t);
+ timeline.reset();
+ timeline.accept({snapshotSeq:1,serverTick:6,actors:['a','b'].map(id=>({id,lifeSeq:2,alive:true,x:0,y:0})),shots:[]},now-405);
+ assert.equal(timeline.frame(now-11).renderTick,10.5);
+ r.lastRendered=now-11;r.frameTimes=[406];
+ const contact={...hit,serverTick:8};
+ timeline.event(contact,now);
+ requestCombatTurn(r,contact,now);
+ requestCombatTurn(r,contact,now);
+ await Promise.resolve();
+ assert.deepEqual(cancel,[45]);
+ assert.equal(draws.length,1);
+ assert.deepEqual(draws[0].effects.map(e=>e.id),[contact.eventId]);
+ assert.equal(timeline.frame(now+839).effects.length,0);
+});
