@@ -5,6 +5,9 @@ import {FIELD_TILE,fieldArt,themeOf} from './field-art.js';
 const TILE_BYTES=12*1024*1024, STAMP_BYTES=8*1024*1024;
 export const FIELD_LIMITS={tiles:48,stamps:96,bytes:TILE_BYTES+STAMP_BYTES};
 const pad=80;
+// Enter 48 units before the screen edge, retire at the original 80. A
+// reversal inside this band must not upload the same offscreen art again.
+const inset=32;
 
 function stampScale(map,scale){
  // Preflight all stamps so even a full-map observer cannot exhaust the
@@ -82,7 +85,10 @@ export class FieldLayers {
   return true;
  }
  drop(entry){this.stats.bytes-=entry.bytes;dispose(entry);}
- outside(x,y,r){return x+r<this.left||x-r>this.right||y+r<this.top||y-r>this.bottom;}
+ outside(x,y,r,cached){
+  const margin=cached?0:inset;
+  return x+r<this.left+margin||x-r>this.right-margin||y+r<this.top+margin||y-r>this.bottom-margin;
+ }
  bake(r,before,x,y,w,h,scale,paint){
   const canvas=document.createElement('canvas');
   canvas.width=Math.ceil(w*scale);canvas.height=Math.ceil(h*scale);
@@ -121,6 +127,7 @@ export class FieldLayers {
     const span=this.overview?radius*2:FIELD_TILE,scale=this.tilePixels/span;
     const bleed=this.overview?0:2/scale,size=span+2*bleed;
     const x=this.overview?0:(i+.5)*span,y=this.overview?0:(j+.5)*span;
+    if(!this.overview&&this.outside(x,y,span/2,false))continue;
     if(!b&&Math.hypot(Math.max(0,Math.abs(x)-size/2),Math.max(0,Math.abs(y)-size/2))>radius)continue;
     t=this.bake(r,r.grid,x,y,size,size,scale,(c,art)=>{
      c.beginPath();
@@ -141,7 +148,7 @@ export class FieldLayers {
   for(let i=0;i<smokes.length;i++){
    const z=smokes[i],key=~i;
    let t=this.stamps.get(key);
-   if(this.outside(z.x,z.y,z.radius+4)){
+   if(this.outside(z.x,z.y,z.radius+4,t)){
     if(t){this.drop(t);this.stamps.delete(key);}
     continue;
    }
@@ -158,7 +165,7 @@ export class FieldLayers {
   for(let i=0;i<walls.length;i++){
    const wall=walls[i];if(wall.terrain)continue;
    let t=this.stamps.get(i);
-   if(this.outside(wall.x,wall.y,(wall.w+wall.h)/2+6)){
+   if(this.outside(wall.x,wall.y,(wall.w+wall.h)/2+6,t)){
     if(t){this.drop(t);this.stamps.delete(i);}
     continue;
    }

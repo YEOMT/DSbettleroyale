@@ -29,6 +29,14 @@ test('v36.1 authority remains exact except the enumerated v36.2 supply integrati
    if(view.announcements===announcements)chunks.push(announcementBlock);
    else if(view.announcements)chunks.push(Buffer.from(',"announcements":'),json(view.announcements));
   }`,'chunks.push(announcementBlock);']],
+  'packages/engine/src/movement/geometry.js':[`// A forward contact starts where the two bodies approach or graze. A
+// separating overlap is not an entry. dx/dy are the relative displacement.
+__brScope.combatDashCircleTime = function combatDashCircleTime(x,y,dx,dy,r) {
+            if(x*dx+y*dy>1e-8 || (x===0&&y===0&&(dx||dy)))return null;
+            return __brScope.combatSegmentCircleTime(x,y,dx,dy,r);
+        };
+
+`],
   'packages/engine/src/movement/prediction.js':["||state.gauntlet?.phase==='windup'||state.gauntlet?.phase==='dash'&&!dash"],
   'packages/protocol/src/index.js':[['v36.2-authority-gauntlet','v36.0-authority-1-legends'],"(p.gauntlet===undefined||p.kind==='attack'&&typeof p.gauntlet==='boolean')&&",",'gauntlet'"]
  };

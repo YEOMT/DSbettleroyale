@@ -101,7 +101,7 @@ __brScope.brDashTouchTime = function brDashTouchTime(from,to,target,ownerRadius,
             const tx=moving&&!warped&&Number.isFinite(target.combatPreviousX)?target.combatPreviousX:target.pos.x;
             const ty=moving&&!warped&&Number.isFinite(target.combatPreviousY)?target.combatPreviousY:target.pos.y;
             const r=fullBody?ownerRadius+target.radius:ownerRadius*__brScope.BR_CONTACT.dashBody+target.radius*__brScope.BR_CONTACT.dashTarget;
-            const t=__brScope.combatSegmentCircleTime(from.x-tx,from.y-ty,(to.x-from.x)-(target.pos.x-tx),(to.y-from.y)-(target.pos.y-ty),r);
+            const t=__brScope.combatDashCircleTime(from.x-tx,from.y-ty,(to.x-from.x)-(target.pos.x-tx),(to.y-from.y)-(target.pos.y-ty),r);
             return t===null?null:{t,x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t,
                 targetX:tx+(target.pos.x-tx)*t,targetY:ty+(target.pos.y-ty)*t};
         };

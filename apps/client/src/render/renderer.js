@@ -18,7 +18,7 @@ import {createScene} from './original-scene.js';
 import {StudentCamera} from './viewport.js';
 import {AttackPoses} from './attack-pose.js';
 import {signatureForHit} from './visual-signature.js';
-import {FrameTurn} from './frame-turn.js';
+import {FrameTurn,requestCombatTurn,cancelCombatTurn} from './frame-turn.js';
 import {TransientSprites} from './transient-sprites.js';
 import {HostCamera} from './camera.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
@@ -30,7 +30,7 @@ import {Application,Container,Graphics,Sprite,Texture,Text} from 'pixi.js';
 import {createPainters} from './original-painters.js';
 export class Renderer{
  get enabled(){return !!this._enabled;}
- set enabled(value){this._enabled=!!value;if(!value){this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
+ set enabled(value){this._enabled=!!value;if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
  constructor(canvas,timeline,session){this.transientSprites=new TransientSprites();this.staticFloor=new StaticFloor();this.camera=new HostCamera();this.studentCamera=new StudentCamera();this.poses=new AttackPoses();this.objectives=new ObjectiveArrows();this.canvas=canvas;this.timeline=timeline;this.session=session;this.paint=createPainters(session);this.scene=createScene(session);this.hostTracks=new Map();this.legendMotions=new Map();this.hostCanvas=createHostCanvas(this);this.canvasFx=createFx(session);this.wallImages=new Map();this.deaths=new Map();this.textures=new Map();this.sprites=new Map();this.labels=new Map();this.tracks=new Map();this.frameTimes=[];this.enabled=false;this.teacher=false;this.cam={x:0,y:0};this.last=performance.now();this.ready=this.init();}
  async init(){
   await hostAssetsReady;
@@ -95,7 +95,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){cancelCombatTurn(this);this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -122,6 +122,7 @@ export class Renderer{
   const ratio=size/label.style.fontSize;if(!stableSize||ratio<.98||ratio>1.02){if(label.style.fontSize!==size)label.style.fontSize=size;}label.scale.set(size/label.style.fontSize);
   if(label.style.fill!==color)label.style.fill=color;label.visible=true;label.position.set(x,y);}else{const c=this.ctx;c.font=`bold ${size}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#06101e';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}}
  level(a,x,y,zoom,now){let track=this.tracks.get(a.id);if(!track){track={};this.tracks.set(a.id,track);}if(!this.pixi){this.paint.brLevelCanvasDraw(this.ctx,track,a.level,a.lifeSeq,x,y,zoom,this.teacher);return;}const pose=this.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),source=this.paint.brLevelCanvas(a.level);if(!pose||!source)return;const key='level-'+a.id,texture=this.texture(source);let s=this.sprites.get(key);if(!s){s=new Sprite(texture);s.anchor.set(.5);this.sprites.set(key,s);this.world.addChild(s);}s.texture=texture;s.position.set(x,y);const k=(this.teacher?.8:1)*pose.scale/zoom;s.width=source._levelW*k;s.height=source._levelH*k;s.alpha=pose.alpha;s.visible=true;}
+ combatTurn(event){requestCombatTurn(this,event);}
  frame(now){
   this.raf=null;if(!this.enabled)return;
   // rAF's timestamp belongs to the rendering opportunity, before other
@@ -136,6 +137,7 @@ export class Renderer{
    try{
     const view=this.timeline.frame(now),map=this.timeline.static;
     if(view&&map&&(!view.capture||map.boundary)){
+     if(this.cueTurn&&view.renderTick>=this.cueTurn.tick)cancelCombatTurn(this);
      const started=performance.now(),balanced=this.session.captureAutoBalanced;this.draw(view,now);
      if(this.teacher&&view.capture){captureFrameCost(this.session,performance.now()-started);if(balanced!==this.session.captureAutoBalanced)this.resize();}
     }

@@ -17,8 +17,10 @@ export function gauntletGuide(actor,dx,dy,map,kernel,walls,visible){
   let t=kernel.combatTraceWalls(actor,{x:actor.x+vx,y:actor.y+vy},radius,walls||[],[])?.t??1;
   for(const other of visible){
    if(!other.alive||other.clone||other.id===actor.id||actor.team&&actor.team===other.team)continue;
-   const at=kernel.combatSegmentCircleTime(actor.x-other.x,actor.y-other.y,vx,vy,radius+other.radius);
-   if(at!==null)t=Math.min(t,at);
+   const at=kernel.combatDashCircleTime(actor.x-other.x,actor.y-other.y,vx,vy,radius+other.radius);
+   if(at===null||at>=t)continue;
+   const center={x:actor.x+at*vx,y:actor.y+at*vy};
+   if(!kernel.combatTraceWalls(center,other,0,walls||[],[]))t=at;
   }
   range*=t;
  }

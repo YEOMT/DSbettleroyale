@@ -116,6 +116,19 @@ for(const pixi of [false,true])test('v36.2 '+(pixi?'Pixi':'Canvas')+' cache, rot
  assert.deepEqual(map,raw);clear();
 });
 
+for(const pixi of [false,true])test('v36.2 '+(pixi?'Pixi':'Canvas')+' camera reversal across the tile margin does not re-upload identical tiles',t=>{
+ const {frame,r,field,clear}=surface(t,pixi),map=getStaticState(world(t,0));
+ for(const x of [80,112]){
+  r.cam.x=x+2;frame(map,1);
+  const before=field.stats.builds;
+  for(let j=0;j<40;j++){r.cam.x=x+(j%2?2:-2);frame(map,1);}
+  assert.equal(field.stats.builds-before,0,'reversals near '+x);
+ }
+ r.cam.x=-1500;frame(map,1);
+ assert.ok(field.stats.builds>0);
+ clear();
+});
+
 test('v36.2 world-anchored negative tiles and clipped smoke keep three wisps on low',()=>{
  const log=[],c=context(log),map={mapName:'연막 폐허'},art=fieldArt(c,map);
  art.floorTile(-2,1);const initial=log.splice(0);

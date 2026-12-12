@@ -62,6 +62,11 @@ try{
   await saveEvidence(scene.id+'-'+kind,data);
   const rows=data.map((r,role)=>{
    assert.deepEqual(r.captureErrors,[],'actual frame encoding succeeds');
+   assert.ok(r.contacts.every(c=>!c.painted||c.submittedAt>=c.at),scene.id+' contacts reach the completed render role'+role);
+   for(const d of r.draws){
+    assert.ok(d.submittedAt>=d.at,scene.id+' body reaches completed render role'+role);
+    if(renderer==='pixi')assert.ok(d.surface?.visible&&d.surface.renderable&&d.surface.alpha>0&&d.surface.transform.every(Number.isFinite),scene.id+' visible finite Pixi body role'+role);
+   }
    const draws=r.draws.filter(d=>d.id===a.remoteId&&d.life===a.lifeSeq&&d.channel==='active'&&d.seq===seq&&d.kind===kind);
    assert.ok(draws.some(d=>Math.abs(d.squash)+Math.abs(d.angle)+Math.hypot(d.dxCss,d.dyCss)>1e-5),`${scene.id} ${kind}: real body output role${role}`);
    // Native dash/channel launches use the existing authoritative snapshot
@@ -85,7 +90,8 @@ try{
     }
    }
    if(kind==='skill'&&nonDamaging){assert.equal(hits.length,0,'non-damaging utility never invents HP hurt');assert.equal(hurt.length,0);}
-   return {role,launch,draws,contacts:r.contacts,confirmedHits:hits.map(e=>({tick:e.serverTick,amount:e.data.amount,absorbed:e.data.geometry.absorbed,style:e.data.style,life:e.data.geometry.lifeSeq,targetLife:e.data.geometry.targetLife})),hurt,received:r.events.length,frames:r.frames.length,captures:r.captures,scheduling:r.scheduling,longTasks:r.longTasks,shots:r.frames.flatMap(f=>f.shots).filter(s=>s.owner===a.remoteId).slice(0,150)};
+   return {role,launch,draws,contacts:r.contacts,accepted:r.accepted,effectTrace:r.effectTrace,
+    confirmedHits:hits.map(e=>({tick:e.serverTick,receivedAt:e.receivedAt,amount:e.data.amount,absorbed:e.data.geometry.absorbed,style:e.data.style,life:e.data.geometry.lifeSeq,targetLife:e.data.geometry.targetLife})),hurt,received:r.events.length,frames:r.frames.length,captures:r.captures,scheduling:r.scheduling,longTasks:r.longTasks,shots:r.frames.flatMap(f=>f.shots).filter(s=>s.owner===a.remoteId).slice(0,150)};
   });
   if(kind==='attack')assert.ok(b.hp<hp,'basic attack really damages victim');
   if(kind==='skill'&&!nonDamaging)assert.ok(b.hp<hp,`${scene.id}: real skill damage`);
