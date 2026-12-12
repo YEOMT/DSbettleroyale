@@ -37,7 +37,8 @@ async function installProbe(){
  m.net.addEventListener('event',e=>{
   const {type,data:d,serverTick}=e.detail;
   if(sample&&type==='FX'&&d.kind==='hit'&&d.geometry?.confirmed&&d.amount>0){
-   sample.hits.push({tick:serverTick,received:performance.now(),style:d.style,level:d.impactLevel,amount:d.amount,periodic:!!d.geometry.periodic});
+   sample.hits.push({tick:serverTick,received:performance.now(),style:d.style,level:d.impactLevel,amount:d.amount,periodic:!!d.geometry.periodic,
+    cursor:m.timeline.renderTick,latest:m.timeline.samples.at(-1)?.state.serverTick});
   }
  });
  const draw=r.draw.bind(r);
@@ -52,6 +53,9 @@ async function installProbe(){
   for(const hit of sample.hits)if(hit.firstDraw==null&&v.renderTick>=hit.tick){
    hit.firstDraw=start-hit.received;
    hit.logicalAge=(v.renderTick-hit.tick)/.06;
+   const contact=v.effects.find(f=>f.tick===hit.tick&&f.kind==='hit');
+   const hp=r.hpTrails?.get(contact?.targetId);
+   if(hp)hit.bar={tick:hp.tick,previous:hp.lossAfter,loss:hp.lossTick,pending:hp.pendingUntil>t,active:hp.flashUntil>t};
   }
  };
  const image=r.image.bind(r);

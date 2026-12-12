@@ -464,3 +464,4 @@ Base a5e0568 includes PR #5/#6. Battle-scoped native/Safari gesture policy, diff
 - 범위 계획 후 경계·생성 91종·ReleaseOps 8건 및 집중 15건 PASS. 로컬 Quick TIMEOUT 중 동시 재접속 1건 FAIL, 기준판 페이지 TIMEOUT과 번들 Canvas 저프레임 FAIL 보존.
 - [검증 기록](v36-1/report.md)과 [브라우저 근거](v36-1/browser.md) 참조. 최종 커밋의 필수 CI·3화면 A/B·20인 결과는 Draft PR에서 추적한다. 실기기·운영 부하 시험 NOT_RUN. 병합·배포 없음.
 - [PR #34](https://github.com/YEOMT/DSbettleroyale/pull/34) 첫 제출 559cdd0 쌍 빌드·해시 일치, 원격 Quick 8+610건 및 20인 한 차례 기능 PASS. 실시간 3화면 연출 Canvas·Pixi FAIL 보존. 45ms 접촉과 90ms 체력 확인을 분리한 뒤 해당 단위 9건, 엔진 표본의 브라우저 시점 검사 10건 PASS. 20인은 최초 제출에서만 측정했다.
+- fc90f9a 격리 Docker TIMEOUT과 소프트웨어 렌더링 FAIL 기록. 새 확정 이벤트에 이전 화면의 외삽 시간을 부과하던 경로와 같은 틱의 충전 피해를 수정했다. [Intel GPU 실시간 3화면](v36-1/edge.md) Canvas PASS, Pixi FAIL(호스트 공허 암살자 신장 1건), 성능 PARTIAL. 최종 CI는 #34에 기록한다.

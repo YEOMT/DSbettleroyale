@@ -54,6 +54,21 @@ test('local snapshot may precede FX, host also paints only strong direct loss, n
  }
 });
 
+test('a release on the snapshot boundary can precede or follow its HP sample',()=>{
+ const early=fixture();
+ early.hit(10,30,4);
+ assert.equal(early.draw(20,100,30),undefined);
+ assert.ok(early.draw(40,75,33));
+ const late=fixture();
+ late.draw(25,75,33);
+ late.hit(40,30,4);
+ assert.ok(late.draw(50,75,33));
+ const unrelated=fixture();
+ unrelated.hit(10,30,4);
+ unrelated.draw(25,100,33);
+ assert.equal(unrelated.draw(40,80,36),undefined);
+});
+
 test('no synthetic damage, late presentation, cross-life or offscreen flash',()=>{
  for(const geometry of [{confirmed:false},{periodic:true},{targetLife:2}]){
   const {hit,draw}=fixture();hit(20,31,4,25,geometry);

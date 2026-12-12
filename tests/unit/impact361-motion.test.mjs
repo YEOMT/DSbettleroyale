@@ -13,6 +13,34 @@ function at(p,f,i,ms,reduced=false){
  return p.sample(f.actors[i],1,f.snapshot.serverTick+ms*.06,1000+ms,reduced,false);
 }
 
+test('an extrapolated display clock cannot consume a new execution or revive a late one',()=>{
+ const f=execute('004'),tick=f.snapshot.serverTick,hit=f.events.find(e=>e.data?.kind==='hit');
+ const fx={...hit.data,id:hit.eventId,tick:hit.serverTick};
+ function create(lastTick){
+  const p=new AttackPoses();
+  p.snapshot({actors:f.actors,serverTick:lastTick,shots:[]},null,800);
+  p.renderedTick=tick+3.5;
+  for(const e of f.events)p.accept(e,f.actors,1000);
+  return p;
+ }
+ const p=create(tick-1);
+ assert.equal(p.impactLevel(fx,1010,tick+3.5),4);
+ assert.equal(p.sample(f.actors[0],1,tick+3.5,1010,false).smear,1.25);
+ assert.equal(p.sample(f.actors[0],1,tick+3.5,1025,false).smear,0);
+ assert.equal(p.impactLevel(fx,1046,tick+3.5),0);
+ const late=create(tick+1);
+ assert.equal(late.impactLevel(fx,1010,tick+3.5),0);
+ assert.ok(!late.sample(f.actors[0],1,tick+3.5,1010,false)?.smear);
+ const nova=execute('020'),dash=new AttackPoses();
+ dash.renderedTick=4.5;
+ dash.snapshot({...nova.snapshot,serverTick:3},0,1000);
+ assert.equal(dash.sample(nova.actors[0],1,4.5,1010,false).smear,1.21);
+ assert.equal(dash.sample(nova.actors[0],1,4.5,1030,false).smear,0);
+ const stale=new AttackPoses();stale.renderedTick=4.5;
+ stale.snapshot({...nova.snapshot,serverTick:8},0,1000);
+ assert.ok(!stale.sample(nova.actors[0],1,4.5,1010,false)?.smear);
+});
+
 test('real local punch and blink contacts pause both body peaks, recover within the old lifetime and never mutate authority',()=>{
  for(const [id,kind,n]of [['025','skill',1],['004','skill',1],['042','attack',3],['155','skill',120]]){
   const f=execute(id,kind,n),before=structuredClone(f.actors),p=playback(f);

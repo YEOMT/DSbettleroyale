@@ -103,6 +103,8 @@ export class Renderer{
     if(level){
      const source=this.timeline.frameActors.get(f.sourceId);
      if(source?.alive&&source.lifeSeq===f.geometry.lifeSeq&&this.timeline.frameActors.get(f.targetId)?.alive){
+      const origin=this.poses.hurts.get(f.targetId).origin;
+      if(origin!=null)f.impactOrigin=origin;
       markHealthHit(this,f,now,level,view.renderTick);
       f.impactFrameMs=impactFrameMs(source.abilityId,level);
      }
@@ -162,6 +164,7 @@ export class Renderer{
   const stopped=timeStopVisible(view.actors);if(stopped!==this.timeStopped){this.timeStopped=stopped;this.canvas.style.filter=stopped?'invert(1)':'';}
   this.hostLayouts?.clear();this.hostLayoutActors=this.teacher?view.actors:null;this.feedback(view,now);const map=this.timeline.static,self=view.actors.find(a=>a.id===view.self?.id),w=innerWidth,h=innerHeight;
   const dt=Math.max(0,now-(this.drawAt??now-1000/60));this.drawAt=now;this.poseTick=view.renderTick;
+  this.poses.renderedTick=view.renderTick;
   const pose=this.teacher?this.camera.update(view,map,w,h,!!this.focus,dt,this.hostInsets()):this.studentCamera.update(self,this.controls?.lastMove,w,h,dt);
   const zoom=pose.zoom;this.cam={x:pose.x,y:pose.y};this.cameraPose=pose;
   if(this.teacher&&!view.capture&&pose.lod!=='performance'&&!this.session.reducedMotion){const e=view.hostEffects||{};this.cam.x-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.x||0);this.cam.y-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.y||0);}

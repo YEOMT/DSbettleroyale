@@ -89,6 +89,7 @@ function holdAttack(attack,contact,now){
 export class AttackPoses{
  constructor(){this.clear();}
  clear(){
+  this.authorityTick=this.renderedTick=undefined;
   this.active=new Map();this.hurts=new Map();this.walls=new Map();this.fired=new Map();this.contacts=new Map();
   this.hurtLedger=new Map();this.wallLedger=new Map();this.contactLedger=new Map();this.outputs=new Map();
   this.channels=[this.active,this.hurts,this.walls,this.contacts,this.outputs];
@@ -100,22 +101,33 @@ export class AttackPoses{
    const a=s.actors.find(a=>a.id===id);
    if(!a?.alive||a.lifeSeq!==entry.life||(entry.born!=null&&now-entry.born>1000))map.delete(id);
   }
-  if(previousTick==null)return;
+  if(previousTick==null){this.authorityTick=s.serverTick;return;}
+  // A dash first becomes visible in the snapshot covering its start. Only
+  // the preceding snapshot was available to the previous display frame.
+  this.authorityTick=s.serverTick-previousTick<=3?previousTick:s.serverTick;
   for(const q of s.shots){
    if(!['gravity','dash','safe-dash','leap','channel'].includes(q.kind)||q.start<previousTick||q.start>s.serverTick||s.serverTick-q.start>8)continue;
    const event={type:'SHOT_SPAWN',data:q,serverTick:q.start};this.accept(event,s.actors,now);onSpawn?.(event);
   }
+  this.authorityTick=s.serverTick;
  }
  entry(event,actor,family,life,id,now,signature){
   const d=event.data,g=d.geometry,dx=Number(d.dx)||0,dy=Number(d.dy)||0,length=Math.hypot(dx,dy);
-  return {family,life,id,dx:length?dx/length:0,dy:length?dy/length:0,born:now,tick:event.serverTick,
+  // A gap in snapshots can leave the display cursor extrapolating *past*
+  // the next confirmed action. Time already drawn before the action existed
+  // cannot consume its first frame. Never adjust a late authority event.
+  const ahead=this.renderedTick-event.serverTick;
+  const origin=this.authorityTick<=event.serverTick&&ahead>0&&ahead<=4.5?this.renderedTick:null;
+  return {family,life,id,dx:length?dx/length:0,dy:length?dy/length:0,born:now,tick:event.serverTick,origin,
    kind:d.actionKind||g?.kind,seq:d.actionSeq||g?.seq,level:clamp(Math.round(d.impactLevel||1),1,4),
    wave:{shift:0,squash:0,turn:0},signature:signature??signatureProfile(actor.abilityId,d.actionKind||g?.kind||'attack'),castId:g?.castId||d.id||'',lifeOfSource:g?.lifeSeq};
  }
  impactLevel(fx,now,renderTick,windowMs=45){
-  const s=this.hurts.get(fx.targetId),age=(renderTick-fx.tick)*1000/60;
-  return s?.impact&&s.eventId&&s.eventId===fx.id&&s.tick===fx.tick&&s.life===fx.geometry?.targetLife&&
-   s.lifeOfSource===fx.geometry.lifeSeq&&s.sourceId===fx.sourceId&&age>=0&&age<windowMs&&now-s.born<=200?s.impact:0;
+  const s=this.hurts.get(fx.targetId);
+  if(!s?.impact||!s.eventId||s.eventId!==fx.id||s.tick!==fx.tick||s.life!==fx.geometry?.targetLife||
+     s.lifeOfSource!==fx.geometry.lifeSeq||s.sourceId!==fx.sourceId)return 0;
+  const age=s.origin==null?(renderTick-fx.tick)*1000/60:Math.max(now-s.born,(renderTick-s.origin)*1000/60);
+  return renderTick>=fx.tick&&age<windowMs&&now-s.born<=200?s.impact:0;
  }
  accept(event,actors,now){
   const d=event.data;if(!d||d.preview||event.preview||!Number.isFinite(event.serverTick))return;
@@ -198,7 +210,8 @@ export class AttackPoses{
  }
  update(map,actor,zoom,tick,now){
   const s=map.get(actor.id);if(!s)return null;
-  const profile=poses[s.family],ms=s.family==='hit'?hitDuration[s.level]:profile[0],age=(tick-s.tick)*1000/60;
+  const profile=poses[s.family],ms=s.family==='hit'?hitDuration[s.level]:profile[0];
+  const age=s.origin!=null&&(s.smear||s.holdMs)?Math.max(now-s.born,(tick-s.origin)*1000/60):(tick-s.tick)*1000/60;
   // Events validate against the newest authority snapshot, while this actor
   // can still belong to the previous life in the interpolation buffer. That
   // older draw must neither display nor retire the accepted new-life event.
@@ -208,7 +221,7 @@ export class AttackPoses{
   if(!actor.alive||actor.lifeSeq!==s.life||(s.shownAt==null?(now-s.born>500||age>750):now-s.shownAt>=ms)){
    map.delete(actor.id);return null;
   }
-  if(age<0)return null;
+  if(tick<s.tick)return null;
   if(s.shownAt==null){
    // Interpolation intentionally buffers events. Don't replay a short accent
    // if the first draw has already missed it, even when base motion is fresh.

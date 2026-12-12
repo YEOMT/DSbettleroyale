@@ -40,6 +40,6 @@ export function impactFrameMs(id,level){
 }
 
 export function impactFrameActive(fx,now,tick){
- const elapsed=(tick-fx.tick)/.06;
+ const elapsed=fx.impactOrigin==null?(tick-fx.tick)/.06:Math.max(now-fx.receivedAt,(tick-fx.impactOrigin)/.06);
  return elapsed>=0&&elapsed<fx.impactFrameMs&&now>=fx.firstVisibleAt&&now-fx.firstVisibleAt<fx.impactFrameMs;
 }

@@ -5,12 +5,15 @@ export const FLASH_MS=90;
 export function markHealthHit(r,f,now,level,renderTick){
  const hp=r.hpTrails?.get(f.targetId),g=f.geometry;
  if(!hp||hp.life!==g?.targetLife||!g?.confirmed||g.periodic||f.preview||f.kind!=='hit'||!(f.amount>0)||!(level>=3)||r.session?.reducedMotion)return;
- const age=Math.max(0,now-(f.firstVisibleAt??now),(renderTick-f.tick)/.06);
+ const age=Math.max(0,now-(f.firstVisibleAt??now),(renderTick-(f.impactOrigin??f.tick))/.06,
+   f.impactOrigin==null?0:now-f.receivedAt);
  if(!(age<FLASH_MS))return;
  const tick=g.hostFrame??f.tick;
- if(tick<=hp.tick){
-  if(hp.lossAfter<tick&&tick<=hp.lossTick&&now-hp.lossAt<FLASH_MS)flash(hp,now,level,f.amount,now+FLASH_MS-age);
- }else{
+ // A held release can run between steps, at the tick of the last pre-hit
+ // snapshot. Allow the next actual loss, never an unchanged later snapshot.
+ if(hp.lossAfter<=tick&&tick<=hp.lossTick&&now-hp.lossAt<FLASH_MS){
+  flash(hp,now,level,f.amount,now+FLASH_MS-age);
+ }else if(tick>=hp.tick){
   const merge=hp.pendingUntil>now;
   hp.pendingTick=tick;
   hp.pendingAmount=(merge?hp.pendingAmount:0)+f.amount;
@@ -52,7 +55,7 @@ function track(r,a,now){
  }else if(before<a.hp||r.session?.reducedMotion){
   hp.lossTick=hp.pendingUntil=hp.flashUntil=0;
  }
- if(hp.pendingTick<=tick)hp.pendingUntil=0;
+ if(hp.pendingTick<tick||before>a.hp)hp.pendingUntil=0;
  if(!r.teacher){
   if(now>hp.hold)hp.value+=(a.hp-hp.value)*(1-Math.exp(-(now-hp.at)/430));
   hp.value=Math.max(a.hp,hp.value);
