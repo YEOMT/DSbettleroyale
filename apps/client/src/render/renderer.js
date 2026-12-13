@@ -63,7 +63,7 @@ export class Renderer{
    layer=new Graphics();this.sprites.set(key,layer);
    this.world.addChildAt(layer,this.world.getChildIndex(this.g)+1);
   }
-  layer.visible=true;layer.position.set(a.x,a.y);
+  layer.drawStamp=this.drawStamp;layer.visible=true;layer.position.set(a.x,a.y);
   const old=layer.rimStyle;
   if(old&&old.rad===rad&&old.z===z&&old.color===color&&old.own===own&&old.detail===detail&&old.team===a.team&&old.alpha===alpha)return null;
   layer.rimStyle={rad,z,color,own,detail,team:a.team,alpha};
@@ -80,7 +80,7 @@ export class Renderer{
   if(squash||smear){const nx=axis?.axisX||0,ny=axis?.axisY??1,parallel=smear?1-(smear-1)*.38:1-squash,side=smear||1+squash*.55;a=parallel*nx*nx+side*ny*ny;b=(parallel-side)*nx*ny;d=parallel*ny*ny+side*nx*nx;}
   if(this.pixi){
    const texture=this.texture(source);let sprite=this.sprites.get(key);if(!sprite){sprite=(key.startsWith('shot-')||key.startsWith('rw-'))?this.transientSprites?.take(texture)||new Sprite(texture):new Sprite(texture);sprite.anchor.set(.5);this.sprites.set(key,sprite);this.world.addChild(sprite);}
-   sprite.texture=texture;sprite.visible=true;sprite.position.set(x,y);
+   sprite.texture=texture;sprite.drawStamp=this.drawStamp;sprite.visible=true;sprite.position.set(x,y);
    sprite.width=r*2*(b?Math.hypot(a,b):a);sprite.height=r*2*(b?Math.hypot(b,d):d);
    if(b)sprite.skew.set(Math.atan2(b,d),Math.atan2(b,a));else sprite.skew.set(0,0);
    sprite.rotation=rotation;sprite.alpha=alpha;
@@ -138,8 +138,8 @@ export class Renderer{
   // Camera zoom changes the displayed size continuously. Reuse the glyph
   // raster within 2%; position and exact displayed font size still update now.
   const ratio=size/label.style.fontSize;if(!stableSize||ratio<.98||ratio>1.02){if(label.style.fontSize!==size)label.style.fontSize=size;}label.scale.set(size/label.style.fontSize);
-  if(label.style.fill!==color)label.style.fill=color;label.visible=true;label.position.set(x,y);}else{const c=this.ctx;c.font=`bold ${size}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#06101e';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}}
- level(a,x,y,zoom,now){let track=this.tracks.get(a.id);if(!track){track={};this.tracks.set(a.id,track);}if(!this.pixi){this.paint.brLevelCanvasDraw(this.ctx,track,a.level,a.lifeSeq,x,y,zoom,this.teacher);return;}const pose=this.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),source=this.paint.brLevelCanvas(a.level);if(!pose||!source)return;const key='level-'+a.id,texture=this.texture(source);let s=this.sprites.get(key);if(!s){s=new Sprite(texture);s.anchor.set(.5);this.sprites.set(key,s);this.world.addChild(s);}s.texture=texture;s.position.set(x,y);const k=(this.teacher?.8:1)*pose.scale/zoom;s.width=source._levelW*k;s.height=source._levelH*k;s.alpha=pose.alpha;s.visible=true;}
+  if(label.style.fill!==color)label.style.fill=color;label.drawStamp=this.drawStamp;label.visible=true;label.position.set(x,y);}else{const c=this.ctx;c.font=`bold ${size}px sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#06101e';c.strokeText(text,x,y);c.fillStyle=color;c.fillText(text,x,y);}}
+ level(a,x,y,zoom,now){let track=this.tracks.get(a.id);if(!track){track={};this.tracks.set(a.id,track);}if(!this.pixi){this.paint.brLevelCanvasDraw(this.ctx,track,a.level,a.lifeSeq,x,y,zoom,this.teacher);return;}const pose=this.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),source=this.paint.brLevelCanvas(a.level);if(!pose||!source)return;const key='level-'+a.id,texture=this.texture(source);let s=this.sprites.get(key);if(!s){s=new Sprite(texture);s.anchor.set(.5);this.sprites.set(key,s);this.world.addChild(s);}s.texture=texture;s.position.set(x,y);const k=(this.teacher?.8:1)*pose.scale/zoom;s.width=source._levelW*k;s.height=source._levelH*k;s.alpha=pose.alpha;s.drawStamp=this.drawStamp;s.visible=true;}
  combatTurn(event){requestCombatTurn(this,event);}
  frame(now){
   this.raf=null;if(!this.enabled)return;
@@ -194,7 +194,10 @@ export class Renderer{
   if(this.teacher&&!view.capture&&pose.lod!=='performance'&&!this.session.reducedMotion){const e=view.hostEffects||{};this.cam.x-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.x||0);this.cam.y-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.y||0);}
   const aiming=this.controls?.gestures.size||this.controls?.mousePoint||this.controls?.legendary?.drag?.cursor;
   const shake=this.session.studentShake,ratio=shake&&!aiming&&!this.session.reducedMotion?Math.max(0,(shake.until-now)/shake.duration):0;if(ratio){this.cam.x-=Math.sin(now*.17+shake.seed)*shake.strength*ratio/zoom;this.cam.y-=Math.sin(now*.23+shake.seed*1.7)*shake.strength*.55*ratio/zoom;}
-  let p;if(this.pixi){this.danger.clear();this.g.clear();this.fg.clear();for(const s of this.sprites.values())s.visible=false;for(const s of this.labels.values())s.visible=false;this.world.position.set(pose.screenX-this.cam.x*zoom,pose.screenY-this.cam.y*zoom);this.world.scale.set(zoom);p=this.paint.brCombatPainter(this.g,true);}
+  // Changing Pixi visibility invalidates its entire instruction set. Stamp
+  // submitted objects and hide only the ones missing from this frame.
+  this.drawStamp=(this.drawStamp||0)+1;
+  let p;if(this.pixi){this.danger.clear();this.g.clear();this.fg.clear();this.world.position.set(pose.screenX-this.cam.x*zoom,pose.screenY-this.cam.y*zoom);this.world.scale.set(zoom);p=this.paint.brCombatPainter(this.g,true);}
   else{const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle=this.teacher?'#101a30':'#07101d';c.fillRect(0,0,w,h);c.translate(pose.screenX,pose.screenY);c.scale(zoom,zoom);c.translate(-this.cam.x,-this.cam.y);p=this.paint.brCombatPainter(c,false);}
   if(this.pixi){this.app.renderer.background.color=this.teacher?'#101a30':'#07101d';if(map.boundary){this.worldMask??=new Graphics();if(!this.worldMask.parent)this.world.addChild(this.worldMask);const b=map.boundary;if(this.maskBoundary!==b){this.worldMask.clear().rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY).fill(0xffffff);this.maskBoundary=b;}this.world.mask=this.worldMask;}else this.world.mask=null;}else{this.ctx.save();if(map.boundary){const b=map.boundary;this.ctx.beginPath();this.ctx.rect(b.minX,b.minY,b.maxX-b.minX,b.maxY-b.minY);this.ctx.clip();}else if(!this.teacher){this.ctx.beginPath();this.ctx.arc(0,0,map.worldRadius,0,Math.PI*2);this.ctx.clip();}}
   const foreground=this.pixi?this.paint.brCombatPainter(this.fg,true):p;
@@ -280,7 +283,7 @@ export class Renderer{
   }
   if(this.pixi&&self?.alive){
    const label=this.sprites.get('level-'+self.id);
-   if(label?.visible&&this.world.getChildIndex(label)<this.world.children.length-2)this.world.setChildIndex(label,this.world.children.length-1);
+   if(label?.drawStamp===this.drawStamp&&this.world.getChildIndex(label)<this.world.children.length-2)this.world.setChildIndex(label,this.world.children.length-1);
   }
   drawLegends(this,foreground,view,zoom);
   let accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
@@ -310,13 +313,18 @@ export class Renderer{
   }
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);
   if(this.pixi){for(const [key,s]of this.sprites){
+   if(s.drawStamp!==this.drawStamp)s.visible=false;
    const prefix=['actor-','name-','level-','glow-','host-info-name-'].find(p=>key.startsWith(p));
    const label=prefix==='name-'||prefix==='host-info-name-'||prefix==='level-';
    if(prefix&&!(label?this.actorLayouts:ids).has(key.slice(prefix.length))||!s.visible&&(key.startsWith('rim-')||key==='combat-supply'||key.startsWith('legendary-')||key.startsWith('glove-')||key.startsWith('sand-')||key.startsWith('supply-buff-'))){
     s.destroy();this.sprites.delete(key);
    }
   }
-   for(const [key,l]of this.labels)if(key.startsWith('host-name-')&&!ids.has(key.slice(10))){l.destroy();this.labels.delete(key);}}
+   for(const [key,l]of this.labels){
+    if(l.drawStamp!==this.drawStamp)l.visible=false;
+    if(key.startsWith('host-name-')&&!ids.has(key.slice(10))){l.destroy();this.labels.delete(key);}
+   }
+  }
   for(const [id,entry]of this.hostInfoSources||[])if(!this.actorLayouts.has(id)){const t=this.textures.get(entry.source);if(t){t.destroy(true);this.textures.delete(entry.source);}this.hostInfoSources.delete(id);}
   releaseLegendaryArt(this,view);
   pruneHealthTrails(this,now);
