@@ -1,5 +1,5 @@
 import {effectTick} from './effect-status.js';
-import {effectLife} from './effect-life.js';
+import {effectLife,firstContactFrame} from './effect-life.js';
 import {shotKey,previewShots,previewCue,terminalPoints} from './previews.js';
 import {createMovementKernel,predictMovement} from '../../../../packages/engine/src/movement/prediction.js';
 import {sampleFlight} from './flight.js';
@@ -140,7 +140,13 @@ export class Timeline{
       const fraction=(e.tick-e.waitingTick)/(this.renderTick-e.waitingTick);
       visibleAt=e.waitingAt+(now-e.waitingAt)*fraction;
      }
-     if(visibleAt>freshUntil||Math.max(this.renderTick,last.state.serverTick)-e.tick>45||now-visibleAt>=effectLife(e))return false;
+     if(visibleAt>freshUntil||Math.max(this.renderTick,last.state.serverTick)-e.tick>45)return false;
+     if(now-visibleAt>=effectLife(e)){
+      if(e.waitingAt==null||!firstContactFrame(e,now-e.receivedAt,frameActors,indexes(this,last).actors))return false;
+      // This paint only. Keep the expired wall origin so it cannot restart.
+      e.firstVisibleAt=visibleAt;e.displayTick=this.renderTick-2;
+      return true;
+     }
      e.firstVisibleAt=visibleAt;e.displayTick=Math.max(e.tick,this.renderTick-Math.max(2,(now-visibleAt)*.06));
     }
    }

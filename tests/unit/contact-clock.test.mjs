@@ -40,3 +40,16 @@ for(const displayMs of [170,210])for(const age of [239,240,241,242,256,257]){
   if(age>240)assert.equal(frame(t,3,127,122.68,age+16).effects.length,0);
  });
 }
+test('first contact rescue needs both visible lives and expires even on repeated draws',()=>{
+ for(const change of ['none','source','target','hidden','match','periodic','unbuffered']){
+  const t=new Timeline(),geometry={...hit.data.geometry,periodic:change==='periodic'};
+  t.event({...hit,serverTick:108,data:{...hit.data,geometry}},0);
+  if(change!=='unbuffered')frame(t,1,111,106.884,7);
+  if(change==='match')t.reset();
+  const actors=(change==='hidden'?['a']:['a','b']).map((id,i)=>({id,alive:true,x:0,y:0,
+   lifeSeq:change===(i?'target':'source')?3:2}));
+  t.accept({snapshotSeq:2,serverTick:126,actors,shots:[]},239);
+  assert.equal(t.frame(242).effects.length,Number(change==='none'),change);
+  assert.equal(t.frame(242).effects.length,0);
+ }
+});
