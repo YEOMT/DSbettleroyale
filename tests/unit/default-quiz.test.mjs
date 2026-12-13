@@ -130,8 +130,11 @@ test('teacher bank writes are scoped to room, epoch, match and acknowledged sele
  const fresh=bank.value;assert.equal(fresh.split('\n').length,50);
  const custom='ocean|바다|숲|들판|호수';
  bank.value=custom;bank.oninput();lobby.sync(ui.room,true);assert.equal(bank.value,custom);
+ get('br-quiz-file-status').textContent='이전 선택 · 저장 완료';
  lobby.submit('start');lobby.submit('start');assert.equal(sent.length,1);
  sent[0].reject(Error('INVALID_QUIZ'));assert.equal(await ui.done,'INVALID_QUIZ');assert.equal(bank.value,custom);
+ assert.match(get('br-quiz-file-status').textContent,/저장 확인 실패/);
+ assert.doesNotMatch(get('br-quiz-file-status').textContent,/저장 완료/);
  assert.equal(sent.length,1);lobby.submit('default');const old=ui.done;
  ui.net.restoring=true;lobby.disconnected();scope.connectionEpoch++;lobby.sync(ui.room,false);ui.net.restoring=false;
  assert.equal(bank.value,'');lobby.submit('start');assert.ok(!Object.hasOwn(sent[2].payload,'quizText'));

@@ -127,7 +127,12 @@ export class QuizLobby {
     if(start)await ui.net.command('START_QUIZ');
    }catch(err){
     if(!current())return;
-    if(op.writing||file)status.textContent='저장 확인 실패 · '+old;
+    if(op.writing||file){
+     status.className='br-file-status error';
+     status.textContent=err.message.includes('QUIZ_TEXT_TOO_LONG')
+      ?'저장 확인 실패 · 각 칸을 1,000자 이내로 작성하세요. 기존 단어장을 유지합니다.'
+      :'저장 확인 실패 · 연결과 문제 형식을 확인하세요.';
+    }
     if(op.writing&&err.message.includes('응답을 확인')){
      this.unknown=true;
      ui.net.ws?.close(4007,'REFRESH_QUIZ');

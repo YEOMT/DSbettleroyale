@@ -8,6 +8,7 @@
 - 최종 소프트웨어 GPU 20쌍 판정 일치. Canvas low 5/5, Pixi 20인 balanced 2/5, 30인 balanced 1/5, high 3/5로 성능 PARTIAL이다. 실물 교실·분리 GPU·운영 시험 NOT_RUN. 병합과 배포를 보류한다.
 - [Draft PR #38](https://github.com/YEOMT/DSbettleroyale/pull/38). 첫 빌드의 클라이언트와 서버 /version 일치 PASS. 이전 버전 비교 3건이 새 단어장의 해시 차이로 중단됐다. 두 해시와 문항 외 데이터 일치를 독립 검증하도록 수정한 뒤 단위 5건과 최초 산출물 3건의 해시 검사를 통과했다.
 - [첫 제출 필수 CI](https://github.com/YEOMT/DSbettleroyale/actions/runs/49087383116)에서 Quick 785건, 빌드, 전투 9개, Targeted, isolated-release와 required-checks PASS. 캐릭터 샤드와 roster10은 범위 밖 SKIPPED. 제출 후 수정은 과거 버전 비교 도구·단위 검사·기록에 한정했다.
+- 빌드된 화면의 추가 검사에서 긴 문항 저장 실패 뒤 앞선 성공 메시지가 남아 UI를 한 차례 더 수정했다. 단어장 회귀 6/7→7/7. 기존 전투 수치와 렌더러는 유지했으며 새 제출 SHA의 전체 비교는 PR에 구분한다.
 
 ## v36.3.1 전설 보급 안정화 · 2026-12-13
 

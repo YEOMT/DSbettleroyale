@@ -38,6 +38,11 @@ try{
  await host.waitForFunction(()=>auditApp.ui.room.config.mapIndex===4);
  log.before=await read();log.config=structuredClone(room.config);
  await host.screenshot({path:dir+'/before.png',fullPage:true});
+ await sendFile('x'.repeat(1001)+'|가|나|다|라');
+ await host.waitForFunction(()=>document.querySelector('#br-quiz-file-status').textContent.includes('저장 확인 실패'));
+ log.rejected=await host.textContent('#br-quiz-file-status');
+ assert.doesNotMatch(log.rejected,/저장 완료/);
+ assert.equal(room.quizBank[0][0],'ocean');assert.ok(!room.countdown);
  await sendFile('bad row');
  await host.waitForFunction(()=>document.querySelector('#br-quiz-file-status').textContent.includes('저장하지'));
  assert.equal(room.quizBank[0][0],'ocean');

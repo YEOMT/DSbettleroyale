@@ -1,0 +1,100 @@
+{
+  "initial": {
+    "mode": "solo",
+    "team-count": "2",
+    "map": "random",
+    "quiz-seconds": "60",
+    "draw-rule": "normal",
+    "graphics-preset": "balanced",
+    "match-seconds": "360",
+    "question-bank": 50,
+    "quiz-file-status": "기본 퀴즈 50문제 · 중2~고1 수준 영단어의 뜻을 고르세요.",
+    "start-quiz": "60초 퀴즈 시작"
+  },
+  "before": {
+    "mode": "team-elim",
+    "team-count": "3",
+    "map": "4",
+    "quiz-seconds": "90",
+    "draw-rule": "f-only",
+    "graphics-preset": "low",
+    "match-seconds": "300",
+    "question-bank": 1,
+    "quiz-file-status": "words.txt · 1문제 유효 · 0줄 형식 오류로 제외 · 저장 완료",
+    "start-quiz": "90초 퀴즈 시작"
+  },
+  "config": {
+    "mode": "team-elim",
+    "drawRule": "f-only",
+    "teamCount": 3,
+    "matchSeconds": 300,
+    "quizSeconds": 90,
+    "rerollEvery": 3,
+    "mapIndex": 4,
+    "graphicsPreset": "low"
+  },
+  "rejected": "저장 확인 실패 · 각 칸을 1,000자 이내로 작성하세요. 기존 단어장을 유지합니다.",
+  "after": {
+    "mode": "team-elim",
+    "team-count": "3",
+    "map": "4",
+    "quiz-seconds": "90",
+    "draw-rule": "f-only",
+    "graphics-preset": "low",
+    "match-seconds": "300",
+    "question-bank": 0,
+    "quiz-file-status": "이 방에 저장된 퀴즈를 사용합니다.",
+    "start-quiz": "90초 퀴즈 시작"
+  },
+  "serverBank": "ocean",
+  "sent": [
+    [
+      "CONFIGURE",
+      [
+        "drawRule",
+        "mapIndex",
+        "mode",
+        "teamCount",
+        "matchSeconds",
+        "quizSeconds",
+        "graphicsPreset"
+      ]
+    ],
+    [
+      "START_QUIZ",
+      []
+    ]
+  ],
+  "started": {
+    "mode": "team-elim",
+    "drawRule": "f-only",
+    "teamCount": 3,
+    "matchSeconds": 300,
+    "quizSeconds": 90,
+    "rerollEvery": 3,
+    "mapIndex": 4,
+    "graphicsPreset": "low"
+  },
+  "students": [
+    "ocean",
+    "ocean"
+  ],
+  "defaultPrompts": [
+    "evidence",
+    "accurate"
+  ],
+  "draft": [
+    1,
+    1
+  ],
+  "respawn": [
+    "accurate",
+    "different",
+    "distinguish"
+  ],
+  "solo": [
+    1,
+    2
+  ],
+  "status": "PASS"
+}
