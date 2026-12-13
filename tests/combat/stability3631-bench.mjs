@@ -165,7 +165,9 @@ try{
   assert.equal(row.stepCpu.length,stages[key][1]-stages[key][0]);
   assert.ok(row.snapshotCpu.length&&row.bytes);
  }
- await Promise.all(pages.map(async(p,i)=>{
+ // A failed sampling window in one view must not abort collection in the
+ // other. Keep both traces and still fail the arm for either rejection.
+ const checks=await Promise.allSettled(pages.map(async(p,i)=>{
   const role=i?'student':'host';
   await p.waitForFunction(()=>frames3631.at(-1)?.tick>=790);
   const data=raw[role]=await p.evaluate(()=>{
@@ -188,6 +190,7 @@ try{
    if(key==='overlap')assert.ok(b.visible>0);
   }
  }));
+ for(const check of checks)if(check.status==='rejected')throw check.reason;
  assert.equal(report.overloads,0);assert.equal(report.reconnects,0);assert.deepEqual(h.errors,[]);report.status='PASS';
 }catch(e){report.error=e.stack;throw e;}
 finally{

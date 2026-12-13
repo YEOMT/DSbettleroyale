@@ -5,16 +5,26 @@ import {LEGENDARY} from '../../../../packages/content/src/legendary-config.js';
 // CSS pixel bounds only. Reuse the bucket arrays and rects, never retain actor
 // objects in the index. The camera translation is common to all world boxes.
 class LabelGrid {
- cells=new Map(); bins=[]; boxes=[];
- begin(){this.cells.clear();this.used=this.count=0;}
+ // Bounded hash table. Cells 4096 CSS px apart can share a bucket.
+ // The exact rectangle test below still decides every intersection.
+ cells=new Array(4096); bins=[]; boxes=[]; labels=[]; used=0; next=0;
+ begin(){
+  for(let k=0;k<this.used;k++)this.cells[this.bins[k].key]=undefined;
+  this.used=this.count=0;
+  // Don't keep labels, badges or borrowed canvas sources from a previous life.
+  for(let k=0;k<this.next;k++){
+   const row=this.labels[k];row.nameSource=row.badge=row.hasteX=undefined;
+  }
+  this.next=0;
+ }
  reserve(x,y,w,h){
   const box=this.boxes[this.count]??={};this.count++;
   box.l=x-w/2;box.t=y-h/2;box.r=x+w/2;box.b=y+h/2;
   for(let j=Math.floor(box.t/64);j<=Math.floor(box.b/64);j++)
    for(let i=Math.floor(box.l/64);i<=Math.floor(box.r/64);i++){
-    const key=j*65536+i;
-    let bin=this.cells.get(key);
-    if(!bin){bin=this.bins[this.used]??=[];this.used++;bin.length=0;this.cells.set(key,bin);}
+    const key=((j&63)<<6)|(i&63);
+    let bin=this.cells[key];
+    if(!bin){bin=this.bins[this.used]??=[];this.used++;bin.length=0;bin.key=key;this.cells[key]=bin;}
     bin.push(box);
    }
  }
@@ -22,18 +32,22 @@ class LabelGrid {
   const l=x-w/2-1,r=x+w/2+1,t=y-h/2-1,b=y+h/2+1;
   for(let j=Math.floor(t/64);j<=Math.floor(b/64);j++)
    for(let i=Math.floor(l/64);i<=Math.floor(r/64);i++){
-    const bin=this.cells.get(j*65536+i);
+    const bin=this.cells[((j&63)<<6)|(i&63)];
     if(bin)for(const q of bin)if(l<q.r&&r>q.l&&t<q.b&&b>q.t)return true;
    }
   return false;
  }
 }
 
-function studentInfo(a,z){
+function studentInfo(a,z,grid){
  const w=Math.max(a.radius*1.65,64/z);
- return {hp:{x:a.x-w/2,y:a.y+a.radius+15/z,w,h:8/z},
-  level:{x:a.x,y:a.y-a.radius-(a.stunned||a.rw?.capture?70:55)/z,w:64/z,h:26/z},
-  name:{x:a.x,y:a.y-a.radius-23/z,h:28/z}};
+ const l=grid.labels[grid.next++]??={hp:{},level:{},name:{}};
+ const h=l.hp,f=l.level,b=l.name;
+ h.x=a.x-w/2;h.y=a.y+a.radius+15/z;h.w=w;h.h=8/z;
+ f.x=b.x=a.x;f.y=a.y-a.radius-(a.stunned||a.rw?.capture?70:55)/z;
+ f.w=64/z;f.h=26/z;
+ b.y=a.y-a.radius-23/z;b.w=undefined;b.h=28/z;
+ return l;
 }
 
 function avoidGuide(guide,self,x,y,half,z){
@@ -91,7 +105,7 @@ export function prepareActorLayout(r,view,self,pose,now,width,height){
   const priority=a===self||a===centre||a.id===focus?.first||a.id===focus?.second;
   if(pass!==(priority?0:a.legendary?1:2))continue;
   const rad=r.teacher?hostDisplayRadius(a.radius,z,width,height):a.radius;
-  const l=r.teacher?measureHostInfo(r,a,rad,z,now):studentInfo(a,z);
+  const l=r.teacher?measureHostInfo(r,a,rad,z,now):studentInfo(a,z,grid);
   rows.set(a.id,l);l.radius=rad;l.priority=priority;
   const hp=l.hp,x=a.x*z,y=(hp.y+hp.h*.5)*z;
   l.hpVisible=true;

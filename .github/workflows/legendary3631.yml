@@ -22,8 +22,9 @@ jobs:
     env:
       QUALITY: ${{ matrix.quality }}
       BASE_SHA: 3144fc1ce74f3cb8ed4c5d8b586ee2c1bcb941c0
-      PLAYWRIGHT_CHANNEL: chromium
-      BROWSER_SOFTWARE_GL: '1'
+      # Use the combat harness's default Playwright Chromium headless shell.
+      # Do not force Canvas/compositing through ANGLE on a CPU runner.
+      # Both arms still assert the requested renderer and matching GL device.
     steps:
       - uses: actions/checkout@v4
         with:

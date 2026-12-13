@@ -46,6 +46,26 @@ for(const n of [6,20,30])for(const [width,height,z] of [[680,480,.45],[1024,700,
  });
 }
 
+test('v36.3.1 a reused slot never borrows the previous life or another bucket occupant',()=>{
+ const {r,view,self,place}=scene(2,1,1024,700);
+ self.supply='haste';self.supplyEnd=180;
+ view.actors=[self];place();
+ const row=r.actorLayouts.get(self.id);
+ assert.ok(row.nameSource&&row.badge&&row.hasteX);
+ const other={id:'replacement',name:'next',alive:true,lifeSeq:2,x:4096,y:0,radius:22};
+ view.actors=[other];place();
+ assert.equal(r.actorLayouts.has(self.id),false);
+ assert.equal(r.actorLayouts.get(other.id),row);
+ assert.equal(row.nameSource,undefined);assert.equal(row.badge,undefined);assert.equal(row.hasteX,undefined);
+ assert.equal(row.nameVisible,false);
+ view.actors=[self,other];place();
+ assert.equal(r.actorLayouts.get(self.id).nameVisible,true);
+ assert.equal(r.actorLayouts.get(other.id).hpVisible,true);
+ view.actors=[];place();
+ assert.ok(r.labelGrid.labels.every(l=>!l.nameSource&&!l.badge&&!l.hasteX));
+ assert.equal(r.actorLayouts.size,0);
+});
+
 test('v36.3.1 aim segment blocks secondary names and expired art releases once over four waves',()=>{
  const {r,view,self,place}=scene(2,1,1024,700);
  view.actors[0].x=230;view.actors[0].y=68;place();
