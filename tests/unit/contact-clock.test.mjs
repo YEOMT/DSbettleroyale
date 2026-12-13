@@ -28,3 +28,15 @@ test('missing, stale, other-life and periodic contacts cannot acquire another di
   assert.equal(frame(t,2,tick,tick-4.5,now,type==='different life'?3:2).effects.length,0,type);
  }
 });
+
+// One fresh frame waited just before contact. The next eligible frame crosses
+// the 240ms first-paint cutoff with a presentation age greater than displayMs.
+for(const displayMs of [170,210])for(const age of [239,240,241,242,256,257]){
+ test('contact at tick 108, display '+displayMs+'ms, second draw '+age+'ms',()=>{
+  const t=new Timeline(),e={...hit,serverTick:108,data:{...hit.data,geometry:{...hit.data.geometry,displayMs}}};
+  t.event(e,0);assert.equal(frame(t,1,111,106.884,7).effects.length,0);
+  const first=frame(t,2,126,121.68,age).effects;
+  assert.equal(first.length,age<=256?1:0);
+  if(age>240)assert.equal(frame(t,3,127,122.68,age+16).effects.length,0);
+ });
+}
