@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {auditHarness,delay} from '../fidelity-v33-2/harness.mjs';
+import {auditHarness} from '../fidelity-v33-2/harness.mjs';
 import {manifest} from '../../packages/content/src/manifest.js';
 const dir='artifacts/classroom3632';
 fs.mkdirSync(dir,{recursive:true});
@@ -8,7 +8,7 @@ const h=await auditHarness({players:1}),{host,room,student}=h;
 const file='ocean|바다|숲|들판|호수';
 const read=()=>host.evaluate(()=>Object.fromEntries(['mode','team-count','map','quiz-seconds','draw-rule','graphics-preset','match-seconds','question-bank','quiz-file-status','start-quiz'].map(k=>{
  const el=document.getElementById('br-'+k);
- return [k,k==='question-bank'?el.value.split('\n').length:el.value||el.textContent];
+ return [k,k==='question-bank'?(el.value?el.value.split('\n').length:0):el.value||el.textContent];
 })));
 async function restored(p){
  await p.reload();await p.waitForFunction(async()=>{window.auditApp=await import('/src/main.js');return auditApp.ui.room&& !auditApp.net.restoring;});
@@ -44,6 +44,11 @@ try{
  await restored(host);
  log.after=await read();log.serverBank=room.quizBank[0][0];
  await host.screenshot({path:dir+'/restored.png',fullPage:true});
+ assert.equal(log.after['question-bank'],0);
+ for(const k of ['mode','team-count','map','quiz-seconds','draw-rule','graphics-preset','match-seconds'])
+  assert.equal(log.after[k],log.before[k],k);
+ await host.locator('#br-quiz-file-status').scrollIntoViewIfNeeded();
+ await host.screenshot({path:dir+'/bank.png'});
  await host.evaluate(()=>{let n=auditApp.net,c=n.command.bind(n);window.sent=[];n.command=(t,p)=>{sent.push([t,Object.keys(p||{})]);return c(t,p);};});
  await host.click('#br-start-quiz');await host.waitForFunction(()=>!!auditApp.ui.room.countdown);
  const {endsAt,startsAt}=room.countdown;assert.equal(endsAt-startsAt,5000);
@@ -122,6 +127,9 @@ try{
  }
  await student.click('#br-tk-keep');await student.locator('#br-tk-quiz').waitFor({state:'hidden'});assert.ok(a.alive);
  await rematch();await host.screenshot({path:dir+'/rematch.png'});
+ await host.selectOption('#br-mode','solo');
+ await host.selectOption('#br-quiz-seconds','45');
+ assert.equal(await host.textContent('#br-start-quiz'),'45초 퀴즈 시작');
  const editor=host.locator('#br-question-bank');
  await host.locator('details:has(#br-question-bank) summary').click();await editor.fill('형식 오류');
  await host.click('#br-start-quiz');assert.ok(!room.countdown);
@@ -132,5 +140,17 @@ try{
  assert.match(await editor.inputValue(),/^둘 더하기/);
  await host.click('#br-start-quiz');await student.locator('#br-quiz').waitFor();
  assert.equal(await student.textContent('#br-quiz-word'),'둘 더하기 둘');
+ for(let i=1;i<=9;i++){
+  await solve(student,i,'넷');
+  assert.equal(await student.textContent('#br-quiz-rerolls'),String(Math.floor(i/3)));
+ }
+ await draft();
+ assert.equal(await student.textContent('#br-reroll-count'),'3');
+ await student.screenshot({path:dir+'/solo-draft.png'});
+ await student.click('#br-reroll-btn');
+ await student.waitForFunction(()=>document.getElementById('br-reroll-count').textContent==='2');
+ await restored(student);await student.locator('#br-draft').waitFor();
+ assert.equal(await student.textContent('#br-reroll-count'),'2');
+ log.solo=[first.draft.spent,first.draft.rerolls];assert.deepEqual(log.solo,[1,2]);
  assert.deepEqual(h.errors,[]);log.status='PASS';
 }finally{console.log(JSON.stringify(log));fs.writeFileSync(dir+'/class.json',JSON.stringify(log,null,2));await h.close();}
