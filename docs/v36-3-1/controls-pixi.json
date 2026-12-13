@@ -1,0 +1,504 @@
+{
+  "renderer": "pixi",
+  "status": "PASS",
+  "scenes": [
+    {
+      "kind": "gauntlet",
+      "phase": "held",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 104.5,
+          "painted": "gauntlet",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 102.61599999964237,
+          "painted": "gauntlet",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 104.5,
+          "painted": "gauntlet",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "gauntlet",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 110.5,
+          "painted": "gauntlet-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 110.5,
+          "painted": "gauntlet-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 110.5,
+          "painted": "gauntlet-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "gauntlet",
+      "phase": null,
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 524.5,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 523.78,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 523.7559999996424,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "hourglass",
+      "phase": "held",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 536.5,
+          "painted": "hourglass",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 534.0939999985695,
+          "painted": "hourglass",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 534.1720000010729,
+          "painted": "hourglass",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "hourglass",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "hourglass",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 542.5,
+          "painted": "hourglass-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "hourglass",
+      "phase": null,
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 833.2959999996424,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 833.9080000007152,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 833.8659999996423,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "shinra",
+      "phase": "held",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 844.2759999996424,
+          "painted": "shinra",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 845.2840000003577,
+          "painted": "shinra",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 845.17,
+          "painted": "shinra",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "shinra",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 854.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 854.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 854.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "shinra",
+      "phase": "active",
+      "hidden": true,
+      "rows": [
+        {
+          "tick": 860.6859999996424,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 860.6740000003576,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 862.6479999989272,
+          "painted": null,
+          "actor": false,
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "shinra",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 872.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 872.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 872.5,
+          "painted": "shinra-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 1,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "shinra",
+      "phase": null,
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 1028.5,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1028.5,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1028.5,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "giant",
+      "phase": "held",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 1040.5,
+          "painted": "giant",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1037.3560000014304,
+          "painted": "giant",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1037.9379999989271,
+          "painted": "giant",
+          "actor": true,
+          "phase": "held",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "giant",
+      "phase": "active",
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 1043.247999998927,
+          "painted": "giant-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1043.992000001073,
+          "painted": "giant-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1043.307999998927,
+          "painted": "giant-active",
+          "actor": true,
+          "phase": "active",
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    },
+    {
+      "kind": "giant",
+      "phase": null,
+      "hidden": false,
+      "rows": [
+        {
+          "tick": 1518.9640000003576,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1519.9959999996424,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        },
+        {
+          "tick": 1518.9340000003576,
+          "painted": null,
+          "actor": true,
+          "spheres": 0,
+          "backend": "pixi",
+          "error": null
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

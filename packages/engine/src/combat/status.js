@@ -94,11 +94,13 @@ __brScope.brRecordDeathCause = function brRecordDeathCause(target,attacker,conte
             if(!__brScope.game)return;const c=context||{},cast=c.ctx||c.basicSnapshot?.ctx,e=c.entity,periodic=!!c.periodic;
             const known=attacker&&attacker!==target&&attacker.id!==999,abilityId=String(cast?.abilityId||attacker?.ability?.id||'');
             const def=__brScope.BRRework?.defs[abilityId],basic=!!c.basic||c.actionKind==='attack'||cast?.actionKind==='attack'||attacker?.activeInputCommand?.kind==='attack',skillVerified=c.actionKind==='skill'||cast?.actionKind==='skill'||cast?.actionKind==='summon'||!!attacker?._runSkillCast||attacker?.activeInputCommand?.kind==='skill';
+            const legendary=c.attackKind==='gauntlet-punch'&&cast?.gauntlet===true?'인피니티 건틀렛'
+                :c.attackKind==='shinra'&&c.actionKind==='legendary'?'신라천정':null;
             const kind=c.attackKind==='wall'?'wall':c.attackKind==='zone'?'zone':reflected?'reflection':periodic?'dot':c.explodeRadius>0?'explosion':e?.kind==='beam'?'beam':e?.kind==='hook'?'hook':e||c.projectileId?'projectile':close?'melee':c.attackKind==='environment'?'environment':known?'direct':'unknown';
             const verified=direction&&Number.isFinite(direction.x)&&Number.isFinite(direction.y)&&Math.hypot(direction.x,direction.y)>.001&&!['zone','dot','reflection','environment','unknown'].includes(kind),n=verified?Math.hypot(direction.x,direction.y):1;
             const point=c.contact&&[c.contact.x,c.contact.y].every(Number.isFinite)?c.contact:target.pos;
             const receipt={v:1,match:__brScope.brRingKey(),target:String(target.remoteId||('player-'+target.id)),life:Number(target.lifeSeq||0),id:(__brScope.game.deathReceiptSeq=(__brScope.game.deathReceiptSeq||0)+1),frame:__brScope.game.frame,kind,damage,shield,lethal:true,
-                source:known?String(attacker.remoteId||('player-'+attacker.id)):'',ability:known?abilityId:'',skill:known?(basic?'기본 공격':String(skillVerified?(def?.skill?.label||attacker.ability?.n||'공격'):'공격')).slice(0,64):'',cast:String(cast?.castId||c.attackId||'').slice(0,160),shot:String(e?.id||c.projectileId||'').slice(0,160),ordinal:Number(e?.ordinal??c.ordinal??0),
+                source:known?String(attacker.remoteId||('player-'+attacker.id)):'',ability:known?abilityId:'',skill:known?legendary??(basic?'기본 공격':String(skillVerified?(def?.skill?.label||attacker.ability?.n||'공격'):'공격')).slice(0,64):'',cast:String(cast?.castId||c.attackId||'').slice(0,160),shot:String(e?.id||c.projectileId||'').slice(0,160),ordinal:Number(e?.ordinal??c.ordinal??0),
                 x:point.x,y:point.y,dx:verified?direction.x/n:0,dy:verified?direction.y/n:0,impact:Math.max(1,Math.min(4,impact||1))};
             target.lastDeathCause=receipt; // exactly one last cause per participant, retained across lives for results
         };

@@ -1,0 +1,428 @@
+{
+  "version": "36.3.0",
+  "contentHash": "a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84",
+  "normal": [
+    {
+      "tick": 0,
+      "hp": 400,
+      "max": 400,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 59,
+      "hp": 400,
+      "max": 400,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 60,
+      "hp": 352,
+      "max": 400,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 119,
+      "hp": 352,
+      "max": 400,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 120,
+      "hp": 304,
+      "max": 400,
+      "paid": 2,
+      "alive": true
+    },
+    {
+      "tick": 180,
+      "hp": 256,
+      "max": 400,
+      "paid": 3,
+      "alive": true
+    },
+    {
+      "tick": 240,
+      "hp": 208,
+      "max": 400,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 299,
+      "hp": 208,
+      "max": 400,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 300,
+      "hp": 160,
+      "max": 400,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 479,
+      "hp": 160,
+      "max": 400,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 480,
+      "hp": 160,
+      "max": 400,
+      "paid": 5,
+      "alive": true
+    }
+  ],
+  "giant": [
+    {
+      "tick": 0,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 59,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 60,
+      "hp": 880,
+      "max": 1000,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 119,
+      "hp": 880,
+      "max": 1000,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 120,
+      "hp": 760,
+      "max": 1000,
+      "paid": 2,
+      "alive": true
+    },
+    {
+      "tick": 180,
+      "hp": 640,
+      "max": 1000,
+      "paid": 3,
+      "alive": true
+    },
+    {
+      "tick": 240,
+      "hp": 520,
+      "max": 1000,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 299,
+      "hp": 520,
+      "max": 1000,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 300,
+      "hp": 400,
+      "max": 1000,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 479,
+      "hp": 400,
+      "max": 1000,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 480,
+      "hp": 160,
+      "max": 400,
+      "paid": 5,
+      "alive": true
+    }
+  ],
+  "late": [
+    {
+      "tick": 450,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 479,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 480,
+      "hp": 400,
+      "max": 400,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 509,
+      "hp": 400,
+      "max": 400,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 510,
+      "hp": 280,
+      "max": 400,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 569,
+      "hp": 280,
+      "max": 400,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 570,
+      "hp": 160,
+      "max": 400,
+      "paid": 2,
+      "alive": true
+    },
+    {
+      "tick": 630,
+      "hp": 40,
+      "max": 400,
+      "paid": 3,
+      "alive": true
+    },
+    {
+      "tick": 690,
+      "hp": 0,
+      "max": 400,
+      "paid": 4,
+      "alive": false
+    }
+  ],
+  "reverse": [
+    {
+      "tick": 0,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 59,
+      "hp": 1000,
+      "max": 1000,
+      "paid": 0,
+      "alive": true
+    },
+    {
+      "tick": 60,
+      "hp": 952,
+      "max": 1000,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 119,
+      "hp": 952,
+      "max": 1000,
+      "paid": 1,
+      "alive": true
+    },
+    {
+      "tick": 120,
+      "hp": 904,
+      "max": 1000,
+      "paid": 2,
+      "alive": true
+    },
+    {
+      "tick": 180,
+      "hp": 856,
+      "max": 1000,
+      "paid": 3,
+      "alive": true
+    },
+    {
+      "tick": 240,
+      "hp": 808,
+      "max": 1000,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 299,
+      "hp": 808,
+      "max": 1000,
+      "paid": 4,
+      "alive": true
+    },
+    {
+      "tick": 300,
+      "hp": 760,
+      "max": 1000,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 479,
+      "hp": 760,
+      "max": 1000,
+      "paid": 5,
+      "alive": true
+    },
+    {
+      "tick": 480,
+      "hp": 304,
+      "max": 400,
+      "paid": 5,
+      "alive": true
+    }
+  ],
+  "gauntlet": {
+    "kills": 1,
+    "damage": 80,
+    "receipt": {
+      "v": 1,
+      "match": "proof:1",
+      "target": "p1",
+      "life": 0,
+      "id": 1,
+      "frame": 20,
+      "kind": "melee",
+      "damage": 80,
+      "shield": 0,
+      "lethal": true,
+      "source": "p0",
+      "ability": "emoji-157",
+      "skill": "기본 공격",
+      "cast": "gates:1:p0:0:1",
+      "shot": "",
+      "ordinal": 0,
+      "x": 300,
+      "y": 0,
+      "dx": 1,
+      "dy": 0,
+      "impact": 4
+    },
+    "players": [
+      {
+        "id": "p0",
+        "rank": 1,
+        "kills": 1,
+        "deaths": 0,
+        "damage": 80,
+        "taken": 0
+      },
+      {
+        "id": "p2",
+        "rank": 2,
+        "kills": 0,
+        "deaths": 0,
+        "damage": 0,
+        "taken": 0
+      },
+      {
+        "id": "p3",
+        "rank": 3,
+        "kills": 0,
+        "deaths": 0,
+        "damage": 0,
+        "taken": 0
+      },
+      {
+        "id": "p1",
+        "rank": 4,
+        "kills": 0,
+        "deaths": 1,
+        "damage": 0,
+        "taken": 80
+      }
+    ]
+  },
+  "shinra": {
+    "kills": 3,
+    "damage": 240,
+    "receipt": {
+      "v": 1,
+      "match": "proof:1",
+      "target": "p1",
+      "life": 0,
+      "id": 1,
+      "frame": 180,
+      "kind": "direct",
+      "damage": 80,
+      "shield": 0,
+      "lethal": true,
+      "source": "p0",
+      "ability": "emoji-157",
+      "skill": "공격",
+      "cast": "",
+      "shot": "",
+      "ordinal": 0,
+      "x": 700,
+      "y": -140.5133071114359,
+      "dx": 0,
+      "dy": -1,
+      "impact": 4
+    },
+    "players": [
+      {
+        "id": "p0",
+        "rank": 1,
+        "kills": 3,
+        "deaths": 0,
+        "damage": 240,
+        "taken": 0
+      },
+      {
+        "id": "p3",
+        "rank": 2,
+        "kills": 0,
+        "deaths": 1,
+        "damage": 0,
+        "taken": 80
+      },
+      {
+        "id": "p2",
+        "rank": 3,
+        "kills": 0,
+        "deaths": 1,
+        "damage": 0,
+        "taken": 80
+      },
+      {
+        "id": "p1",
+        "rank": 4,
+        "kills": 0,
+        "deaths": 1,
+        "damage": 0,
+        "taken": 80
+      }
+    ]
+  }
+}

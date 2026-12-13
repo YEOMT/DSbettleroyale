@@ -78,7 +78,10 @@ function drawFlash(r,p,hp,x,y,w,h,now){
 
 export function drawStudentHealth(r,p,a,zoom,now){
  const hp=track(r,a,now);
- const w=Math.max(a.radius*1.65,64/zoom),x=a.x-w/2,y=a.y+a.radius+15/zoom,h=8/zoom;
+ const info=r.actorLayouts?.get(a.id);
+ if(info?.hpVisible===false)return;
+ const bar=info?.hp;
+ const w=bar?.w??Math.max(a.radius*1.65,64/zoom),x=bar?.x??a.x-w/2,y=bar?.y??a.y+a.radius+15/zoom,h=8/zoom;
  p.rect(x,y,w,h,'#1f2937',1);
  p.rect(x,y,w*hp.value/a.maxHp,h,'#ef4444',1);
  p.rect(x,y,w*a.hp/a.maxHp,h,a.hp/a.maxHp>.35?'#34d399':'#fb4b63',1);
@@ -86,7 +89,9 @@ export function drawStudentHealth(r,p,a,zoom,now){
 }
 
 export function drawHostHealthFlash(r,p,a,bar,now){
- drawFlash(r,p,track(r,a,now),bar.x,bar.y,bar.w,bar.h,now);
+ const hp=track(r,a,now);
+ if(r.actorLayouts?.get(a.id)?.hpVisible===false)return;
+ drawFlash(r,p,hp,bar.x,bar.y,bar.w,bar.h,now);
 }
 
 export function pruneHealthTrails(r,now){

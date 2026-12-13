@@ -1,0 +1,3115 @@
+{
+ "scope": "Server stages only, includes completed server runs with failed browser sampling. Median per arm, then delta %. Times in ms. Peak RSS and heap in MiB sampled every 60 ticks.",
+ "samples": {
+  "runner-low": {
+   "pairs": [
+    [
+     "1-low-base",
+     "1-low-patch"
+    ],
+    [
+     "2-low-base",
+     "2-low-patch"
+    ],
+    [
+     "3-low-base",
+     "3-low-patch"
+    ],
+    [
+     "4-low-base",
+     "4-low-patch"
+    ],
+    [
+     "5-low-base",
+     "5-low-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.35,
+      0.354,
+      1.143
+     ],
+     "stepCpu.p99": [
+      0.388,
+      0.515,
+      32.732
+     ],
+     "snapshotCpu.p95": [
+      2.333,
+      2.171,
+      -6.944
+     ],
+     "snapshotCpu.p99": [
+      2.58,
+      2.571,
+      -0.349
+     ],
+     "pumpCpu.p95": [
+      1.797,
+      1.943,
+      8.125
+     ],
+     "sendCpu.p95": [
+      0.408,
+      0.417,
+      2.206
+     ],
+     "bytes": [
+      16862644,
+      16862770,
+      0.001
+     ],
+     "peakRSS": [
+      340.203,
+      339.145,
+      -0.311
+     ],
+     "peakHeap": [
+      90.885,
+      86.2,
+      -5.155
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      2.324,
+      2.092,
+      -9.983
+     ],
+     "stepCpu.p99": [
+      4.356,
+      4.098,
+      -5.923
+     ],
+     "snapshotCpu.p95": [
+      3.643,
+      3.281,
+      -9.937
+     ],
+     "snapshotCpu.p99": [
+      4.457,
+      4.887,
+      9.648
+     ],
+     "pumpCpu.p95": [
+      2.629,
+      2.744,
+      4.374
+     ],
+     "sendCpu.p95": [
+      0.479,
+      0.519,
+      8.351
+     ],
+     "bytes": [
+      34046642,
+      34085769,
+      0.115
+     ],
+     "peakRSS": [
+      354.352,
+      356.289,
+      0.547
+     ],
+     "peakHeap": [
+      100.949,
+      93.798,
+      -7.084
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.474,
+      0.442,
+      -6.751
+     ],
+     "stepCpu.p99": [
+      0.545,
+      0.47,
+      -13.761
+     ],
+     "snapshotCpu.p95": [
+      1.417,
+      1.376,
+      -2.893
+     ],
+     "snapshotCpu.p99": [
+      1.417,
+      1.376,
+      -2.893
+     ],
+     "pumpCpu.p95": [
+      1.766,
+      1.846,
+      4.53
+     ],
+     "sendCpu.p95": [
+      0.421,
+      0.408,
+      -3.088
+     ],
+     "bytes": [
+      11160445,
+      11160813,
+      0.003
+     ],
+     "peakRSS": [
+      357.477,
+      357.164,
+      -0.087
+     ],
+     "peakHeap": [
+      82.451,
+      75.494,
+      -8.438
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.416,
+      0.345,
+      -17.067
+     ],
+     "stepCpu.p99": [
+      0.587,
+      0.508,
+      -13.458
+     ],
+     "snapshotCpu.p95": [
+      1.611,
+      1.638,
+      1.676
+     ],
+     "snapshotCpu.p99": [
+      2.059,
+      2.207,
+      7.188
+     ],
+     "pumpCpu.p95": [
+      1.723,
+      1.798,
+      4.353
+     ],
+     "sendCpu.p95": [
+      0.396,
+      0.388,
+      -2.02
+     ],
+     "bytes": [
+      20659462,
+      20706310,
+      0.227
+     ],
+     "peakRSS": [
+      390.227,
+      376.746,
+      -3.455
+     ],
+     "peakHeap": [
+      110.16,
+      58.664,
+      -46.747
+     ]
+    }
+   }
+  },
+  "runner-balanced": {
+   "pairs": [
+    [
+     "1-balanced-base",
+     "1-balanced-patch"
+    ],
+    [
+     "2-balanced-base",
+     "2-balanced-patch"
+    ],
+    [
+     "3-balanced-base",
+     "3-balanced-patch"
+    ],
+    [
+     "4-balanced-base",
+     "4-balanced-patch"
+    ],
+    [
+     "5-balanced-base",
+     "5-balanced-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.414,
+      0.409,
+      -1.208
+     ],
+     "stepCpu.p99": [
+      0.479,
+      0.424,
+      -11.482
+     ],
+     "snapshotCpu.p95": [
+      6.547,
+      5.676,
+      -13.304
+     ],
+     "snapshotCpu.p99": [
+      7.671,
+      6.333,
+      -17.442
+     ],
+     "pumpCpu.p95": [
+      5.036,
+      3.746,
+      -25.616
+     ],
+     "sendCpu.p95": [
+      0.674,
+      0.643,
+      -4.599
+     ],
+     "bytes": [
+      16855095,
+      16862662,
+      0.045
+     ],
+     "peakRSS": [
+      340.523,
+      343.871,
+      0.983
+     ],
+     "peakHeap": [
+      83.835,
+      87.436,
+      4.296
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      3.744,
+      3.382,
+      -9.669
+     ],
+     "stepCpu.p99": [
+      7.208,
+      7.543,
+      4.648
+     ],
+     "snapshotCpu.p95": [
+      7.876,
+      6.345,
+      -19.439
+     ],
+     "snapshotCpu.p99": [
+      9.746,
+      9.331,
+      -4.258
+     ],
+     "pumpCpu.p95": [
+      6.257,
+      5.61,
+      -10.34
+     ],
+     "sendCpu.p95": [
+      1.188,
+      1.055,
+      -11.195
+     ],
+     "bytes": [
+      33978005,
+      34046655,
+      0.202
+     ],
+     "peakRSS": [
+      358.023,
+      356.871,
+      -0.322
+     ],
+     "peakHeap": [
+      96.084,
+      94.858,
+      -1.276
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.545,
+      0.576,
+      5.688
+     ],
+     "stepCpu.p99": [
+      1.8,
+      1.428,
+      -20.667
+     ],
+     "snapshotCpu.p95": [
+      4.138,
+      4.11,
+      -0.677
+     ],
+     "snapshotCpu.p99": [
+      4.138,
+      4.11,
+      -0.677
+     ],
+     "pumpCpu.p95": [
+      4.363,
+      2.807,
+      -35.664
+     ],
+     "sendCpu.p95": [
+      0.801,
+      0.586,
+      -26.841
+     ],
+     "bytes": [
+      11160630,
+      11160481,
+      -0.001
+     ],
+     "peakRSS": [
+      359.523,
+      358.371,
+      -0.321
+     ],
+     "peakHeap": [
+      72.236,
+      75.768,
+      4.889
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.415,
+      0.399,
+      -3.855
+     ],
+     "stepCpu.p99": [
+      0.46,
+      0.445,
+      -3.261
+     ],
+     "snapshotCpu.p95": [
+      4.216,
+      3.984,
+      -5.503
+     ],
+     "snapshotCpu.p99": [
+      5.567,
+      4.053,
+      -27.196
+     ],
+     "pumpCpu.p95": [
+      3.354,
+      3.052,
+      -9.004
+     ],
+     "sendCpu.p95": [
+      0.618,
+      0.599,
+      -3.074
+     ],
+     "bytes": [
+      20658481,
+      20705544,
+      0.228
+     ],
+     "peakRSS": [
+      386.316,
+      382.262,
+      -1.05
+     ],
+     "peakHeap": [
+      98.439,
+      81.253,
+      -17.458
+     ]
+    }
+   }
+  },
+  "runner-high": {
+   "pairs": [
+    [
+     "1-high-base",
+     "1-high-patch"
+    ],
+    [
+     "2-high-base",
+     "2-high-patch"
+    ],
+    [
+     "3-high-base",
+     "3-high-patch"
+    ],
+    [
+     "4-high-base",
+     "4-high-patch"
+    ],
+    [
+     "5-high-base",
+     "5-high-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.443,
+      0.449,
+      1.354
+     ],
+     "stepCpu.p99": [
+      0.515,
+      0.771,
+      49.709
+     ],
+     "snapshotCpu.p95": [
+      5.721,
+      5.849,
+      2.237
+     ],
+     "snapshotCpu.p99": [
+      6.723,
+      6.159,
+      -8.389
+     ],
+     "pumpCpu.p95": [
+      4.431,
+      3.497,
+      -21.079
+     ],
+     "sendCpu.p95": [
+      1.045,
+      0.761,
+      -27.177
+     ],
+     "bytes": [
+      35298333,
+      35298395,
+      0
+     ],
+     "peakRSS": [
+      345.422,
+      362.688,
+      4.998
+     ],
+     "peakHeap": [
+      94.278,
+      81.307,
+      -13.758
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      4.401,
+      3.484,
+      -20.836
+     ],
+     "stepCpu.p99": [
+      8.479,
+      7.332,
+      -13.528
+     ],
+     "snapshotCpu.p95": [
+      7.423,
+      6.094,
+      -17.904
+     ],
+     "snapshotCpu.p99": [
+      8.873,
+      8.79,
+      -0.935
+     ],
+     "pumpCpu.p95": [
+      6.01,
+      5.913,
+      -1.614
+     ],
+     "sendCpu.p95": [
+      1.869,
+      1.899,
+      1.605
+     ],
+     "bytes": [
+      73295092,
+      73308219,
+      0.018
+     ],
+     "peakRSS": [
+      374.02,
+      383.629,
+      2.569
+     ],
+     "peakHeap": [
+      96.982,
+      103.037,
+      6.244
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.658,
+      0.652,
+      -0.912
+     ],
+     "stepCpu.p99": [
+      0.732,
+      0.68,
+      -7.104
+     ],
+     "snapshotCpu.p95": [
+      5.023,
+      2.277,
+      -54.669
+     ],
+     "snapshotCpu.p99": [
+      5.023,
+      2.277,
+      -54.669
+     ],
+     "pumpCpu.p95": [
+      3.832,
+      2.975,
+      -22.364
+     ],
+     "sendCpu.p95": [
+      0.78,
+      0.764,
+      -2.051
+     ],
+     "bytes": [
+      23937482,
+      23938350,
+      0.004
+     ],
+     "peakRSS": [
+      390.43,
+      404.754,
+      3.669
+     ],
+     "peakHeap": [
+      86.046,
+      88.027,
+      2.301
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.527,
+      0.498,
+      -5.503
+     ],
+     "stepCpu.p99": [
+      0.601,
+      0.52,
+      -13.478
+     ],
+     "snapshotCpu.p95": [
+      4.853,
+      3.185,
+      -34.37
+     ],
+     "snapshotCpu.p99": [
+      5.178,
+      4.055,
+      -21.688
+     ],
+     "pumpCpu.p95": [
+      3.237,
+      2.774,
+      -14.303
+     ],
+     "sendCpu.p95": [
+      0.646,
+      0.589,
+      -8.824
+     ],
+     "bytes": [
+      44464420,
+      44464247,
+      0
+     ],
+     "peakRSS": [
+      431.797,
+      431.414,
+      -0.089
+     ],
+     "peakHeap": [
+      93.261,
+      111.195,
+      19.23
+     ]
+    }
+   }
+  },
+  "recheck-low": {
+   "pairs": [
+    [
+     "1-low-base",
+     "1-low-patch"
+    ],
+    [
+     "2-low-base",
+     "2-low-patch"
+    ],
+    [
+     "4-low-base",
+     "4-low-patch"
+    ],
+    [
+     "5-low-base",
+     "5-low-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.72,
+      0.685,
+      -4.861
+     ],
+     "stepCpu.p99": [
+      0.876,
+      0.856,
+      -2.284
+     ],
+     "snapshotCpu.p95": [
+      4.649,
+      4.816,
+      3.603
+     ],
+     "snapshotCpu.p99": [
+      5.017,
+      5.254,
+      4.724
+     ],
+     "pumpCpu.p95": [
+      7.54,
+      7.031,
+      -6.751
+     ],
+     "sendCpu.p95": [
+      2.981,
+      2.562,
+      -14.07
+     ],
+     "bytes": [
+      16860071.5,
+      16860885,
+      0.005
+     ],
+     "peakRSS": [
+      219.02,
+      302.432,
+      38.084
+     ],
+     "peakHeap": [
+      62.535,
+      69.469,
+      11.089
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      3.788,
+      3.462,
+      -8.619
+     ],
+     "stepCpu.p99": [
+      6.855,
+      5.509,
+      -19.629
+     ],
+     "snapshotCpu.p95": [
+      6.624,
+      6.334,
+      -4.378
+     ],
+     "snapshotCpu.p99": [
+      7.555,
+      8.09,
+      7.095
+     ],
+     "pumpCpu.p95": [
+      10.88,
+      10.261,
+      -5.689
+     ],
+     "sendCpu.p95": [
+      3.534,
+      3.162,
+      -10.54
+     ],
+     "bytes": [
+      33991917,
+      34056754,
+      0.191
+     ],
+     "peakRSS": [
+      240.129,
+      304.682,
+      26.883
+     ],
+     "peakHeap": [
+      76.826,
+      72.823,
+      -5.21
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      1.003,
+      0.976,
+      -2.79
+     ],
+     "stepCpu.p99": [
+      1.873,
+      1.277,
+      -31.847
+     ],
+     "snapshotCpu.p95": [
+      5.106,
+      5.523,
+      8.157
+     ],
+     "snapshotCpu.p99": [
+      5.106,
+      5.523,
+      8.157
+     ],
+     "pumpCpu.p95": [
+      7.242,
+      7.405,
+      2.258
+     ],
+     "sendCpu.p95": [
+      2.672,
+      2.667,
+      -0.206
+     ],
+     "bytes": [
+      10897646.5,
+      11159644.5,
+      2.404
+     ],
+     "peakRSS": [
+      234.387,
+      302.914,
+      29.237
+     ],
+     "peakHeap": [
+      61.209,
+      68.984,
+      12.701
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.779,
+      0.76,
+      -2.503
+     ],
+     "stepCpu.p99": [
+      0.894,
+      0.851,
+      -4.813
+     ],
+     "snapshotCpu.p95": [
+      4.674,
+      3.754,
+      -19.685
+     ],
+     "snapshotCpu.p99": [
+      4.87,
+      4.264,
+      -12.445
+     ],
+     "pumpCpu.p95": [
+      6.497,
+      5.792,
+      -10.859
+     ],
+     "sendCpu.p95": [
+      2.303,
+      2.182,
+      -5.276
+     ],
+     "bytes": [
+      20680435.5,
+      20704044.5,
+      0.114
+     ],
+     "peakRSS": [
+      260.703,
+      327.635,
+      25.674
+     ],
+     "peakHeap": [
+      61.552,
+      78.029,
+      26.769
+     ]
+    }
+   }
+  },
+  "recheck-balanced": {
+   "pairs": [
+    [
+     "1-balanced-base",
+     "1-balanced-patch"
+    ],
+    [
+     "5-balanced-base",
+     "5-balanced-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.992,
+      0.725,
+      -26.915
+     ],
+     "stepCpu.p99": [
+      2.035,
+      0.896,
+      -55.96
+     ],
+     "snapshotCpu.p95": [
+      8.728,
+      6.873,
+      -21.255
+     ],
+     "snapshotCpu.p99": [
+      10.699,
+      7.736,
+      -27.69
+     ],
+     "pumpCpu.p95": [
+      9.522,
+      8.288,
+      -12.96
+     ],
+     "sendCpu.p95": [
+      3.835,
+      2.819,
+      -26.506
+     ],
+     "bytes": [
+      16650940.5,
+      16857086.5,
+      1.238
+     ],
+     "peakRSS": [
+      296.195,
+      224.754,
+      -24.12
+     ],
+     "peakHeap": [
+      77.807,
+      53.99,
+      -30.611
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      6.232,
+      8.48,
+      36.083
+     ],
+     "stepCpu.p99": [
+      8.605,
+      45.249,
+      425.876
+     ],
+     "snapshotCpu.p95": [
+      11.408,
+      9.982,
+      -12.504
+     ],
+     "snapshotCpu.p99": [
+      12.147,
+      16.148,
+      32.938
+     ],
+     "pumpCpu.p95": [
+      16.578,
+      50.167,
+      202.612
+     ],
+     "sendCpu.p95": [
+      5.295,
+      5.231,
+      -1.218
+     ],
+     "bytes": [
+      34214851,
+      30537336,
+      -10.748
+     ],
+     "peakRSS": [
+      307.373,
+      247.27,
+      -19.554
+     ],
+     "peakHeap": [
+      90.099,
+      74.344,
+      -17.486
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      1.277,
+      14.885,
+      1066.04
+     ],
+     "stepCpu.p99": [
+      3.041,
+      17.162,
+      464.337
+     ],
+     "snapshotCpu.p95": [
+      5.112,
+      27.864,
+      445.061
+     ],
+     "snapshotCpu.p99": [
+      5.112,
+      27.864,
+      445.061
+     ],
+     "pumpCpu.p95": [
+      8.11,
+      42.43,
+      423.181
+     ],
+     "sendCpu.p95": [
+      3.865,
+      6.102,
+      57.886
+     ],
+     "bytes": [
+      11159488,
+      9067815.5,
+      -18.743
+     ],
+     "peakRSS": [
+      292.953,
+      244.188,
+      -16.646
+     ],
+     "peakHeap": [
+      69.118,
+      71.243,
+      3.074
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.752,
+      0.721,
+      -4.059
+     ],
+     "stepCpu.p99": [
+      0.879,
+      1.074,
+      22.127
+     ],
+     "snapshotCpu.p95": [
+      4.206,
+      4.227,
+      0.511
+     ],
+     "snapshotCpu.p99": [
+      4.405,
+      4.582,
+      4.019
+     ],
+     "pumpCpu.p95": [
+      6.534,
+      6.283,
+      -3.841
+     ],
+     "sendCpu.p95": [
+      2.403,
+      2.262,
+      -5.848
+     ],
+     "bytes": [
+      20704483.5,
+      20167911,
+      -2.592
+     ],
+     "peakRSS": [
+      309.117,
+      267.988,
+      -13.305
+     ],
+     "peakHeap": [
+      68.355,
+      72.881,
+      6.621
+     ]
+    }
+   }
+  },
+  "recheck-high": {
+   "pairs": [],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "shell-low": {
+   "pairs": [
+    [
+     "1-low-base",
+     "1-low-patch"
+    ],
+    [
+     "2-low-base",
+     "2-low-patch"
+    ],
+    [
+     "3-low-base",
+     "3-low-patch"
+    ],
+    [
+     "4-low-base",
+     "4-low-patch"
+    ],
+    [
+     "5-low-base",
+     "5-low-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.29,
+      0.28,
+      -3.448
+     ],
+     "stepCpu.p99": [
+      0.299,
+      0.327,
+      9.365
+     ],
+     "snapshotCpu.p95": [
+      1.385,
+      1.53,
+      10.469
+     ],
+     "snapshotCpu.p99": [
+      1.537,
+      1.569,
+      2.082
+     ],
+     "pumpCpu.p95": [
+      1.324,
+      1.381,
+      4.305
+     ],
+     "sendCpu.p95": [
+      0.328,
+      0.328,
+      0
+     ],
+     "bytes": [
+      16861536,
+      16862124,
+      0.003
+     ],
+     "peakRSS": [
+      320.926,
+      308.902,
+      -3.746
+     ],
+     "peakHeap": [
+      61.185,
+      61.441,
+      0.418
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      1.353,
+      1.527,
+      12.86
+     ],
+     "stepCpu.p99": [
+      1.981,
+      3.475,
+      75.416
+     ],
+     "snapshotCpu.p95": [
+      2.051,
+      2.106,
+      2.682
+     ],
+     "snapshotCpu.p99": [
+      2.222,
+      2.509,
+      12.916
+     ],
+     "pumpCpu.p95": [
+      1.837,
+      2.042,
+      11.159
+     ],
+     "sendCpu.p95": [
+      0.372,
+      0.379,
+      1.882
+     ],
+     "bytes": [
+      34046414,
+      34046372,
+      0
+     ],
+     "peakRSS": [
+      326.23,
+      315.91,
+      -3.164
+     ],
+     "peakHeap": [
+      61.318,
+      60.016,
+      -2.124
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.408,
+      0.398,
+      -2.451
+     ],
+     "stepCpu.p99": [
+      0.464,
+      0.493,
+      6.25
+     ],
+     "snapshotCpu.p95": [
+      1.248,
+      1.564,
+      25.321
+     ],
+     "snapshotCpu.p99": [
+      1.248,
+      1.564,
+      25.321
+     ],
+     "pumpCpu.p95": [
+      1.429,
+      1.453,
+      1.679
+     ],
+     "sendCpu.p95": [
+      0.341,
+      0.338,
+      -0.88
+     ],
+     "bytes": [
+      11160508,
+      11160771,
+      0.002
+     ],
+     "peakRSS": [
+      329.355,
+      318.535,
+      -3.285
+     ],
+     "peakHeap": [
+      56.598,
+      56.769,
+      0.302
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.32,
+      0.342,
+      6.875
+     ],
+     "stepCpu.p99": [
+      0.369,
+      0.424,
+      14.905
+     ],
+     "snapshotCpu.p95": [
+      1.235,
+      1.478,
+      19.676
+     ],
+     "snapshotCpu.p99": [
+      1.37,
+      1.512,
+      10.365
+     ],
+     "pumpCpu.p95": [
+      1.345,
+      1.37,
+      1.859
+     ],
+     "sendCpu.p95": [
+      0.313,
+      0.327,
+      4.473
+     ],
+     "bytes": [
+      20658373,
+      20659200,
+      0.004
+     ],
+     "peakRSS": [
+      349.73,
+      341.023,
+      -2.49
+     ],
+     "peakHeap": [
+      58.034,
+      53.606,
+      -7.629
+     ]
+    }
+   }
+  },
+  "shell-balanced": {
+   "pairs": [
+    [
+     "1-balanced-base",
+     "1-balanced-patch"
+    ],
+    [
+     "2-balanced-base",
+     "2-balanced-patch"
+    ],
+    [
+     "3-balanced-base",
+     "3-balanced-patch"
+    ],
+    [
+     "4-balanced-base",
+     "4-balanced-patch"
+    ],
+    [
+     "5-balanced-base",
+     "5-balanced-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.231,
+      0.23,
+      -0.433
+     ],
+     "stepCpu.p99": [
+      0.314,
+      0.242,
+      -22.93
+     ],
+     "snapshotCpu.p95": [
+      3.216,
+      2.45,
+      -23.818
+     ],
+     "snapshotCpu.p99": [
+      3.425,
+      2.956,
+      -13.693
+     ],
+     "pumpCpu.p95": [
+      1.623,
+      1.709,
+      5.299
+     ],
+     "sendCpu.p95": [
+      0.304,
+      0.327,
+      7.566
+     ],
+     "bytes": [
+      16858378,
+      16862354,
+      0.024
+     ],
+     "peakRSS": [
+      316.172,
+      318.559,
+      0.755
+     ],
+     "peakHeap": [
+      72.518,
+      92.401,
+      27.418
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      1.947,
+      2.887,
+      48.279
+     ],
+     "stepCpu.p99": [
+      4.405,
+      5.151,
+      16.935
+     ],
+     "snapshotCpu.p95": [
+      4.307,
+      3.234,
+      -24.913
+     ],
+     "snapshotCpu.p99": [
+      5.72,
+      4.277,
+      -25.227
+     ],
+     "pumpCpu.p95": [
+      2.388,
+      2.608,
+      9.213
+     ],
+     "sendCpu.p95": [
+      0.349,
+      0.404,
+      15.759
+     ],
+     "bytes": [
+      33970077,
+      34085467,
+      0.34
+     ],
+     "peakRSS": [
+      321.566,
+      345.934,
+      7.578
+     ],
+     "peakHeap": [
+      60,
+      95.088,
+      58.48
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.344,
+      0.3,
+      -12.791
+     ],
+     "stepCpu.p99": [
+      1.414,
+      0.523,
+      -63.013
+     ],
+     "snapshotCpu.p95": [
+      2.377,
+      1.625,
+      -31.637
+     ],
+     "snapshotCpu.p99": [
+      2.377,
+      1.625,
+      -31.637
+     ],
+     "pumpCpu.p95": [
+      1.693,
+      1.669,
+      -1.418
+     ],
+     "sendCpu.p95": [
+      0.277,
+      0.371,
+      33.935
+     ],
+     "bytes": [
+      11160659,
+      11160895,
+      0.002
+     ],
+     "peakRSS": [
+      323.816,
+      349.559,
+      7.95
+     ],
+     "peakHeap": [
+      56.596,
+      80.323,
+      41.923
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.238,
+      0.265,
+      11.345
+     ],
+     "stepCpu.p99": [
+      0.318,
+      0.364,
+      14.465
+     ],
+     "snapshotCpu.p95": [
+      1.58,
+      1.481,
+      -6.266
+     ],
+     "snapshotCpu.p99": [
+      2.173,
+      1.626,
+      -25.173
+     ],
+     "pumpCpu.p95": [
+      1.559,
+      1.643,
+      5.388
+     ],
+     "sendCpu.p95": [
+      0.315,
+      0.349,
+      10.794
+     ],
+     "bytes": [
+      20706522,
+      20706551,
+      0
+     ],
+     "peakRSS": [
+      349.316,
+      379.238,
+      8.566
+     ],
+     "peakHeap": [
+      59.239,
+      114.77,
+      93.74
+     ]
+    }
+   }
+  },
+  "shell-high": {
+   "pairs": [
+    [
+     "1-high-base",
+     "1-high-patch"
+    ],
+    [
+     "2-high-base",
+     "2-high-patch"
+    ],
+    [
+     "3-high-base",
+     "3-high-patch"
+    ],
+    [
+     "4-high-base",
+     "4-high-patch"
+    ],
+    [
+     "5-high-base",
+     "5-high-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.435,
+      0.44,
+      1.149
+     ],
+     "stepCpu.p99": [
+      0.66,
+      0.517,
+      -21.667
+     ],
+     "snapshotCpu.p95": [
+      8.651,
+      8.24,
+      -4.751
+     ],
+     "snapshotCpu.p99": [
+      9.279,
+      9.072,
+      -2.231
+     ],
+     "pumpCpu.p95": [
+      5.684,
+      5.735,
+      0.897
+     ],
+     "sendCpu.p95": [
+      0.708,
+      0.693,
+      -2.119
+     ],
+     "bytes": [
+      35286977,
+      35298311,
+      0.032
+     ],
+     "peakRSS": [
+      346.258,
+      344.707,
+      -0.448
+     ],
+     "peakHeap": [
+      101.384,
+      97.979,
+      -3.358
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      4.684,
+      5.044,
+      7.686
+     ],
+     "stepCpu.p99": [
+      8.728,
+      8.616,
+      -1.283
+     ],
+     "snapshotCpu.p95": [
+      10.01,
+      9.542,
+      -4.675
+     ],
+     "snapshotCpu.p99": [
+      11.904,
+      11.172,
+      -6.149
+     ],
+     "pumpCpu.p95": [
+      8.102,
+      8.495,
+      4.851
+     ],
+     "sendCpu.p95": [
+      2.173,
+      2.317,
+      6.627
+     ],
+     "bytes": [
+      73296266,
+      73296648,
+      0.001
+     ],
+     "peakRSS": [
+      382.258,
+      387.457,
+      1.36
+     ],
+     "peakHeap": [
+      89.132,
+      85.341,
+      -4.253
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.693,
+      0.609,
+      -12.121
+     ],
+     "stepCpu.p99": [
+      1.814,
+      0.834,
+      -54.024
+     ],
+     "snapshotCpu.p95": [
+      8.53,
+      7.197,
+      -15.627
+     ],
+     "snapshotCpu.p99": [
+      8.53,
+      7.197,
+      -15.627
+     ],
+     "pumpCpu.p95": [
+      6.534,
+      6.246,
+      -4.408
+     ],
+     "sendCpu.p95": [
+      0.793,
+      0.793,
+      0
+     ],
+     "bytes": [
+      23939142,
+      23938534,
+      -0.003
+     ],
+     "peakRSS": [
+      404.633,
+      410.566,
+      1.466
+     ],
+     "peakHeap": [
+      100.083,
+      105.669,
+      5.581
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.465,
+      0.501,
+      7.742
+     ],
+     "stepCpu.p99": [
+      0.509,
+      0.611,
+      20.039
+     ],
+     "snapshotCpu.p95": [
+      7.169,
+      7.106,
+      -0.879
+     ],
+     "snapshotCpu.p99": [
+      7.246,
+      8.082,
+      11.537
+     ],
+     "pumpCpu.p95": [
+      5.077,
+      4.643,
+      -8.548
+     ],
+     "sendCpu.p95": [
+      0.661,
+      0.675,
+      2.118
+     ],
+     "bytes": [
+      44464775,
+      44364050,
+      -0.227
+     ],
+     "peakRSS": [
+      429.211,
+      437.457,
+      1.921
+     ],
+     "peakHeap": [
+      109.99,
+      104.192,
+      -5.271
+     ]
+    }
+   }
+  },
+  "repeat-low": {
+   "pairs": [
+    [
+     "1-low-base",
+     "1-low-patch"
+    ],
+    [
+     "2-low-base",
+     "2-low-patch"
+    ],
+    [
+     "3-low-base",
+     "3-low-patch"
+    ],
+    [
+     "4-low-base",
+     "4-low-patch"
+    ],
+    [
+     "5-low-base",
+     "5-low-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.301,
+      0.322,
+      6.977
+     ],
+     "stepCpu.p99": [
+      0.317,
+      0.374,
+      17.981
+     ],
+     "snapshotCpu.p95": [
+      1.474,
+      1.7,
+      15.332
+     ],
+     "snapshotCpu.p99": [
+      1.602,
+      1.799,
+      12.297
+     ],
+     "pumpCpu.p95": [
+      1.383,
+      1.702,
+      23.066
+     ],
+     "sendCpu.p95": [
+      0.357,
+      0.41,
+      14.846
+     ],
+     "bytes": [
+      16862175,
+      16862145,
+      0
+     ],
+     "peakRSS": [
+      324.547,
+      316.391,
+      -2.513
+     ],
+     "peakHeap": [
+      85.672,
+      61.759,
+      -27.912
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      1.475,
+      1.391,
+      -5.695
+     ],
+     "stepCpu.p99": [
+      2.275,
+      2.696,
+      18.505
+     ],
+     "snapshotCpu.p95": [
+      1.933,
+      2.383,
+      23.28
+     ],
+     "snapshotCpu.p99": [
+      2.084,
+      2.829,
+      35.749
+     ],
+     "pumpCpu.p95": [
+      1.929,
+      2.006,
+      3.992
+     ],
+     "sendCpu.p95": [
+      0.462,
+      0.429,
+      -7.143
+     ],
+     "bytes": [
+      34059480,
+      34046436,
+      -0.038
+     ],
+     "peakRSS": [
+      340.922,
+      322.77,
+      -5.324
+     ],
+     "peakHeap": [
+      100.948,
+      61.108,
+      -39.466
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.468,
+      0.433,
+      -7.479
+     ],
+     "stepCpu.p99": [
+      0.611,
+      0.553,
+      -9.493
+     ],
+     "snapshotCpu.p95": [
+      1.414,
+      1.554,
+      9.901
+     ],
+     "snapshotCpu.p99": [
+      1.414,
+      1.554,
+      9.901
+     ],
+     "pumpCpu.p95": [
+      1.402,
+      1.603,
+      14.337
+     ],
+     "sendCpu.p95": [
+      0.378,
+      0.408,
+      7.937
+     ],
+     "bytes": [
+      11160801,
+      11160729,
+      -0.001
+     ],
+     "peakRSS": [
+      344.094,
+      324.52,
+      -5.689
+     ],
+     "peakHeap": [
+      82.947,
+      63.798,
+      -23.087
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.352,
+      0.362,
+      2.841
+     ],
+     "stepCpu.p99": [
+      0.405,
+      0.422,
+      4.198
+     ],
+     "snapshotCpu.p95": [
+      1.211,
+      1.582,
+      30.636
+     ],
+     "snapshotCpu.p99": [
+      1.376,
+      1.588,
+      15.407
+     ],
+     "pumpCpu.p95": [
+      1.337,
+      1.578,
+      18.025
+     ],
+     "sendCpu.p95": [
+      0.356,
+      0.395,
+      10.955
+     ],
+     "bytes": [
+      20705865,
+      20705894,
+      0
+     ],
+     "peakRSS": [
+      378.594,
+      347.895,
+      -8.109
+     ],
+     "peakHeap": [
+      89.627,
+      54.262,
+      -39.458
+     ]
+    }
+   }
+  },
+  "repeat-balanced": {
+   "pairs": [
+    [
+     "1-balanced-base",
+     "1-balanced-patch"
+    ],
+    [
+     "2-balanced-base",
+     "2-balanced-patch"
+    ],
+    [
+     "3-balanced-base",
+     "3-balanced-patch"
+    ],
+    [
+     "4-balanced-base",
+     "4-balanced-patch"
+    ],
+    [
+     "5-balanced-base",
+     "5-balanced-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.31,
+      0.307,
+      -0.968
+     ],
+     "stepCpu.p99": [
+      0.348,
+      0.382,
+      9.77
+     ],
+     "snapshotCpu.p95": [
+      2.411,
+      2.673,
+      10.867
+     ],
+     "snapshotCpu.p99": [
+      3.787,
+      3.216,
+      -15.078
+     ],
+     "pumpCpu.p95": [
+      1.703,
+      1.808,
+      6.166
+     ],
+     "sendCpu.p95": [
+      0.373,
+      0.375,
+      0.536
+     ],
+     "bytes": [
+      16862102,
+      16862122,
+      0
+     ],
+     "peakRSS": [
+      313.781,
+      313.527,
+      -0.081
+     ],
+     "peakHeap": [
+      61.52,
+      61.506,
+      -0.023
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      2.372,
+      2.039,
+      -14.039
+     ],
+     "stepCpu.p99": [
+      4.81,
+      4.31,
+      -10.395
+     ],
+     "snapshotCpu.p95": [
+      3.966,
+      4.583,
+      15.557
+     ],
+     "snapshotCpu.p99": [
+      5.519,
+      5.543,
+      0.435
+     ],
+     "pumpCpu.p95": [
+      2.805,
+      2.838,
+      1.176
+     ],
+     "sendCpu.p95": [
+      0.504,
+      0.449,
+      -10.913
+     ],
+     "bytes": [
+      34066856,
+      34085361,
+      0.054
+     ],
+     "peakRSS": [
+      322.473,
+      327.477,
+      1.552
+     ],
+     "peakHeap": [
+      84.728,
+      61.108,
+      -27.878
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.404,
+      0.424,
+      4.95
+     ],
+     "stepCpu.p99": [
+      0.451,
+      0.807,
+      78.936
+     ],
+     "snapshotCpu.p95": [
+      1.581,
+      1.528,
+      -3.352
+     ],
+     "snapshotCpu.p99": [
+      1.581,
+      1.528,
+      -3.352
+     ],
+     "pumpCpu.p95": [
+      1.731,
+      1.798,
+      3.871
+     ],
+     "sendCpu.p95": [
+      0.389,
+      0.404,
+      3.856
+     ],
+     "bytes": [
+      11160834,
+      11160884,
+      0
+     ],
+     "peakRSS": [
+      324.965,
+      329.477,
+      1.388
+     ],
+     "peakHeap": [
+      69.141,
+      64.443,
+      -6.795
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.292,
+      0.33,
+      13.014
+     ],
+     "stepCpu.p99": [
+      0.343,
+      0.373,
+      8.746
+     ],
+     "snapshotCpu.p95": [
+      1.403,
+      1.403,
+      0
+     ],
+     "snapshotCpu.p99": [
+      1.465,
+      1.42,
+      -3.072
+     ],
+     "pumpCpu.p95": [
+      1.605,
+      1.676,
+      4.424
+     ],
+     "sendCpu.p95": [
+      0.364,
+      0.37,
+      1.648
+     ],
+     "bytes": [
+      20659578,
+      20659638,
+      0
+     ],
+     "peakRSS": [
+      357.977,
+      365.91,
+      2.216
+     ],
+     "peakHeap": [
+      62.488,
+      79.481,
+      27.194
+     ]
+    }
+   }
+  },
+  "repeat-high": {
+   "pairs": [
+    [
+     "1-high-base",
+     "1-high-patch"
+    ],
+    [
+     "2-high-base",
+     "2-high-patch"
+    ],
+    [
+     "3-high-base",
+     "3-high-patch"
+    ],
+    [
+     "4-high-base",
+     "4-high-patch"
+    ],
+    [
+     "5-high-base",
+     "5-high-patch"
+    ]
+   ],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      0.554,
+      0.553,
+      -0.181
+     ],
+     "stepCpu.p99": [
+      0.936,
+      0.852,
+      -8.974
+     ],
+     "snapshotCpu.p95": [
+      9.092,
+      8.277,
+      -8.964
+     ],
+     "snapshotCpu.p99": [
+      9.727,
+      9.81,
+      0.853
+     ],
+     "pumpCpu.p95": [
+      7.178,
+      7.022,
+      -2.173
+     ],
+     "sendCpu.p95": [
+      0.799,
+      0.808,
+      1.126
+     ],
+     "bytes": [
+      35296076,
+      35295389,
+      -0.002
+     ],
+     "peakRSS": [
+      341.453,
+      355.879,
+      4.225
+     ],
+     "peakHeap": [
+      94.857,
+      99.689,
+      5.094
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      6.821,
+      6.676,
+      -2.126
+     ],
+     "stepCpu.p99": [
+      9.568,
+      9.782,
+      2.237
+     ],
+     "snapshotCpu.p95": [
+      11.655,
+      11.621,
+      -0.292
+     ],
+     "snapshotCpu.p99": [
+      14.343,
+      13.583,
+      -5.299
+     ],
+     "pumpCpu.p95": [
+      11.302,
+      12.057,
+      6.68
+     ],
+     "sendCpu.p95": [
+      3.776,
+      3.762,
+      -0.371
+     ],
+     "bytes": [
+      73357257,
+      73344928,
+      -0.017
+     ],
+     "peakRSS": [
+      379.531,
+      397.504,
+      4.735
+     ],
+     "peakHeap": [
+      81.047,
+      108.727,
+      34.153
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      0.798,
+      1.044,
+      30.827
+     ],
+     "stepCpu.p99": [
+      1.615,
+      2.759,
+      70.836
+     ],
+     "snapshotCpu.p95": [
+      8.658,
+      7.641,
+      -11.746
+     ],
+     "snapshotCpu.p99": [
+      8.658,
+      7.641,
+      -11.746
+     ],
+     "pumpCpu.p95": [
+      7.648,
+      7.89,
+      3.164
+     ],
+     "sendCpu.p95": [
+      0.897,
+      1.426,
+      58.974
+     ],
+     "bytes": [
+      23944116,
+      23938790,
+      -0.022
+     ],
+     "peakRSS": [
+      399.906,
+      419.82,
+      4.98
+     ],
+     "peakHeap": [
+      93.657,
+      94.27,
+      0.654
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      0.615,
+      0.674,
+      9.593
+     ],
+     "stepCpu.p99": [
+      0.642,
+      1.569,
+      144.393
+     ],
+     "snapshotCpu.p95": [
+      8.67,
+      8.529,
+      -1.626
+     ],
+     "snapshotCpu.p99": [
+      8.898,
+      8.897,
+      -0.011
+     ],
+     "pumpCpu.p95": [
+      6.39,
+      6.54,
+      2.347
+     ],
+     "sendCpu.p95": [
+      0.713,
+      0.725,
+      1.683
+     ],
+     "bytes": [
+      44465811,
+      44465549,
+      -0.001
+     ],
+     "peakRSS": [
+      434.438,
+      447.18,
+      2.933
+     ],
+     "peakHeap": [
+      100.717,
+      118.244,
+      17.401
+     ]
+    }
+   }
+  },
+  "native-low": {
+   "pairs": [],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "native-balanced": {
+   "pairs": [],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  "native-high": {
+   "pairs": [],
+   "metrics": {
+    "normal": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "overlap": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "burst": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    },
+    "expired": {
+     "stepCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "stepCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "snapshotCpu.p99": [
+      null,
+      null,
+      null
+     ],
+     "pumpCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "sendCpu.p95": [
+      null,
+      null,
+      null
+     ],
+     "bytes": [
+      null,
+      null,
+      null
+     ],
+     "peakRSS": [
+      null,
+      null,
+      null
+     ],
+     "peakHeap": [
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  }
+ }
+}

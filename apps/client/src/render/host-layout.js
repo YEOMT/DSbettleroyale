@@ -24,25 +24,22 @@ function stamp(r,source,box,key,alpha=1){
  if(r.pixi){r.image(source,box.x,box.y,1,key,0,alpha);const sprite=r.sprites.get(key);sprite.width=box.w;sprite.height=box.h;}
  else{r.ctx.save();r.ctx.globalAlpha*=alpha;r.ctx.drawImage(source,box.x-box.w/2,box.y-box.h/2,box.w,box.h);r.ctx.restore();}
 }
-export function drawHostInfo(r,p,a,rad,z,now,frame,names,lite=false){
- let track=r.tracks.get(a.id);if(!track){track={};r.tracks.set(a.id,track);}const pose=r.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),raw=r.paint.brLevelCanvas(a.level),level=raw&&hostInk(raw),name=nameSource(r,a,lite);
+export function measureHostInfo(r,a,rad,z,now){
+ let track=r.tracks.get(a.id);if(!track){track={};r.tracks.set(a.id,track);}const pose=r.paint.brLevelPose(track,a.level,a.lifeSeq,now,true),raw=r.paint.brLevelCanvas(a.level),level=raw&&hostInk(raw),name=nameSource(r,a);
  const k=(pose?.scale||1)*.4,lh=level?level.height*k:0,lw=level?level.width*k:0;
  const body=hostInk(r.paint.brGetEmojiSprite(a.emoji),true),inkRadiusY=rad*(body._hostInk?.height||body.height)/body.height;
  const layout=hostInfoLayout(a.x,a.y,rad,z,lw,lh,name.width/2,name.height/2,inkRadiusY);
- if(level&&pose)stamp(r,level,layout.level,'level-'+a.id,pose.alpha);
- const box=layout.name,overlaps=b=>Math.abs(box.x-b.x)<(box.w+b.w)/2+2/z&&Math.abs(box.y-b.y)<(box.h+b.h)/2+2/z;
- // In a packed overview, drop names before they cover another body/level/HP.
- // These are display-only bounds; no camera zoom or actor coordinates change.
- const overlap=names.some(overlaps)||(r.hostLayoutActors||[]).some(other=>{
-  if(!other.alive||other.id===a.id||other.clone)return false;
-  const rr=hostDisplayRadius(other.radius,z,innerWidth,innerHeight),body=hostInk(r.paint.brGetEmojiSprite(other.emoji),true),ink=rr*(body._hostInk?.height||body.height)/body.height,raw=r.paint.brLevelCanvas(other.level),level=raw&&hostInk(raw),scale=(r.tracks.get(other.id)?._levelVisual?.scale||1)*.4;
-  const top=Math.min(other.y-rr,other.y-ink-5/z-(level?.height||0)*scale/z),bottom=other.y+rr+8/z;
-  return overlaps({x:other.x,y:(top+bottom)/2,w:Math.max(rr*2,(level?.width||0)*scale/z),h:bottom-top});
- });
- if(!overlap){stamp(r,name,box,'host-info-name-'+a.id);names.push(box);}
- const hp=layout.hp,pct=Math.max(0,Math.min(1,a.hp/Math.max(1,a.maxHp)));p.rect(hp.x,hp.y,hp.w,hp.h,'#4b1620',1);p.rect(hp.x,hp.y,hp.w*pct,hp.h,pct>.35?'#4ade80':'#fb4b63',1);
+ layout.levelGapCss=5;layout.nameGapCss=3;layout.inkRadiusY=inkRadiusY;
+ layout.levelSource=level;layout.levelAlpha=pose?.alpha;layout.nameSource=name;
+ return layout;
+}
+export function drawHostInfo(r,p,a,rad,z,now,frame){
+ const layout=r.hostLayouts.get(a.id);
+ if(!layout)return;
+ if(layout.levelSource&&layout.levelAlpha!=null)stamp(r,layout.levelSource,layout.level,'level-'+a.id,layout.levelAlpha);
+ if(layout.nameVisible)stamp(r,layout.nameSource,layout.name,'host-info-name-'+a.id);
+ const hp=layout.hp,pct=Math.max(0,Math.min(1,a.hp/Math.max(1,a.maxHp)));
+ if(layout.hpVisible){p.rect(hp.x,hp.y,hp.w,hp.h,'#4b1620',1);p.rect(hp.x,hp.y,hp.w*pct,hp.h,pct>.35?'#4ade80':'#fb4b63',1);}
  drawHostHealthFlash(r,p,a,hp,now);
  r.paint.brPaintReworkStatus(p,a.x,a.y,rad,z,a.rw,a.statusTick??frame,a.maxHp,true);
- // Bounded instrumentation also gives accessibility/debug tools actual bounds.
- layout.nameVisible=!overlap;layout.levelGapCss=5;layout.nameGapCss=3;layout.inkRadiusY=inkRadiusY;r.hostLayouts??=new Map();r.hostLayouts.set(a.id,layout);
 }
