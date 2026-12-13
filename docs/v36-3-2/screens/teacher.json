@@ -1,0 +1,134 @@
+[
+  {
+    "run": "host-1",
+    "ms": 18573,
+    "seq": 2,
+    "damage": 30.760067520000007,
+    "contacts": [
+      {
+        "role": "attacker",
+        "eventId": "a8eb2f09-bed5-4690-8673-ffb377ad6dd5:4",
+        "tick": 89,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 8250,
+        "waitingAt": 8326.799999999988,
+        "displayAt": 8342.5,
+        "paintedAt": 8343.299999999988,
+        "renderTick": 89.70919311915378
+      },
+      {
+        "role": "opponent",
+        "eventId": "a8eb2f09-bed5-4690-8673-ffb377ad6dd5:4",
+        "tick": 89,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 7589.600000000035,
+        "waitingAt": 7664.299999999988,
+        "displayAt": 7678.5,
+        "paintedAt": 7681.799999999988,
+        "renderTick": 89.67971356340857
+      },
+      {
+        "role": "host",
+        "eventId": "a8eb2f09-bed5-4690-8673-ffb377ad6dd5:4",
+        "tick": 89,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 9486.599999999977,
+        "waitingAt": 9491,
+        "displayAt": 9606.599999999977,
+        "paintedAt": 9607.400000000023,
+        "renderTick": 93.49236834547798
+      }
+    ]
+  },
+  {
+    "run": "host-2",
+    "ms": 18624,
+    "seq": 2,
+    "damage": 30.760067520000007,
+    "contacts": [
+      {
+        "role": "attacker",
+        "eventId": "2a58d8fd-ebaf-41c0-affc-234fa4a026cc:4",
+        "tick": 83,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 8434.400000000023,
+        "waitingAt": 8514.799999999988,
+        "displayAt": 8535.400000000023,
+        "paintedAt": 8535.900000000023,
+        "renderTick": 83.97762788131385
+      },
+      {
+        "role": "opponent",
+        "eventId": "2a58d8fd-ebaf-41c0-affc-234fa4a026cc:4",
+        "tick": 83,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 7748.5,
+        "waitingAt": 7830.299999999988,
+        "displayAt": 7848.5,
+        "paintedAt": 7849.5,
+        "renderTick": 83.93587954023717
+      },
+      {
+        "role": "host",
+        "eventId": "2a58d8fd-ebaf-41c0-affc-234fa4a026cc:4",
+        "tick": 83,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 9485.599999999977,
+        "waitingAt": 9498.899999999965,
+        "displayAt": 9592.699999999953,
+        "paintedAt": 9593.599999999977,
+        "renderTick": 84.35646133521396
+      }
+    ]
+  },
+  {
+    "run": "host-3",
+    "ms": 18459,
+    "seq": 2,
+    "damage": 30.760067520000007,
+    "contacts": [
+      {
+        "role": "attacker",
+        "eventId": "93c8cca1-44c7-41bd-8520-44050c8cc36c:4",
+        "tick": 95,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 8604.399999999965,
+        "waitingAt": 8691.299999999988,
+        "displayAt": 8706.399999999965,
+        "paintedAt": 8707.299999999988,
+        "renderTick": 95.89563304138056
+      },
+      {
+        "role": "opponent",
+        "eventId": "93c8cca1-44c7-41bd-8520-44050c8cc36c:4",
+        "tick": 95,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 7910.300000000047,
+        "waitingAt": 7996.5,
+        "displayAt": 8013.400000000023,
+        "paintedAt": 8014.5,
+        "renderTick": 95.82329104614267
+      },
+      {
+        "role": "host",
+        "eventId": "93c8cca1-44c7-41bd-8520-44050c8cc36c:4",
+        "tick": 95,
+        "life": 2,
+        "targetLife": 2,
+        "receivedAt": 9627.700000000012,
+        "waitingAt": 9633.700000000012,
+        "displayAt": 9738.600000000035,
+        "paintedAt": 9739.5,
+        "renderTick": 95.90116772461086
+      }
+    ]
+  }
+]
