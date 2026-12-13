@@ -84,7 +84,15 @@ try{
  await student.bringToFront();
  const attack=student.locator('#br-attack'),skill=student.locator('#br-skill');
  const start=[await center(attack),await center(skill)];
- for(const kind of LEGENDARY_KINDS){
+ const actions=[];
+ const listen=()=>owner.peer.socket.on('message',data=>{
+  const packet=JSON.parse(data.toString());
+  if(packet.type==='ACTION')actions.push(packet.payload);
+ });
+ listen(); report.actions=[];
+ for(const [caseIndex,kind] of [...LEGENDARY_KINDS,'shinra'].entries()){
+  const keyboard=kind==='gauntlet'||caseIndex===LEGENDARY_KINDS.length;
+  const actionStart=actions.length;let guide;
   g.frame+=12;
   for(const [i,a] of g.participants.entries()){
    a.pos=a===p?v(0):a===q?v(340):v(260*i,1540);a.vel=v(0);
@@ -113,9 +121,30 @@ try{
    await delay(120);
    assert.equal(p.receivedLegendarySeq||0,before);assert.ok(!w.actionPending.get(p.remoteId)?.length);
    assert.equal(item.end,hold);
-   await student.keyboard.down('f');await student.mouse.move(574,195);
-   await student.waitForFunction(()=>auditApp.renderer.aimGuide?.gauntlet);
-   await student.keyboard.up('f');
+  }
+  if(keyboard){
+   await student.evaluate(async()=>{
+    const {aimGuide}=await import('/src/render/aim-guide.js'),{controls:c,timeline:t,renderer:r}=auditApp;
+    const sample=e=>{
+     if(e.code!=='KeyF')return;
+     removeEventListener('keyup',sample,true);
+     const target=c.legendary.target(),view=t.samples.at(-1).state;
+     window.releaseGuide=aimGuide(t.predicted,'legendary',target,t.static,t.kernel,t.collisionWalls(view),view.actors);
+    };
+    addEventListener('keyup',sample,true);
+   });
+   await student.mouse.move(574,195);await student.keyboard.down('f');
+   await student.keyboard.down('w');await student.keyboard.down('f');
+   await student.waitForFunction(kind=>auditApp.renderer.aimGuide?.[kind]&&auditApp.controls.movement().y<0,kind);
+   await student.waitForFunction(k=>{
+    const g=auditApp.renderer.aimGuide,target=auditApp.controls.legendary.target();
+    return g?.[k]&&target&&Math.hypot(g.dx-target.aim.x,g.dy-target.aim.y)<.001;
+   },kind);
+   report[kind+'Painted']=await student.evaluate(()=>auditApp.renderer.aimGuide);
+   await student.screenshot({path:dir+'/'+kind+'-moving.png'});
+   await student.keyboard.up('f');await student.keyboard.up('w');
+   guide=await student.evaluate(()=>window.releaseGuide);
+   assert.ok(guide[kind]);
   }else if(kind==='shinra'){
    // The left pointer stays on the stick through an independent drag and release.
    const stick=await center(student.locator('#br-joystick')),cdp=await student.context().newCDPSession(student);
@@ -125,6 +154,7 @@ try{
    await touch('touchMove',move,{...supply,x:supply.x+54});
    await student.waitForFunction(()=>auditApp.renderer.aimGuide?.shinra);
    const a=await student.evaluate(()=>({guide:auditApp.renderer.aimGuide,move:auditApp.controls.movement()}));
+   guide=a.guide;
    assert.ok(a.move.x>.1);assert.equal(a.guide.range,700);assert.equal(a.guide.pullRadius,990);
    assert.equal(a.guide.radius,675);assert.equal(a.guide.blocked,false);
    await student.screenshot({path:dir+'/target.png'});
@@ -140,7 +170,23 @@ try{
   }else await student.keyboard.press('f');
   await until(()=>item.phase==='active','server did not accept '+kind);
   assert.equal(item.end-g.frame,LEGENDARY[kind].ticks);
-  if(kind==='shinra')assert.ok(Math.abs(item.point.x-700)<.5);
+  if(kind==='shinra'||kind==='gauntlet'){
+   const packets=actions.slice(actionStart);assert.equal(packets.length,1);
+   const [{aim,distance,kind:action,seq}]=packets;
+   assert.equal(action,'legendary');assert.equal(p.firedLegendarySeq,seq);
+   assert.equal(p.receivedLegendarySeq,seq);assert.equal(seq,before+1);
+   assert.ok(Math.hypot(guide.dx-aim.x,guide.dy-aim.y)<.001,JSON.stringify({guide,aim}));
+   const actual=item.point||item.punch.dir;
+   if(kind==='shinra'){
+    assert.ok(Math.abs(item.point.x-aim.x*distance)<.5&&Math.abs(item.point.y-aim.y*distance)<.5);
+    assert.ok(Math.abs(guide.range-distance)<.5);
+    if(!keyboard)assert.ok(Math.abs(item.point.x-700)<.5);
+   }else{
+    assert.equal(item.charges,2);
+    assert.ok(Math.hypot(actual.x-guide.dx,actual.y-guide.dy)<.001);
+   }
+   report.actions.push({kind,keyboard,guide,received:packets.length,acceptedSeq:seq,aim,distance,actual:{x:actual.x,y:actual.y}});
+  }
   if(kind==='hourglass'){
    await student.waitForFunction(()=>auditApp.timeline.predicted.legendary?.phase==='active');
    for(const {x,y} of start)await student.touchscreen.tap(x,y);
@@ -159,6 +205,7 @@ try{
    await student.evaluate(async()=>{window.auditApp=await import('/src/main.js');});
    await slot.waitFor();await student.evaluate(observe,p.remoteId);
    await student.waitForFunction(old=>auditApp.net.scope.connectionEpoch>old&&auditApp.renderer.cameraPose,epoch);
+   listen();
    assert.equal(await student.evaluate(()=>auditApp.timeline.predicted.legendary.end),item.end);
    advance(3);await scene(kind,'active');
   }

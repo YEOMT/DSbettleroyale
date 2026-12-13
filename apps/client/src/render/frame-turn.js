@@ -31,8 +31,11 @@ export function requestCombatTurn(r,event,now=performance.now()){
  if(!d||d.preview||event.preview||g?.periodic||g?.windup)return;
  const launch=event.type==='SHOT_SPAWN'&&d.actionSeq;
  const cue=event.type==='FX'&&(g?.seq||g?.confirmed&&(d.kind==='hit'||g.stage==='wall'));
- if(!launch&&!cue)return;
- const sample=r.timeline.samples.at(-1),tick=event.serverTick;
+ const burst=event.type==='FX'&&d.kind==='explosion'&&d.style==='shinra-burst';
+ if(!launch&&!cue&&!burst)return;
+ // The shock ring starts at zero radius. Aim the wake-up a half tick
+ // inside the existing 18-tick window. Never advance the render cursor.
+ const sample=r.timeline.samples.at(-1),tick=event.serverTick+(burst ? .5 : 0);
  if(!sample||!Number.isFinite(tick)||sample.state.serverTick>tick+3)return;
  const past=r.timeline.renderTick>=tick;
  const due=past?now:sample.clockAt+(tick-sample.state.serverTick+4.5)/.06;
@@ -43,23 +46,37 @@ export function requestCombatTurn(r,event,now=performance.now()){
  // compositor takes the main thread. Only a confirmed contact whose
  // tick is already visible may use that task. Its draw records a short
  // frame interval, so further hits cannot open an immediate draw loop.
- const contact=past&&event.type==='FX'&&g?.confirmed&&(d.kind==='hit'||g.stage==='wall');
+ const contact=past&&(burst||event.type==='FX'&&g?.confirmed&&(d.kind==='hit'||g.stage==='wall'));
  const wait=contact?0:Math.ceil(Math.max(due-now,16-quiet));
  const wake=now+Math.max(0,wait);
- if(r.cueTurn&&r.cueTurn.wake<=wake)return;
+ if(r.cueTurn&&r.cueTurn.wake<=wake&&!(burst&&r.cueTurn.tick===event.serverTick))return;
  cancelCombatTurn(r);
  const ticket=r.cueTurn={wake,tick};
  const run=()=>{
   if(r.cueTurn!==ticket)return;
-  r.cueTurn=null;
+  cancelCombatTurn(r);
   const at=performance.now();
   if(!r.enabled||!r.pixi||r.timeline.paused||r.renderBlocked||document.hidden||
-     at-now>200||r.timeline.samples.at(-1)?.state.serverTick>tick+3)return;
+     at-now>200||!r.timeline.samples.length)return;
+  const newest=r.timeline.samples.at(-1).state.serverTick;
+  if(burst){
+   if(newest>event.serverTick+18||r.timeline.nextRenderTick(at)<tick)return;
+  }else if(newest>tick+3)return;
   // A regular rAF that already drew this tick retired the ticket. Otherwise
   // replace its outstanding callback, without creating a second rAF chain.
   r.frameTurn?.cancel();
   if(r.raf!=null)cancelAnimationFrame(r.raf);
   r.frame(at);
+ };
+ // On a stalled compositor several 20 Hz snapshots can arrive in one
+ // task turn. The +3 guard for contact cues precedes the normal 4.5-tick
+ // interpolation delay. Use the first actually drawable snapshot for the
+ // confirmed ring, before another message can take the cursor past it.
+ if(burst)ticket.onSample=()=>{
+  if(r.timeline.nextRenderTick(performance.now())>=tick){
+   ticket.onSample=null;
+   queueMicrotask(run);
+  }
  };
  if(wait>0)ticket.timer=setTimeout(run,wait);
  else queueMicrotask(run);

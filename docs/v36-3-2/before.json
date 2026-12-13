@@ -1,0 +1,82 @@
+{
+  "initial": {
+    "mode": "solo",
+    "team-count": "2",
+    "map": "random",
+    "quiz-seconds": "60",
+    "draw-rule": "normal",
+    "graphics-preset": "balanced",
+    "match-seconds": "360",
+    "question-bank": 54,
+    "quiz-file-status": "기본 퀴즈 54문제를 사용합니다.",
+    "start-quiz": "1분 퀴즈 시작"
+  },
+  "before": {
+    "mode": "team-elim",
+    "team-count": "3",
+    "map": "4",
+    "quiz-seconds": "90",
+    "draw-rule": "f-only",
+    "graphics-preset": "low",
+    "match-seconds": "300",
+    "question-bank": 1,
+    "quiz-file-status": "words.txt · 1문제 불러오기 완료 · 0줄 형식 오류 · 최소 4문제가 필요합니다.",
+    "start-quiz": "1분 퀴즈 시작"
+  },
+  "config": {
+    "mode": "team-elim",
+    "drawRule": "f-only",
+    "teamCount": 3,
+    "matchSeconds": 300,
+    "quizSeconds": 90,
+    "rerollEvery": 3,
+    "mapIndex": 4,
+    "graphicsPreset": "low"
+  },
+  "after": {
+    "mode": "solo",
+    "team-count": "2",
+    "map": "random",
+    "quiz-seconds": "60",
+    "draw-rule": "f-only",
+    "graphics-preset": "balanced",
+    "match-seconds": "360",
+    "question-bank": 54,
+    "quiz-file-status": "기본 퀴즈 54문제를 사용합니다.",
+    "start-quiz": "1분 퀴즈 시작"
+  },
+  "serverBank": "ocean",
+  "sent": [
+    [
+      "CONFIGURE",
+      [
+        "drawRule",
+        "mapIndex",
+        "mode",
+        "teamCount",
+        "matchSeconds",
+        "quizSeconds",
+        "graphicsPreset",
+        "quizText"
+      ]
+    ],
+    [
+      "START_QUIZ",
+      []
+    ]
+  ],
+  "started": {
+    "mode": "solo",
+    "drawRule": "f-only",
+    "teamCount": 2,
+    "matchSeconds": 360,
+    "quizSeconds": 60,
+    "rerollEvery": 3,
+    "mapIndex": -1,
+    "graphicsPreset": "balanced"
+  },
+  "students": [
+    "symptom",
+    "bloom"
+  ]
+}

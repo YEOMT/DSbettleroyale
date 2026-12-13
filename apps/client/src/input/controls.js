@@ -35,12 +35,15 @@ export class Controls{
    el.addEventListener('contextmenu',e=>e.preventDefault());
   }
   addEventListener('pointermove',e=>{
-   if(e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||!this.enabled||this.gestures.size||this.pointer!==null)return;
+   if(e.pointerType!=='mouse'||e.sourceCapabilities?.firesTouchEvents||!this.enabled)return;
+   const point=e.target===this.renderer?.canvas?{x:e.clientX,y:e.clientY,canvas:e.target}:null;
+   this.legendary.track(point);
+   if(this.gestures.size||this.pointer!==null)return;
    if(e.target!==this.renderer?.canvas){if(this.mousePoint)this.aim=this.lastDirection;this.mousePoint=null;return;}
-   this.mousePoint={x:e.clientX,y:e.clientY,canvas:e.target};
+   this.mousePoint=point;
    const mouse=this.cursorAim();if(mouse)this.aim=mouse.direction;
   });
-  addEventListener('pointerout',e=>{if(e.target===this.renderer?.canvas&&e.pointerType==='mouse'){this.mousePoint=null;this.aim=this.lastDirection;}});
+  addEventListener('pointerout',e=>{if(e.target===this.renderer?.canvas&&e.pointerType==='mouse'){this.legendary.track(null);this.mousePoint=null;this.aim=this.lastDirection;}});
  }
  heldSkillEnabled(self=this.timeline.predicted){return ['emoji-155','emoji-152'].includes(self?.abilityId);}
  heldCurrent(h=this.heldSkill){return !!h&&h.life===this.timeline.predicted?.lifeSeq&&h.epoch===this.net.scope.connectionEpoch&&h.match===this.net.scope.matchId;}
@@ -85,10 +88,12 @@ export class Controls{
   return this.lastDirection;
  }
  gestureAim(kind,g){return g.moved||kind==='skill'?g.aim:this.rememberMove();}
- cursorAim(){
-  const point=this.mousePoint,r=this.renderer,self=this.timeline.predicted;
+ cursorAim(point=this.mousePoint,bounded=false){
+  const r=this.renderer,self=this.timeline.predicted;
   if(!point||point.canvas!==r?.canvas||!self)return null;
-  const world=screenToWorld(point.x,point.y,r.canvas.getBoundingClientRect(),r.cameraPose,innerWidth,innerHeight);
+  const rect=r.canvas.getBoundingClientRect();
+  if(bounded&&!(point.x>=rect.left&&point.y>=rect.top&&point.x<rect.left+rect.width&&point.y<rect.top+rect.height))return null;
+  const world=screenToWorld(point.x,point.y,rect,r.cameraPose,innerWidth,innerHeight);
   if(!world)return null;
   const x=world.x-self.x,y=world.y-self.y,distance=Math.hypot(x,y);
   return distance>4?{direction:{x:x/distance,y:y/distance},distance}:null;

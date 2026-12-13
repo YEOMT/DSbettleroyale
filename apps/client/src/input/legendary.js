@@ -42,11 +42,19 @@ export class LegendaryInput {
  begin(id,e){
   const c=this.c,self=c.timeline.predicted,item=self?.legendary;
   if(this.drag||this.el.hidden||!c.state('legendary').canFire)return false;
-  this.drag={id,kind:item.kind,instanceId:item.id,life:self.lifeSeq,
+  const cursor=id==='key'&&directed(item.kind)?c.mousePoint:null;
+  if(id==='key'&&directed(item.kind)&&(!cursor||!c.cursorAim(cursor,true)))return false;
+  this.drag={id,cursor,kind:item.kind,instanceId:item.id,life:self.lifeSeq,
    epoch:c.net.scope.connectionEpoch,match:c.net.scope.matchId,
    x:e?.clientX,y:e?.clientY,extent:this.el.clientWidth};
   this.el.classList.add('aiming');this.el.setAttribute('aria-pressed','true');
   return true;
+ }
+ track(point){
+  const g=this.drag;
+  if(!g?.cursor)return;
+  if(point?.canvas!==g.cursor.canvas||!this.c.cursorAim(point,true))this.cancel();
+  else g.cursor=point;
  }
  update(e){
   const g=this.drag;
@@ -70,7 +78,8 @@ export class LegendaryInput {
   const g=this.drag;
   if(!g||!directed(g.kind))return null;
   if(g.id==='key'){
-   const mouse=this.c.cursorAim();
+   const mouse=this.current()&&this.c.cursorAim(g.cursor,true);
+   if(!mouse){this.cancel();return null;}
    return mouse&&{aim:mouse.direction,power:Math.min(1,mouse.distance/LEGENDARY.shinra.range)};
   }
   return g.aim?g:null;
@@ -84,6 +93,7 @@ export class LegendaryInput {
  }
  release(){
   const c=this.c,g=this.drag,target=this.target();
+  if(!g)return;
   const valid=this.current()&&!g.cancel&&(!directed(g.kind)||target);
   this.cancel();
   if(!valid)return;
@@ -93,7 +103,7 @@ export class LegendaryInput {
    command.aimPower=target.power;
    command.distance=target.power*LEGENDARY.shinra.range;
   }
-  const sent=c.feedback.legendary={...g,seq,state:'sent',at:performance.now()};
+  const sent=c.feedback.legendary={kind:g.kind,instanceId:g.instanceId,life:g.life,epoch:g.epoch,match:g.match,seq,state:'sent',at:performance.now()};
   c.lastFire.legendary=sent.at;
   c.onStateChange?.();
   const settle=error=>{

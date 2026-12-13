@@ -2,15 +2,46 @@ name: Legendary overlap comparison
 on:
   workflow_dispatch:
   push:
-    branches: [codex/v36-3-1-legendary-stability]
+    branches: [codex/v36-3-2-classroom-stability]
     paths:
       - '.github/workflows/legendary3631.yml'
       - 'tests/combat/stability3631-bench.mjs'
       - 'tests/combat/stability3631-receivers.mjs'
       - 'tests/combat/stability3631-compare.mjs'
+      - 'apps/client/src/render/**'
+      - 'apps/client/src/presentation/**'
+      - 'tests/combat/legendary363-live.mjs'
 permissions:
   contents: read
 jobs:
+  host-contact:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 10
+    env:
+      COMBAT_PIXI_ROLE: host
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - name: Measure three independent teacher sessions, retaining every failure
+        shell: bash
+        run: |
+          failed=0
+          for round in 1 2 3; do
+            node tests/combat/run.mjs pixi continuous || failed=1
+            mv artifacts/combat "artifacts/host-$round"
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teacher-contact-${{ github.sha }}
+          path: artifacts/host-*
+          if-no-files-found: error
+          retention-days: 30
   overlap:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.56.1-noble
@@ -18,10 +49,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        quality: [low, balanced, high]
+        profile: [20_canvas_low, 20_pixi_balanced, 30_pixi_balanced, 30_pixi_high]
     env:
-      QUALITY: ${{ matrix.quality }}
-      BASE_SHA: 3144fc1ce74f3cb8ed4c5d8b586ee2c1bcb941c0
+      PROFILE: ${{ matrix.profile }}
+      BASE_SHA: 2c9fcc8e03120756f9b6b7a93e500ca14dc0e856
       # Use the combat harness's default Playwright Chromium headless shell.
       # Do not force Canvas/compositing through ANGLE on a CPU runner.
       # Both arms still assert the requested renderer and matching GL device.
@@ -36,6 +67,8 @@ jobs:
       - name: Measure five independent pairs on one runner
         shell: bash
         run: |
+          IFS=_ read -r PLAYERS RENDERER QUALITY <<< "$PROFILE"
+          test "$(git -c safe.directory="$PWD" rev-parse HEAD)" = "$GITHUB_SHA"
           mkdir -p artifacts/legendary/base
           git -c safe.directory="$PWD" archive "$BASE_SHA" apps packages tests tools package.json package-lock.json | tar -x -C artifacts/legendary/base
           failed=0
@@ -43,19 +76,19 @@ jobs:
             arms="base patch"
             if (( round % 2 == 0 )); then arms="patch base"; fi
             for arm in $arms; do
-              source=.
-              if [[ $arm == base ]]; then source=artifacts/legendary/base; fi
+              source=. sha="$GITHUB_SHA"
+              if [[ $arm == base ]]; then source=artifacts/legendary/base; sha="$BASE_SHA"; fi
               echo "Round $round $QUALITY $arm"
-              node tests/combat/stability3631-bench.mjs "$source" "$QUALITY" "artifacts/legendary/runs/$round-$QUALITY-$arm" || failed=1
+              node tests/combat/stability3631-bench.mjs "$source" "$QUALITY" "artifacts/legendary/runs/$round-$PROFILE-$arm" "$PLAYERS" "$RENDERER" "$sha" "$round" || failed=1
             done
           done
-          node tests/combat/stability3631-compare.mjs artifacts/legendary/runs artifacts/legendary/evidence
-          node -e "require('node:assert/strict').equal(require('./artifacts/legendary/evidence/comparison.json').all[process.env.QUALITY].matched,5)"
+          node tests/combat/stability3631-compare.mjs artifacts/legendary/runs artifacts/legendary/evidence "$BASE_SHA" "$GITHUB_SHA" "$PROFILE"
+          node -e "require('node:assert/strict').equal(require('./artifacts/legendary/evidence/comparison.json').all[process.env.PROFILE].matched,5)"
           exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: overlap-${{ matrix.quality }}-${{ github.sha }}
+          name: overlap-${{ matrix.profile }}-${{ github.sha }}
           path: |
             artifacts/legendary/evidence/
             artifacts/legendary/runs/*/report.json

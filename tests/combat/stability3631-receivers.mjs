@@ -13,7 +13,7 @@ for(let i=1;i<players;i++){
 }
 parentPort.postMessage(clients.length);
 parentPort.on('message',async msg=>{
- if(msg==='report')parentPort.postMessage(clients.map(c=>({tick:c.snapshot?.serverTick,
+ if(msg==='report')parentPort.postMessage(clients.map(c=>({participant:c.session.role,tick:c.snapshot?.serverTick,
   frames:c.parsedFrames,bytes:c.receivedBytes,parseMs:c.parseMs,open:c.ws.readyState===1})));
  if(msg==='close'){await Promise.all(clients.map(c=>c.close()));parentPort.close();}
 });

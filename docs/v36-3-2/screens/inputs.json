@@ -1,0 +1,222 @@
+[
+  {
+    "renderer": "canvas",
+    "status": "PASS",
+    "actions": [
+      {
+        "kind": "gauntlet",
+        "keyboard": true,
+        "guide": {
+          "gauntlet": true,
+          "shape": "line",
+          "dash": true,
+          "range": 250.27112842895295,
+          "radius": 38,
+          "width": 76,
+          "dx": 0.9967212490838342,
+          "dy": -0.08091199926315676,
+          "x": 249.45055173732666,
+          "y": -59.41117251262963
+        },
+        "received": 1,
+        "acceptedSeq": 1,
+        "aim": {
+          "x": 0.9967212490838342,
+          "y": -0.08091199926315676
+        },
+        "actual": {
+          "x": 0.9967212490838342,
+          "y": -0.08091199926315676
+        }
+      },
+      {
+        "kind": "shinra",
+        "keyboard": false,
+        "guide": {
+          "shinra": true,
+          "shape": "target",
+          "x": 705.977950662478,
+          "y": 0,
+          "dx": 1,
+          "dy": 0,
+          "blocked": false,
+          "range": 700,
+          "radius": 675,
+          "pullRadius": 990
+        },
+        "received": 1,
+        "acceptedSeq": 3,
+        "aim": {
+          "x": 1,
+          "y": 0
+        },
+        "distance": 700,
+        "actual": {
+          "x": 700,
+          "y": 0
+        }
+      },
+      {
+        "kind": "shinra",
+        "keyboard": true,
+        "guide": {
+          "shinra": true,
+          "shape": "target",
+          "x": 324.1706161137441,
+          "y": -67.08020839377983,
+          "dx": 0.9963118058890963,
+          "dy": -0.08580667483365031,
+          "blocked": false,
+          "range": 325.37064621497507,
+          "radius": 675,
+          "pullRadius": 990
+        },
+        "received": 1,
+        "acceptedSeq": 6,
+        "aim": {
+          "x": 0.9963118058890963,
+          "y": -0.08580667483365031
+        },
+        "distance": 325.37064621497507,
+        "actual": {
+          "x": 324.1706161137441,
+          "y": -27.918973240183043
+        }
+      }
+    ],
+    "gauntlet": {
+      "gauntlet": true,
+      "shape": "line",
+      "dash": true,
+      "range": 232.36576577011604,
+      "radius": 38,
+      "width": 76,
+      "dx": 0.9998636650693403,
+      "dy": -0.016512155344060253,
+      "x": 232.3340861995521,
+      "y": -11.702179519837674
+    },
+    "shinra": {
+      "shinra": true,
+      "shape": "target",
+      "x": 324.1706161137441,
+      "y": -26.36113658484998,
+      "dx": 0.9990613574227903,
+      "dy": -0.043317480357606526,
+      "blocked": false,
+      "range": 324.4751823351317,
+      "radius": 675,
+      "pullRadius": 990
+    }
+  },
+  {
+    "renderer": "pixi",
+    "status": "PASS",
+    "actions": [
+      {
+        "kind": "gauntlet",
+        "keyboard": true,
+        "guide": {
+          "gauntlet": true,
+          "shape": "line",
+          "dash": true,
+          "range": 261.0617353268129,
+          "radius": 38,
+          "width": 76,
+          "dx": 0.9968605909645916,
+          "dy": -0.07917677804587074,
+          "x": 260.24215575612845,
+          "y": -73.26374465975873
+        },
+        "received": 1,
+        "acceptedSeq": 1,
+        "aim": {
+          "x": 0.9968605909645916,
+          "y": -0.07917677804587074
+        },
+        "actual": {
+          "x": 0.9968605909645917,
+          "y": -0.07917677804587075
+        }
+      },
+      {
+        "kind": "shinra",
+        "keyboard": false,
+        "guide": {
+          "shinra": true,
+          "shape": "target",
+          "x": 705.977950662478,
+          "y": 0,
+          "dx": 1,
+          "dy": 0,
+          "blocked": false,
+          "range": 700,
+          "radius": 675,
+          "pullRadius": 990
+        },
+        "received": 1,
+        "acceptedSeq": 3,
+        "aim": {
+          "x": 1,
+          "y": 0
+        },
+        "distance": 700,
+        "actual": {
+          "x": 700,
+          "y": 0
+        }
+      },
+      {
+        "kind": "shinra",
+        "keyboard": true,
+        "guide": {
+          "shinra": true,
+          "shape": "target",
+          "x": 324.1706161137441,
+          "y": -61.14350052427619,
+          "dx": 0.9977087473070675,
+          "dy": -0.06765541772070013,
+          "blocked": false,
+          "range": 324.9150786627044,
+          "radius": 675,
+          "pullRadius": 990
+        },
+        "received": 1,
+        "acceptedSeq": 6,
+        "aim": {
+          "x": 0.9977087473070675,
+          "y": -0.06765541772070013
+        },
+        "distance": 324.9150786627044,
+        "actual": {
+          "x": 324.1706161137441,
+          "y": -21.982265370679407
+        }
+      }
+    ],
+    "gauntlet": {
+      "gauntlet": true,
+      "shape": "line",
+      "dash": true,
+      "range": 236.11806097410272,
+      "radius": 38,
+      "width": 76,
+      "dx": 0.9985606081758139,
+      "dy": -0.053634986711551536,
+      "x": 235.7781945675939,
+      "y": -29.43985856640078
+    },
+    "shinra": {
+      "shinra": true,
+      "shape": "target",
+      "x": 324.1706161137441,
+      "y": -26.33918105756195,
+      "dx": 0.9990642834631498,
+      "dy": -0.0432499422920213,
+      "blocked": false,
+      "range": 324.4742320184255,
+      "radius": 675,
+      "pullRadius": 990
+    }
+  }
+]

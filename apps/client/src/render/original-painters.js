@@ -21,7 +21,18 @@ __visualScope.brCombatPainter = function brCombatPainter(target,pixi) {
                 },
                 circle(x,y,r,color,alpha,width=0){
                     if(!(r>0))return;
-                    if(pixi){target.circle(x,y,r);width?target.stroke(style(color,alpha,width)):target.fill({color,alpha});return;}
+                    if(pixi){
+                        target.circle(x,y,r);
+                        if(!width)target.fill({color,alpha});
+                        else{
+                            // Closed convex rims already have densely sampled vertices.
+                            // Preserve every point and the stroke width without a fan at every join.
+                            const stroke=style(color,alpha,width);
+                            if(r>=24&&width<=r)stroke.join='miter';
+                            target.stroke(stroke);
+                        }
+                        return;
+                    }
                     target.save();target.globalAlpha=alpha;target.beginPath();target.arc(x,y,r,0,Math.PI*2);
                     if(width){target.strokeStyle=color;target.lineWidth=width;target.stroke();}else{target.fillStyle=color;target.fill();}target.restore();
                 },
@@ -33,7 +44,12 @@ __visualScope.brCombatPainter = function brCombatPainter(target,pixi) {
                 },
                 arc(x,y,r,a,b,color,alpha,width){
                     if(!(r>0))return;
-                    if(pixi){target.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r).arc(x,y,r,a,b).stroke(style(color,alpha,width));return;}
+                    if(pixi){
+                        const stroke=style(color,alpha,width);
+                        if(r>=24&&width<=r)stroke.join='miter';
+                        target.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r).arc(x,y,r,a,b).stroke(stroke);
+                        return;
+                    }
                     target.save();target.globalAlpha=alpha;target.strokeStyle=color;target.lineWidth=width;target.beginPath();target.arc(x,y,r,a,b);target.stroke();target.restore();
                 },
                 polygon(points,color,alpha,width=0){

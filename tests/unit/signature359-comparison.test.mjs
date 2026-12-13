@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {manifest} from '../../packages/content/src/manifest.js';
+const upgradeContent=[{...manifest,questions:JSON.parse(fs.readFileSync(new URL('../baseline/content.json',import.meta.url))).questions},manifest];
 import {parse} from 'yaml';
 import {signatureBaseline,signatureScenarios,signatureOverlays,signatureStageMetrics,compareSignatureReports,performanceStatus,lifecycleSummary} from '../../tools/ci/signature359-metrics.mjs';
 import {signatureCohort,verifySignatureBuild,verifySignaturePair,verifySignatureWorkload} from '../../tools/ci/signature359-cohorts.mjs';
@@ -37,10 +39,10 @@ test('two fixed comparison cohorts cannot mix content, protocol, either engine r
  assert.equal(upgrade.candidate.sha,head);
  assert.throws(()=>signatureCohort('latest',head),/INVALID_SIGNATURE_COHORT/);
  assert.throws(()=>signatureCohort('upgrade','main'),/INVALID_SIGNATURE_COHORT/);
- const releases=pair=>pair.revisions.map(engineRevision=>({buildId:'b',sourceHash:'s',engineRevision,contentHash:pair.contentHash,protocolVersion:33}));
+ const releases=pair=>pair.revisions.map((engineRevision,i)=>({buildId:'b',sourceHash:'s',engineRevision,contentHash:i?pair.candidateHash??pair.contentHash:pair.contentHash,protocolVersion:33}));
  for(const pair of [history,upgrade]){
   const [a,b]=releases(pair);
-  verifySignaturePair(pair,a,b);
+  verifySignaturePair(pair,a,b,pair===upgrade?upgradeContent:undefined);
   verifySignatureBuild(a,{...a},'s','test');
   assert.throws(()=>verifySignatureBuild(a,a,'stale','test'),/STALE_BUILD/);
   for(const key of Object.keys(a))assert.throws(()=>verifySignatureBuild(a,{...a,[key]:'changed'},'s','test'),/UNPAIRED_BUILD/);
@@ -51,6 +53,14 @@ test('two fixed comparison cohorts cannot mix content, protocol, either engine r
   }
  }
  assert.throws(()=>verifySignaturePair(history,releases(history)[0],releases(upgrade)[1]),/GAMEPLAY_FINGERPRINT_CHANGED contentHash/);
+ const [a,b]=releases(upgrade);
+ assert.equal(b.contentHash,'017a809b42a8365b90c6fc9c79f433c5646cf74da8c9acc3299102a6da56cde6');
+ assert.throws(()=>verifySignaturePair(upgrade,a,{...b,contentHash:a.contentHash},upgradeContent),/contentHash/);
+ assert.throws(()=>verifySignaturePair(upgrade,a,b),/MISSING_MANIFEST/);
+ for(const mutate of [row=>row.questions.reverse(),row=>row.roster.reverse(),row=>row.maxLevel++]){
+  const changed=structuredClone(manifest);mutate(changed);
+  assert.throws(()=>verifySignaturePair(upgrade,a,b,[upgradeContent[0],changed]),/SIGNATURE_CONTENT/);
+ }
 });
 
 test('same 5 rounds, team modes, late survival stages, quality and ordered augment builds are required',()=>{

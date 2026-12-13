@@ -13,6 +13,15 @@ const modeFor=role=>pixiRole&&pixiRole!==role?'canvas':renderer;
 const h=await auditHarness({renderer,hostRenderer:modeFor('host'),studentRenderer:modeFor('attacker'),quality:'low',players:1,mode:'team-elim',viewport,studentContext:{hasTouch:true,isMobile:true}});
 const checks=[],metrics=[],videoPages=[],serverTrace=[];
 const label=process.env.COMBAT_LABEL||'candidate';
+// A timeout on a disabled button must not be confused with a missed contact.
+// Keep the runner, debt threshold and the original pause/exception path intact.
+const pause=h.room.pause.bind(h.room);
+h.room.pause=(...args)=>{
+ const point={stage:'pause',tick:h.room.world?.game.frame,debt:h.room.debt,
+  overloads:h.app.metrics.overloads,exception:!!args[0],heapUsed:process.memoryUsage().heapUsed};
+ serverTrace.push(point);console.error('Fixture pause',JSON.stringify(point));
+ return pause(...args);
+};
 try{
  const ctx=await h.browser.newContext({viewport,hasTouch:true,isMobile:true});h.contexts.push(ctx);await ctx.route(/dropbox/,r=>r.abort());
  const rival=await ctx.newPage();rival.on('pageerror',e=>h.errors.push(e.message));
@@ -21,7 +30,7 @@ try{
  await h.battle();const pages=[h.student,rival,h.host],w=h.room.world,[a,b]=h.room.students().map(m=>w.byId.get(m.id));
  for(const [alias,member]of [...h.room.members.values()].entries()){
   const peer=member.peer,send=peer.send.bind(peer),wire=peer.socket.send.bind(peer.socket);
-  const record=(stage,e)=>{if(!e||!['FX','SHOT_SPAWN','SHOT_TURN'].includes(e.type))return;serverTrace.push({stage,alias,wall:Date.now(),tick:e.serverTick,type:e.type,kind:e.data?.geometry?.kind,seq:e.data?.geometry?.seq||e.data?.actionSeq,life:e.data?.geometry?.lifeSeq||e.data?.life,targetLife:e.data?.geometry?.targetLife});if(serverTrace.length>256)serverTrace.shift();};
+  const record=(stage,e)=>{if(!e||!['FX','SHOT_SPAWN','SHOT_TURN'].includes(e.type))return;serverTrace.push({stage,alias,wall:Date.now(),tick:e.serverTick,type:e.type,eventId:e.eventId,source:e.data?.sourceId,target:e.data?.targetId,contact:e.data?.kind==='hit'&&e.data?.geometry?.confirmed,kind:e.data?.geometry?.kind,seq:e.data?.geometry?.seq||e.data?.actionSeq,life:e.data?.geometry?.lifeSeq||e.data?.life,targetLife:e.data?.geometry?.targetLife});if(serverTrace.length>256)serverTrace.shift();};
   peer.send=(type,payload,...rest)=>{if(type==='EVENT')record('enqueue',payload);return send(type,payload,...rest);};
   peer.socket.send=(data,...rest)=>{try{const packet=JSON.parse(data.toString());for(const message of packet.type==='EVENT_BATCH'?packet.payload.messages:[packet])if(message.type==='EVENT')record('wire',message.payload);}catch{}return wire(data,...rest);};
  }
@@ -35,7 +44,7 @@ try{
    window.m=await import('/src/main.js');window.closureTrace=[];window.closureWire={received:0,lastAt:0,delayed:injected};if(injected){const receive=m.net.receive.bind(m.net);let due=0;const gaps=[25,110,40,160];m.net.receive=message=>{const now=performance.now();due=Math.max(due+1,now+gaps[closureWire.received++%gaps.length]);setTimeout(()=>{closureWire.lastAt=performance.now();receive(message);},due-now);};}const r=m.renderer,body=r.actorBody.bind(r),image=r.image.bind(r);
    const objects=()=>[...r.sprites.values(),...r.textures.values()];let previous=new Set(objects());window.objectCounts={created:0,removed:0};
    window.drawMs=[];window.bodyPeak={};const draw=r.draw.bind(r);r.draw=(view,now)=>{const start=performance.now();window.closureClipRecord?.('view',{renderTick:view.renderTick,effects:view.effects.filter(e=>e.kind==='hit').slice(-12).map(e=>({tick:e.tick,receivedAt:e.receivedAt,displayTick:e.displayTick,life:e.geometry?.lifeSeq,targetLife:e.geometry?.targetLife}))});draw(view,now);drawMs.push(performance.now()-start);if(drawMs.length>1800)drawMs.shift();const next=new Set(objects());for(const o of next)if(!previous.has(o))objectCounts.created++;for(const o of previous)if(!next.has(o))objectCounts.removed++;previous=next;};
-   window.contactDraws=[];window.sfxCalls=[];const attack=r.paint.brPaintAttack,fx=m.audio.controller.sfx;m.audio.controller.sfx=(kind,level)=>{sfxCalls.push({kind,level,tick:m.timeline.samples.at(-1)?.state.serverTick});if(sfxCalls.length>80)sfxCalls.shift();return fx(kind,level);};r.paint.brPaintAttack=(p,row,...args)=>{const out=attack(p,row,...args);if(row[1]==='hit')window.closureClipRecord?.('paint-hit',{painted:!!out,life:row[13]?.lifeSeq,targetLife:row[13]?.targetLife,confirmed:!!row[13]?.confirmed});if(out&&row[1]==='hit'&&row[13]?.confirmed){contactDraws.push({x:row[2],y:row[3],level:row[12],life:row[13].lifeSeq,targetLife:row[13].targetLife,cast:row[13].castId});if(contactDraws.length>80)contactDraws.shift();}return out;};
+   window.contactDraws=[];window.sfxCalls=[];const attack=r.paint.brPaintAttack,fx=m.audio.controller.sfx;m.audio.controller.sfx=(kind,level)=>{sfxCalls.push({kind,level,tick:m.timeline.samples.at(-1)?.state.serverTick});if(sfxCalls.length>80)sfxCalls.shift();return fx(kind,level);};r.paint.brPaintAttack=(p,row,...args)=>{const out=attack(p,row,...args);if(row[1]==='hit')window.closureClipRecord?.('paint-hit',{painted:!!out,life:row[13]?.lifeSeq,targetLife:row[13]?.targetLife,confirmed:!!row[13]?.confirmed});if(out&&row[1]==='hit'&&row[13]?.confirmed){const effect=m.timeline.effects.find(e=>e.geometry===row[13]);contactDraws.push({eventId:effect?.id,source:effect?.sourceId,target:effect?.targetId,tick:effect?.tick,receivedAt:effect?.receivedAt,waitingAt:effect?.waitingAt,displayAt:effect?.firstVisibleAt,paintedAt:performance.now(),renderTick:m.timeline.renderTick,x:row[2],y:row[3],level:row[12],life:row[13].lifeSeq,targetLife:row[13].targetLife,cast:row[13].castId});if(contactDraws.length>80)contactDraws.shift();}return out;};
    window.bodyDraws=[];window.castEvents=[];window.poseSamples=[];let current=null;
    const channels=['active','hurts','walls'];
    const update=r.poses.update.bind(r.poses);r.poses.update=(...args)=>{const [map,actor,z,tick,now]=args,before=map.get(actor.id),shown=before?.shownAt,out=update(...args);if(before&&(before.life!==actor.lifeSeq||shown==null&&before.shownAt!=null||!map.has(actor.id))){closureTrace.push({kind:'sample',at:now,tick,eventTick:before.tick,id:actor.id,actorLife:actor.lifeSeq,poseLife:before.life,family:before.family,age:now-before.born,shown:before.shownAt??null,kept:map.has(actor.id),output:!!out});if(closureTrace.length>128)closureTrace.shift();}return out;};
@@ -51,8 +60,8 @@ try{
      const pose=r.poses[channel]?.get(current.id);
      if(!pose||pose.shownAt==null||channel==='hurts'&&!axis?.hurt&&!axis?.reflection||channel==='walls'&&!axis?.wall)continue;
      const z=r.cameraPose?.zoom||1,key=pose.family;bodyPeak[key]=Math.max(bodyPeak[key]||0,Math.hypot(x-current.x,y-current.y)*z);
-     if(!bodyDraws.some(row=>row.id===pose.id&&row.life===pose.life&&row.kind===pose.kind&&row.family===pose.family&&row.seq===pose.seq)){
-      bodyDraws.push({id:pose.id,life:pose.life,kind:pose.kind,family:pose.family,seq:pose.seq,channel,dx:x-current.x,dy:y-current.y,angle,squash,axisX:axis?.axisX,axisY:axis?.axisY});
+     if(!bodyDraws.some(row=>row.id===pose.id&&row.life===pose.life&&row.kind===pose.kind&&row.family===pose.family&&row.seq===pose.seq&&row.tick===pose.tick)){
+      bodyDraws.push({tick:pose.tick,eventId:pose.eventId,id:pose.id,life:pose.life,kind:pose.kind,family:pose.family,seq:pose.seq,channel,dx:x-current.x,dy:y-current.y,angle,squash,axisX:axis?.axisX,axisY:axis?.axisY});
      }
     }
    };
@@ -92,21 +101,30 @@ try{
   }
   const life=a.lifeSeq,tick=w.game.frame;h.publish();
   for(const page of pages)await page.waitForFunction(({id,life})=>m.timeline.samples.at(-1)?.state.actors.some(p=>p.id===id&&p.lifeSeq===life),{id:a.remoteId,life});
-  const stepStart=steps.length,hp=b.hp;const pendingTrace=[];const oldSpawn=w.entitySpawn;w.entitySpawn=e=>{if(pendingTrace.length<40)pendingTrace.push({kind:e.kind,start:e.start,actionSeq:e.ctx.actionSeq,ownerLife:e.ctx.ownerLifeSeq});oldSpawn?.(e);};const inputState=await h.student.evaluate(()=>({ability:m.timeline.predicted.abilityId,life:m.timeline.predicted.lifeSeq,recast:!!m.timeline.predicted.rw?.recast,profile:m.timeline.predicted.aimProfiles.skill.spec}));await h.student.locator('#br-'+kind).tap();
+  const contacts=[];const stepStart=steps.length,hp=b.hp;const pendingTrace=[];const oldSpawn=w.entitySpawn;w.entitySpawn=e=>{if(pendingTrace.length<40)pendingTrace.push({kind:e.kind,start:e.start,actionSeq:e.ctx.actionSeq,ownerLife:e.ctx.ownerLifeSeq});oldSpawn?.(e);};const inputState=await h.student.evaluate(()=>({ability:m.timeline.predicted.abilityId,life:m.timeline.predicted.lifeSeq,recast:!!m.timeline.predicted.rw?.recast,profile:m.timeline.predicted.aimProfiles.skill.spec}));await h.student.locator('#br-'+kind).tap();
   const seq=await h.student.evaluate(k=>m.controls.actions[k],kind);
   for(const [role,page] of pages.entries()){
    try{
     await page.waitForFunction(({id,life,seq,family})=>bodyDraws.some(row=>row.id===id&&row.life===life&&row.seq===seq&&row.family===family),{id:a.remoteId,life,seq,family},{timeout:7000});
-    if(kind==='attack'){await page.waitForFunction(({id,life})=>bodyDraws.some(row=>row.id===id&&row.life===life&&row.family==='hit'),{id:b.remoteId,life:b.lifeSeq},{timeout:3500});await page.waitForFunction(({life,targetLife})=>contactDraws.some(d=>d.life===life&&d.targetLife===targetLife),{life,targetLife:b.lifeSeq});}
+    if(kind==='attack'){
+     const hit={source:a.remoteId,target:b.remoteId,life,targetLife:b.lifeSeq,tick};
+     await page.waitForFunction(h=>bodyDraws.some(r=>r.id===h.target&&r.life===h.targetLife&&r.family==='hit'&&r.tick>=h.tick),hit,{timeout:3500});
+     const mark=await page.waitForFunction(h=>contactDraws.find(d=>d.eventId&&d.source===h.source&&d.target===h.target&&
+      d.life===h.life&&d.targetLife===h.targetLife&&d.tick>=h.tick&&
+      bodyDraws.some(r=>r.id===d.target&&r.life===d.targetLife&&r.family==='hit'&&r.tick===d.tick&&(!r.eventId||r.eventId===d.eventId))),hit);
+     const painted=await mark.jsonValue();await mark.dispose();
+     assert.ok(serverTrace.some(e=>e.contact&&e.eventId===painted.eventId&&e.tick===painted.tick&&e.source===hit.source&&e.target===hit.target),'current server contact');
+     contacts.push({role:roles[role],...painted});
+    }
    }catch(error){
-    throw Error(JSON.stringify({abilityId,kind,family,role,seq,life,inputState,spawn:pendingTrace,active:w.game.rw.entities.map(e=>({kind:e.kind,dead:e.dead,reason:e.reason})),lastCast:a.rw?.lastCast&&{id:a.rw.lastCast.abilityId,seq:a.rw.lastCast.actionSeq},position:{x:a.pos.x,y:a.pos.y},step:w.game.frame-tick,fired:[a.firedAttackSeq,a.firedSkillSeq],draws:await page.evaluate(()=>({draws:bodyDraws.slice(-6),events:castEvents,samples:poseSamples})),events:w.game.studentFx.slice(-5).map(e=>[e.type,e.geometry?.kind,e.geometry?.seq]),fault:h.room.lastFault}),{cause:error});
+    throw Error(JSON.stringify({abilityId,kind,family,role,seq,life,inputState,spawn:pendingTrace,active:w.game.rw.entities.map(e=>({kind:e.kind,dead:e.dead,reason:e.reason})),lastCast:a.rw?.lastCast&&{id:a.rw.lastCast.abilityId,seq:a.rw.lastCast.actionSeq},position:{x:a.pos.x,y:a.pos.y},step:w.game.frame-tick,fired:[a.firedAttackSeq,a.firedSkillSeq],draws:await page.evaluate(()=>({contacts:contactDraws.slice(-4),draws:bodyDraws.slice(-6),events:castEvents,samples:poseSamples})),events:w.game.studentFx.slice(-5).map(e=>[e.type,e.geometry?.kind,e.geometry?.seq]),fault:h.room.lastFault}),{cause:error});
    }
   }
   assert.equal(a[kind==='attack'?'firedAttackSeq':'firedSkillSeq'],seq);
   if(family==='recoil')assert.ok(w.game.frame-tick>=24,'sniper recoil must wait for the projectile, past its windup');
   if(kind==='attack'){assert.ok(b.hp<hp,'confirmed damage');const distance=w.brBasicStepDistance(a.ability,a.run.mods,w.brCooldownRate(a,'attack'));assert.equal(steps.length,stepStart+1);assert.ok(Math.abs(steps.at(-1).actual-distance)<.1,JSON.stringify({distance,observed:steps.at(-1)}));}
   w.entitySpawn=oldSpawn;await delay(180);
-  checks.push({abilityId,family,seq,step:steps.length>stepStart?steps.at(-1):null,advancedTicks:w.game.frame-tick,screens:3});
+  checks.push({abilityId,family,seq,damage:hp-b.hp,contacts,step:steps.length>stepStart?steps.at(-1):null,advancedTicks:w.game.frame-tick,screens:3});
  }
  for(const [role,page] of pages.entries())metrics.push(await page.evaluate(role=>{const stats=a=>{const b=a.slice().sort((a,b)=>a-b);return {n:b.length,p50:b[Math.floor(b.length*.5)]||0,p95:b[Math.floor(b.length*.95)]||0,p99:b[Math.floor(b.length*.99)]||0,over33:b.filter(x=>x>33.3).length};};return {role,draw:stats(drawMs),raf:stats(m.renderer.frameTimes),bodyPeak,sfxCalls,contactDraws:contactDraws.length};},role));
  await h.command('END');await h.command('REMATCH');await h.student.locator('#br-student-wait').waitFor();
@@ -119,4 +137,4 @@ try{
  for(const row of resources){assert.equal(row.retained,0,JSON.stringify(resources));assert.equal(row.poses,0);assert.equal(row.contacts,0);}
  checks.push({afterTwoRematches:resources});
  assert.deepEqual(h.errors,[]);console.log(checks);
-}finally{fs.mkdirSync('artifacts/combat',{recursive:true});fs.writeFileSync('artifacts/combat/feel-'+renderer+'-'+label+(pixiRole?'-'+pixiRole:'')+'.json',JSON.stringify({serverTrace,closureTrace:await Promise.all(videoPages.map(async([role,page])=>({role,...await page.evaluate(()=>({wire:window.closureWire,turn:window.turnTrace,clips:window.closureClips,delivery:window.deliveryObserved,poses:window.closureTrace,draws:window.bodyDraws,events:window.castEvents})).catch(()=>({unavailable:true}))}))),ms:Date.now()-started,pixiRole:pixiRole||'all',renderers:roles.map(modeFor),checks,metrics},null,2));if(process.env.COMBAT_VIDEO_DIR){const saves=videoPages.filter(([,page])=>page.video()).map(([role,page])=>page.video().saveAs(process.env.COMBAT_VIDEO_DIR+'/'+role+'.webm'));await Promise.all(h.contexts.map(c=>c.close()));await Promise.all(saves);}await h.close();}
+}finally{fs.mkdirSync('artifacts/combat',{recursive:true});fs.writeFileSync('artifacts/combat/feel-'+renderer+'-'+label+(pixiRole?'-'+pixiRole:'')+'.json',JSON.stringify({serverTrace,closureTrace:await Promise.all(videoPages.map(async([role,page])=>({role,...await page.evaluate(()=>({wire:window.closureWire,turn:window.turnTrace,clips:window.closureClips,delivery:window.deliveryObserved,poses:window.closureTrace,contacts:window.contactDraws,draws:window.bodyDraws,events:window.castEvents})).catch(()=>({unavailable:true}))}))),ms:Date.now()-started,pixiRole:pixiRole||'all',renderers:roles.map(modeFor),checks,metrics},null,2));if(process.env.COMBAT_VIDEO_DIR){const saves=videoPages.filter(([,page])=>page.video()).map(([role,page])=>page.video().saveAs(process.env.COMBAT_VIDEO_DIR+'/'+role+'.webm'));await Promise.all(h.contexts.map(c=>c.close()));await Promise.all(saves);}await h.close();}

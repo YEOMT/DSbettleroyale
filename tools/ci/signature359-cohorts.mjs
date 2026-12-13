@@ -1,8 +1,9 @@
+import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {signatureBaseline} from './signature359-metrics.mjs';
 
-// Both cohorts compare releases with identical content. Only the explicit
-// v36.2 -> v36.3 pair crosses a rule revision, with the new supply disabled.
+// The historical pair has identical content. The upgrade allows the exact
+// English bank change only, and still pins both releases and revisions.
 const historicalRevision='v35.7-authority-1-overdrive-ii';
 export function signatureCohort(name,head){
  if(name==='history')return {
@@ -13,6 +14,7 @@ export function signatureCohort(name,head){
  if(name==='upgrade'&&/^[a-f0-9]{40}$/.test(head))return {
   name,base:{label:'v362',sha:'18e759efdf3e6efb8a6135025f92a81482165011'},candidate:{label:'candidate',sha:head},
   contentHash:'a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84',
+  candidateHash:'017a809b42a8365b90c6fc9c79f433c5646cf74da8c9acc3299102a6da56cde6',
   revisions:['v36.2-authority-gauntlet','v36.3-authority-legendary']
  };
  throw Error('INVALID_SIGNATURE_COHORT');
@@ -25,12 +27,20 @@ export function verifySignatureBuild(release,client,source,label){
  if(release.sourceHash!==source)throw Error('STALE_BUILD '+label);
 }
 
-export function verifySignaturePair(cohort,before,after){
- for(const key of ['protocolVersion','contentHash']){
-  if(before[key]!==after[key])throw Error('GAMEPLAY_FINGERPRINT_CHANGED '+key);
- }
- if(before.contentHash!==cohort.contentHash||before.protocolVersion!==33)throw Error('UNEXPECTED_SIGNATURE_CONTENT_OR_PROTOCOL');
+const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+export function verifySignaturePair(cohort,before,after,manifests){
+ if(before.protocolVersion!==after.protocolVersion)throw Error('GAMEPLAY_FINGERPRINT_CHANGED protocolVersion');
+ if(before.contentHash!==cohort.contentHash||after.contentHash!==(cohort.candidateHash??cohort.contentHash))
+  throw Error('GAMEPLAY_FINGERPRINT_CHANGED contentHash');
+ if(before.protocolVersion!==33)throw Error('UNEXPECTED_SIGNATURE_CONTENT_OR_PROTOCOL');
  if(before.engineRevision!==cohort.revisions[0]||after.engineRevision!==cohort.revisions[1])throw Error('GAMEPLAY_FINGERPRINT_CHANGED engineRevision');
+ if(cohort.name==='upgrade'){
+  const [base,candidate]=manifests||[];
+  if(!base||!candidate)throw Error('MISSING_MANIFEST');
+  if(hash(base)!==before.contentHash||hash(candidate)!==after.contentHash||
+     hash(candidate.questions)!=='23565f6e78970741ac5c0e0c7a98019cb874533b9b8de7564532086a6741bce7'||
+     !isDeepStrictEqual({...candidate,questions:base.questions},base))throw Error('SIGNATURE_CONTENT_CHANGED');
+ }
 }
 
 // Keep a failed run's own diagnostics, but never compare mismatched windows.

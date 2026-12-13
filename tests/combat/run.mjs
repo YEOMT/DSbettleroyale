@@ -34,6 +34,11 @@ try{
   run(['tests/combat/controls353.mjs',renderer]);
   run(['tests/combat/mobile-touch.mjs',renderer]);
   if(renderer==='canvas')run(['tests/combat/mobile-touch.mjs','canvas','webkit']);
+  run(['tests/combat/legendary363-live.mjs',renderer]);
+  if(renderer==='canvas'){
+   run(['tests/combat/classroom3632.mjs']);
+   run(['tests/combat/solo3632.mjs',renderer]);
+  }
  }else{
   if(renderer==='canvas'){run(['tests/combat/classroom-rematch.mjs']);run(['tests/combat/classroom-ui.mjs']);}
   if(recoveryPart!=='roster'){

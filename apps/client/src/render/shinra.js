@@ -71,7 +71,7 @@ function layer(r,Graphics,key,x,y){
         r.world.addChildAt(g,r.world.getChildIndex(r.g));
         r.sprites.set(key,g);
     }
-    g.visible=true;g.position.set(x,y);
+    g.drawStamp=r.drawStamp;g.visible=true;g.position.set(x,y);
     return g;
 }
 
