@@ -13,6 +13,15 @@ const modeFor=role=>pixiRole&&pixiRole!==role?'canvas':renderer;
 const h=await auditHarness({renderer,hostRenderer:modeFor('host'),studentRenderer:modeFor('attacker'),quality:'low',players:1,mode:'team-elim',viewport,studentContext:{hasTouch:true,isMobile:true}});
 const checks=[],metrics=[],videoPages=[],serverTrace=[];
 const label=process.env.COMBAT_LABEL||'candidate';
+// A timeout on a disabled button must not be confused with a missed contact.
+// Keep the runner, debt threshold and the original pause/exception path intact.
+const pause=h.room.pause.bind(h.room);
+h.room.pause=(...args)=>{
+ const point={stage:'pause',tick:h.room.world?.game.frame,debt:h.room.debt,
+  overloads:h.app.metrics.overloads,exception:!!args[0],heapUsed:process.memoryUsage().heapUsed};
+ serverTrace.push(point);console.error('Fixture pause',JSON.stringify(point));
+ return pause(...args);
+};
 try{
  const ctx=await h.browser.newContext({viewport,hasTouch:true,isMobile:true});h.contexts.push(ctx);await ctx.route(/dropbox/,r=>r.abort());
  const rival=await ctx.newPage();rival.on('pageerror',e=>h.errors.push(e.message));

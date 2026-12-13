@@ -14,6 +14,34 @@ on:
 permissions:
   contents: read
 jobs:
+  host-contact:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 10
+    env:
+      COMBAT_PIXI_ROLE: host
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - name: Measure three independent teacher sessions, retaining every failure
+        shell: bash
+        run: |
+          failed=0
+          for round in 1 2 3; do
+            node tests/combat/run.mjs pixi continuous || failed=1
+            mv artifacts/combat "artifacts/host-$round"
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: teacher-contact-${{ github.sha }}
+          path: artifacts/host-*
+          if-no-files-found: error
+          retention-days: 30
   overlap:
     runs-on: ubuntu-24.04
     container: mcr.microsoft.com/playwright:v1.56.1-noble
