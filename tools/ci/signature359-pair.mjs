@@ -1,6 +1,7 @@
 // Fixed historical pair or exact v36.2 and PR head. One attempt per build.
 import fs from 'node:fs';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {sourceHash} from '../build-id.mjs';
@@ -47,7 +48,9 @@ try{
   verifySignatureBuild(release,client,source,version.label);
   report.builds.push({label:version.label,sha:version.sha,...release});
  }
- verifySignaturePair(pair,...report.builds);
+ const manifests=pair.name==='upgrade'?await Promise.all(versions.map(async v=>
+  (await import(pathToFileURL(path.join(v.cwd,'packages/content/src/manifest.js')).href)).manifest)):undefined;
+ verifySignaturePair(pair,...report.builds,manifests);
  for(const version of versions){
   const result=run(version.label,version.cwd,['tests/combat/recovery356-live.mjs',version.label,renderer,quality],{
    SMOOTH358:'1',OVERDRIVE357:'1',CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',POLISH_ACTION_TRACE:'1',SIGNATURE_INPUT_WINDOWS:'1',

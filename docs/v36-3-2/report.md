@@ -70,6 +70,10 @@ Windows, Chrome 157.0.8103.81, Intel Iris Xe D3D11에서 서버와 브라우저�
 
 ### 실패 보존
 
+- [첫 시각 비교](https://github.com/YEOMT/DSbettleroyale/actions/runs/49087383185)는 16/18 작업 성공이다. Pixi balanced first의 emoji-133과 third의 emoji-022 스킬 접촉에서 **고정 과거 기준판 FAIL, 후보 PASS**였다. 과거 소스와 표시 검사를 수정하지 않았다. 첫 제출 Quick은 8+777건 PASS이며 교사와 상대 Pixi 연속 전투도 PASS했다.
+
+- 최초 PR 제출 `a599f0e`의 [v35.9 upgrade 3건](https://github.com/YEOMT/DSbettleroyale/actions/runs/49087383115)은 빌드 후 `GAMEPLAY_FINGERPRINT_CHANGED contentHash`로 INFRA_FAILURE, 경기 비교 NOT_RUN이었다. 고정 v36.2의 54문항과 이번 50문항은 해시가 다르다. `tools/ci/signature359-cohorts.mjs`와 `signature359-pair.mjs`가 각각의 고정 해시, 두 빌드의 실제 생성 데이터, 승인 문항의 해시, 문항을 제외한 전 필드의 완전 일치를 모두 확인한다. 이전 history 비교, 각 빌드의 클라이언트·서버 해시 일치와 프로토콜·엔진 검사, 경기 수와 시나리오는 그대로다. 해당 단위 5건과 최초 실패 산출물 3개를 두 실제 manifest에 대조한 사전 검사 PASS. 새 실행 결과는 PR에 남긴다.
+
 - 기준판 브라우저에서 비활성 경기 시간 선택, 시험용 DOM의 style 누락, 잠긴 퀴즈 보기 재선택, 입력 계측의 캡처 지연 및 재접속 뒤 이전 소켓 관측, 단축 실전에서 앞선 신라천정 적중까지 집계한 시험 오류가 있었다. 유효한 모드에서 시간을 선택하고 잠금이 풀린 실제 문제와 현재 소켓·입력 시점·공격 틱을 대조하도록 시험을 고쳤다.
 - `0b03c42` Windows 연속 교사 3회는 모두 TIMEOUT이다. 첫 회는 핵주먹 2타까지 3화면에서 확인한 뒤 다른 스킬이, 나머지 두 회는 첫 공격 버튼이 PAUSED였다. 그때 서버의 중지 이유를 기록하지 않아 원인을 단정하지 않는다. 이후 기존 pause 경로를 그대로 호출하며 틱·debt·과부하 횟수·예외 여부를 남겼다. 최종 시험의 통과로 앞선 실패를 지우지 않았다.
 - [1차](https://github.com/YEOMT/DSbettleroyale/actions/runs/49084320313)와 [2차](https://github.com/YEOMT/DSbettleroyale/actions/runs/49085406078) 모두 Canvas 비교만 5쌍을 충족했다. 성능 수치는 성공한 쌍과 모든 시도의 기술 통계를 구분한다. 유효 쌍이 없는 조건은 개선 확정 불가다.

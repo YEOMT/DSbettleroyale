@@ -6,6 +6,8 @@
 - [변경·재현 화면·실패 이력](v36-3-2/report.md) · [3단계 전후 성능표](v36-3-2/performance.md). 단어장 저장 확인과 복구, 리롤과 시간 표시, 이동 중 조준, 첫 접촉 및 Pixi 폭발 예약을 수정했다. 서버 전투 판정과 보호 기준은 유지했다.
 - 퀴즈·조준·전설 회귀 61건, 접촉·예약 21건, 별도 parity 88건, Chrome 교실·재경기와 Canvas/Pixi 단축 전투 PASS. Windows 첫 Quick과 중간 교사 세 차례 TIMEOUT을 보존했다. 최종 교사 단독 PASS, [독립 교사 3회와 성능 비교](https://github.com/YEOMT/DSbettleroyale/actions/runs/49086298126)에서 교사 3/3 PASS. 필수 CI 상태는 동일 작업 브랜치의 PR에 기록한다.
 - 최종 소프트웨어 GPU 20쌍 판정 일치. Canvas low 5/5, Pixi 20인 balanced 2/5, 30인 balanced 1/5, high 3/5로 성능 PARTIAL이다. 실물 교실·분리 GPU·운영 시험 NOT_RUN. 병합과 배포를 보류한다.
+- [Draft PR #38](https://github.com/YEOMT/DSbettleroyale/pull/38). 첫 빌드의 클라이언트와 서버 /version 일치 PASS. 이전 버전 비교 3건이 새 단어장의 해시 차이로 중단됐다. 두 해시와 문항 외 데이터 일치를 독립 검증하도록 수정한 뒤 단위 5건과 최초 산출물 3건의 해시 검사를 통과했다.
+- [첫 제출 필수 CI](https://github.com/YEOMT/DSbettleroyale/actions/runs/49087383116)에서 Quick 785건, 빌드, 전투 9개, Targeted, isolated-release와 required-checks PASS. 캐릭터 샤드와 roster10은 범위 밖 SKIPPED. 제출 후 수정은 과거 버전 비교 도구·단위 검사·기록에 한정했다.
 
 ## v36.3.1 전설 보급 안정화 · 2026-12-13
 
