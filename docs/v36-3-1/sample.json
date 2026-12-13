@@ -1,0 +1,67 @@
+{
+  "scope": "Offline synthetic SOLO fixtures, six actors, one sample per condition. Not classroom statistics.",
+  "seed": "legendary363-sample",
+  "hz": 60,
+  "supplies": {
+    "conditions": "Scheduler only, fixed ring, scripted pickup and use, clear effects between waves.",
+    "slots": 7,
+    "warnings": 4,
+    "pickups": 3,
+    "uses": 2,
+    "rows": [
+      {
+        "kind": "hourglass",
+        "tick": 6000,
+        "warned": true,
+        "claimed": true,
+        "used": true
+      },
+      {
+        "kind": "gauntlet",
+        "tick": 7500,
+        "warned": true,
+        "claimed": true,
+        "used": true
+      },
+      {
+        "kind": "hourglass",
+        "tick": 9000,
+        "warned": true,
+        "claimed": true,
+        "used": false
+      },
+      {
+        "kind": "shinra",
+        "tick": 10500,
+        "warned": true,
+        "claimed": false,
+        "used": false
+      }
+    ]
+  },
+  "giant": {
+    "conditions": "One emitter vs stationary target, four incoming shooters, one attack each per second. 18 s observation cap.",
+    "untreated": {
+      "survivalTicksObserved": 1080,
+      "secondsObserved": 18,
+      "censored": true,
+      "basicHits": 18,
+      "basicHitsInFirstEightSeconds": 8
+    },
+    "usedAtTickZero": {
+      "survivalTicksObserved": 1080,
+      "secondsObserved": 18,
+      "censored": true,
+      "basicHits": 18,
+      "basicHitsInFirstEightSeconds": 8
+    }
+  },
+  "shinra": {
+    "conditions": "One isolated cast, five targets, one scripted escape at 4 units/tick, one outside pull range.",
+    "targets": 5,
+    "pulled": 4,
+    "blastHit": 3,
+    "hitAmongPulled": 3,
+    "ratio": 0.75
+  }
+}

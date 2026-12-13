@@ -1,0 +1,63 @@
+name: Legendary overlap comparison
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/v36-3-1-legendary-stability]
+    paths:
+      - '.github/workflows/legendary3631.yml'
+      - 'tests/combat/stability3631-bench.mjs'
+      - 'tests/combat/stability3631-receivers.mjs'
+      - 'tests/combat/stability3631-compare.mjs'
+permissions:
+  contents: read
+jobs:
+  overlap:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        quality: [low, balanced, high]
+    env:
+      QUALITY: ${{ matrix.quality }}
+      BASE_SHA: 3144fc1ce74f3cb8ed4c5d8b586ee2c1bcb941c0
+      PLAYWRIGHT_CHANNEL: chromium
+      BROWSER_SOFTWARE_GL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - name: Measure five independent pairs on one runner
+        shell: bash
+        run: |
+          mkdir -p artifacts/legendary/base
+          git -c safe.directory="$PWD" archive "$BASE_SHA" apps packages tests tools package.json package-lock.json | tar -x -C artifacts/legendary/base
+          failed=0
+          for round in 1 2 3 4 5; do
+            arms="base patch"
+            if (( round % 2 == 0 )); then arms="patch base"; fi
+            for arm in $arms; do
+              source=.
+              if [[ $arm == base ]]; then source=artifacts/legendary/base; fi
+              echo "Round $round $QUALITY $arm"
+              node tests/combat/stability3631-bench.mjs "$source" "$QUALITY" "artifacts/legendary/runs/$round-$QUALITY-$arm" || failed=1
+            done
+          done
+          node tests/combat/stability3631-compare.mjs artifacts/legendary/runs artifacts/legendary/evidence
+          node -e "require('node:assert/strict').equal(require('./artifacts/legendary/evidence/comparison.json').all[process.env.QUALITY].matched,5)"
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: overlap-${{ matrix.quality }}-${{ github.sha }}
+          path: |
+            artifacts/legendary/evidence/
+            artifacts/legendary/runs/*/report.json
+            artifacts/legendary/runs/*/raw.json.gz
+          if-no-files-found: error
+          retention-days: 30

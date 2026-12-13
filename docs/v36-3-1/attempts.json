@@ -1,0 +1,226 @@
+{
+ "pilot": {
+  "status": "FAIL",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 483,
+  "connected": 30,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": []
+ },
+ "pilot2": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 796,
+  "connected": 30,
+  "overloads": 0,
+  "errors": []
+ },
+ "pilot3": {
+  "status": "PASS",
+  "version": "36.3.1",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": []
+ },
+ "paired/1-balanced-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "balanced",
+  "ticks": 795,
+  "connected": 20,
+  "overloads": 0,
+  "errors": []
+ },
+ "paired/1-balanced-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "balanced",
+  "error": "page.evaluate: TypeError: Failed to fetch dynamically imported module"
+ },
+ "paired/1-high-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": []
+ },
+ "paired/1-high-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "high",
+  "error": "page.evaluate: TypeError: Failed to fetch dynamically imported module"
+ },
+ "final/1-balanced-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "balanced",
+  "ticks": 795,
+  "connected": 20,
+  "overloads": 0,
+  "errors": []
+ },
+ "final/1-high-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": []
+ },
+ "final/1-high-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "high",
+  "ticks": 260,
+  "connected": 30,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": []
+ },
+ "worker/1-balanced-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "balanced",
+  "ticks": 795,
+  "connected": 20,
+  "overloads": 0,
+  "errors": []
+ },
+ "worker/1-balanced-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "balanced",
+  "ticks": 257,
+  "connected": 20,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": []
+ },
+ "worker/1-high-base": {
+  "status": "FAIL",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 433,
+  "connected": 30,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": []
+ },
+ "worker/1-high-patch": {
+  "status": "PASS",
+  "version": "36.3.1",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": []
+ },
+ "measure/1-balanced-base": {
+  "status": "FAIL",
+  "version": "36.3.0",
+  "quality": "balanced",
+  "ticks": 570,
+  "connected": 20,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": [],
+  "debt": {
+   "count": 554,
+   "mean": 20.503084235859877,
+   "p95": 16.283566666667017,
+   "p99": 473.3024000000003,
+   "max": 598.7143666666655
+  }
+ },
+ "measure/1-balanced-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "balanced",
+  "ticks": 233,
+  "connected": 20,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": [],
+  "debt": {
+   "count": 270,
+   "mean": 23.33437345679027,
+   "p95": 16.25733333333232,
+   "p99": 582.7028666666653,
+   "max": 1321.9175666666652
+  }
+ },
+ "measure/1-high-base": {
+  "status": "PASS",
+  "version": "36.3.0",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": [],
+  "debt": {
+   "count": 940,
+   "mean": 7.829040780142364,
+   "p95": 15.76306666666795,
+   "p99": 16.446300000002356,
+   "max": 16.657200000001385
+  }
+ },
+ "measure/1-high-patch": {
+  "status": "PASS",
+  "version": "36.3.1",
+  "quality": "high",
+  "ticks": 795,
+  "connected": 30,
+  "overloads": 0,
+  "errors": [],
+  "debt": {
+   "count": 933,
+   "mean": 7.743771061092816,
+   "p95": 15.6466333333303,
+   "p99": 16.441333333328917,
+   "max": 25.09730000000093
+  }
+ },
+ "measure/1-low-base": {
+  "status": "FAIL",
+  "version": "36.3.0",
+  "quality": "low",
+  "ticks": 55,
+  "connected": 20,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": [],
+  "debt": {
+   "count": 12,
+   "mean": 579.2461583333353,
+   "p95": 910.3018333333362,
+   "p99": 910.3018333333362,
+   "max": 939.2732666666694
+  }
+ },
+ "measure/1-low-patch": {
+  "status": "FAIL",
+  "version": "36.3.1",
+  "quality": "low",
+  "ticks": 190,
+  "connected": 20,
+  "overloads": 1,
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players)",
+  "errors": [],
+  "debt": {
+   "count": 178,
+   "mean": 22.46296179775291,
+   "p95": 16.49936666666566,
+   "p99": 277.38660000000124,
+   "max": 1073.2543333333347
+  }
+ }
+}
