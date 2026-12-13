@@ -192,7 +192,7 @@ export class Renderer{
   const pose=this.teacher?this.camera.update(view,map,w,h,!!this.focus,dt,this.hostInsets()):this.studentCamera.update(self,this.controls?.lastMove,w,h,dt);
   const zoom=pose.zoom;this.cam={x:pose.x,y:pose.y};this.cameraPose=pose;
   if(this.teacher&&!view.capture&&pose.lod!=='performance'&&!this.session.reducedMotion){const e=view.hostEffects||{};this.cam.x-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.x||0);this.cam.y-=(Math.random()-.5)*(e.shakeAmount||0)+(e.cameraKick?.y||0);}
-  const aiming=this.controls?.gestures.size||this.controls?.mousePoint;
+  const aiming=this.controls?.gestures.size||this.controls?.mousePoint||this.controls?.legendary?.drag?.cursor;
   const shake=this.session.studentShake,ratio=shake&&!aiming&&!this.session.reducedMotion?Math.max(0,(shake.until-now)/shake.duration):0;if(ratio){this.cam.x-=Math.sin(now*.17+shake.seed)*shake.strength*ratio/zoom;this.cam.y-=Math.sin(now*.23+shake.seed*1.7)*shake.strength*.55*ratio/zoom;}
   let p;if(this.pixi){this.danger.clear();this.g.clear();this.fg.clear();for(const s of this.sprites.values())s.visible=false;for(const s of this.labels.values())s.visible=false;this.world.position.set(pose.screenX-this.cam.x*zoom,pose.screenY-this.cam.y*zoom);this.world.scale.set(zoom);p=this.paint.brCombatPainter(this.g,true);}
   else{const c=this.ctx;c.setTransform(this.dpr,0,0,this.dpr,0,0);c.fillStyle=this.teacher?'#101a30':'#07101d';c.fillRect(0,0,w,h);c.translate(pose.screenX,pose.screenY);c.scale(zoom,zoom);c.translate(-this.cam.x,-this.cam.y);p=this.paint.brCombatPainter(c,false);}
