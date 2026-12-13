@@ -53,13 +53,45 @@ function onset(r,a,item,tick){
         const samples=r.timeline.samples;
         const prev=samples.findLast(s=>s.state.serverTick<item.start);
         const visible=prev?.state.actors.some(v=>v.id===a.id&&v.lifeSeq===a.lifeSeq&&v.alive);
-        cue={show:!!visible,last:tick,start:item.start};
+        cue={show:!!visible,last:tick,start:item.start,actor:a.id,life:a.lifeSeq};
         ledger.set(key,cue);
         if(ledger.size>LEGENDARY.limit*2)ledger.delete(ledger.keys().next().value);
     }
     if(tick<cue.last||tick-cue.last>6)cue.show=false;
     cue.last=tick;
     return cue.show?Math.max(0,1-(tick-cue.start)/18):0;
+}
+
+// The cache is per renderer. Keep art shared by simultaneous uses, then
+// retire it once the corresponding visible sprites have been removed.
+function releaseSource(r,src){
+    const t=r.textures.get(src);
+    if(t){t.destroy(true);r.textures.delete(src);}
+}
+export function releaseLegendaryArt(r,view){
+    if(r.sandSource&&!view.spheres?.length){
+        releaseSource(r,r.sandSource);r.sandSource=null;
+    }
+    if(r.legendaryStarts?.size)for(const [key,cue] of r.legendaryStarts){
+        if(view.effectTick>=cue.start+18||!r.actorLayouts.has(cue.actor))r.legendaryStarts.delete(key);
+    }
+    if(!r.legendaryBadges&&!r.gloveSource&&!r.legendaryIcons)return;
+    // Four kinds and at most two badge variants per kind.
+    const drop=view.farm?.c?.[3];
+    for(const key in r.legendaryBadges){
+        if(view.actors.some(a=>{
+            const item=a.legendary;
+            return a.alive&&item&&item.life===a.lifeSeq&&key===item.kind+(item.phase==='active'?'-active':'');
+        }))continue;
+        releaseSource(r,r.legendaryBadges[key]);delete r.legendaryBadges[key];
+    }
+    for(const kind in r.legendaryIcons){
+        if(kind===drop||r.legendaryBadges?.[kind]||r.legendaryBadges?.[kind+'-active'])continue;
+        releaseSource(r,r.legendaryIcons[kind]);delete r.legendaryIcons[kind];
+    }
+    if(r.gloveSource&&drop!=='gauntlet'&&!view.actors.some(a=>a.gauntlet||a.legendary?.kind==='gauntlet')){
+        releaseSource(r,r.gloveSource);r.gloveSource=null;
+    }
 }
 
 function protection(p,a,radius,z,age,hourglass,lite){
@@ -82,7 +114,7 @@ function protection(p,a,radius,z,age,hourglass,lite){
 function badge(r,p,a,item,radius,z,haste,tick,guide){
     const active=item.phase==='active',age=tick-item.start;
     const lite=r.session.roomMeta?.graphicsPreset==='low'||r.session.reducedMotion;
-    const {x,y,size}=badgeLayout(a,radius,z,r.teacher,haste,guide,r.hostLayouts);
+    const {x,y,size}=r.actorLayouts?.get(a.id)?.badge??badgeLayout(a,radius,z,r.teacher,haste,guide,r.hostLayouts);
     if(active){
         if(item.kind==='hourglass'||item.kind==='shinra')
             protection(p,a,radius,z,age,item.kind==='hourglass',lite);
@@ -128,7 +160,7 @@ export function drawEquipment(r,p,a,view,z){
     const haste=speed?Math.max(8/z,Math.min(14/z,radius*.34)):0;
     const item=a.legendary;
     if(haste){
-        const x=a.x+radius+haste*.5, type=supplyTypes.haste;
+        const x=r.actorLayouts?.get(a.id)?.hasteX??a.x+radius+haste*.5, type=supplyTypes.haste;
         r.glyph(type.icon,x,a.y,haste,'supply-buff-'+a.id);
         p.arc(x,a.y,haste+3/z,top,top+tau*Math.min(1,(a.supplyEnd-tick)/type.duration),type.color,1,2/z);
     }

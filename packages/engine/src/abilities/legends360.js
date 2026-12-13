@@ -87,7 +87,10 @@ export function applyLegends360(S){
   const r=R.state(p).recast;r.end=Infinity;r.keepCooldown=true;
  });
  register(157,{kind:'eight-gates',shape:'circle',range:0,radius:0,durationFrames:300,cooldownFrames:1200,healthCost:.60,intervalFrames:60,description:'5초 이동·평타속도·평타범위 2배 · 매초 최대 HP 12%, 총 60% 소모(보호막 무시)',capabilities:caps()},(c,s)=>{
-  const fixed={...c,run:{...c.run,duration:1}},p=c.owner;R.state(p).gates360={ctx:c,start:now(c.g),end:now(c.g)+300,nextTick:now(c.g)+60,cost:p.maxHp*.12,paid:0};
+  const fixed={...c,run:{...c.run,duration:1}},p=c.owner,start=now(c.g);
+  const payments=s.durationFrames/s.intervalFrames;
+  R.state(p).gates360={ctx:c,start,end:start+s.durationFrames,nextTick:start+s.intervalFrames,
+   interval:s.intervalFrames,payments,fraction:s.healthCost/payments,paid:0};
   R.buff(fixed,p,'moveHaste',2,301);R.buff(fixed,p,'basicHaste',2,301);
  });
  register(158,{kind:'crescent-wave',shape:'line',range:1350,width:130,speed:24,damage:65,maxTargets:3,knockback:3,cooldownFrames:840,description:'전방 1350/폭 130 초승달 검기 1발 · 최대 3명 관통 · 대상당 65 피해 1회 · 벽 차단',capabilities:caps({damage:true,projectile:true,expandable:true,signatureRange:true})},(c,s)=>{
@@ -114,7 +117,14 @@ export function applyLegends360(S){
    }
    const m=s.mark360;if(m){if(!R.validContext(m.ctx)||!m.target.alive||R.life(m.target)!==m.targetLife){closeMark(p,g,'life');}
     else if(m.countdownEnd&&g.frame>=m.countdownEnd){const pos=R.copy(m.target.pos);R.area(m.ctx,pos,240,100,{stun:0,knockback:0,color:'#fbbf24'});closeMark(p,g,'detonated');}}
-   const b=s.gates360;if(b&&g.frame>=b.nextTick){b.nextTick+=60;b.paid++;p.hp=Math.max(0,p.hp-b.cost);if(p.hp<=0)costDeath(p,g);else if(b.paid>=5){s.gates360=null;s.buffs=s.buffs.filter(x=>x.ctx.castId!==b.ctx.castId);}}
+   const b=s.gates360;
+   if(b&&g.frame>=b.nextTick){
+    // Pay from current maximum HP after growth or a change of form. Shields do not absorb costs.
+    b.nextTick+=b.interval;b.paid++;
+    p.hp=Math.max(0,p.hp-p.maxHp*b.fraction);
+    if(p.hp<=0)costDeath(p,g);
+    else if(b.paid>=b.payments){s.gates360=null;s.buffs=s.buffs.filter(x=>x.ctx.castId!==b.ctx.castId);}
+   }
   }
  };
  const cleanup=R.cleanup;R.cleanup=(p,g,reason)=>{cancelHold(p,g,reason);closeMark(p,g,reason);if(p.rw?.bombMark360)closeMark(p.rw.bombMark360.ctx.owner,g,reason);if(g?.timeStop360?.owner===p)g.timeStop360=null;if(p.rw)p.rw.gates360=null;return cleanup(p,g,reason);};

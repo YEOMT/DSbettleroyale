@@ -168,14 +168,18 @@ function normal(ctx,autoBroadcast,teamMode){this.participants.forEach(p => {
                     if(p.team>0){drawTeamShapePath(ctx,p.team,p.pos.x,p.pos.y,tr);ctx.strokeStyle=brTeamKillColor(p.team);ctx.lineWidth=brTeamBorderWidth(this.zoom);ctx.stroke();}
                     ctx.globalAlpha = 1.0; 
 
-                    drawHostInfo(r,brCombatPainter(ctx,false),p.actor,p.radius,this.zoom,this.now,this.frame,this.names,false);
                 });}
 function lite(ctx){const painter=brCombatPainter(ctx,false);for(const p of this.participants){
  const a=p.actor,rad=p.radius,col=p.team?brTeamKillColor(p.team):({S:'#ff3859',A:'#facc15',B:'#60a5fa',C:'#34d399',F:'#cbd5e1'}[a.tier]||'#fff');
  if(!p.alive){const fade=Math.max(0,(p.deathVisualUntilAt-this.now)/750);if(fade){ctx.save();ctx.globalAlpha=fade;renderer.actorBody(p.cacheCanvas,a,a.x,a.y,rad*(.45+.55*fade),'actor-'+a.id,this.zoom,this.now,fade);ctx.restore();}continue;}
  painter.circle(a.x,a.y,rad,'#111827',1);renderer.actorBody(p.cacheCanvas,a,a.x,a.y,rad,'actor-'+a.id,this.zoom,this.now,a.flags&32?.3:1);painter.circle(a.x,a.y,rad,col,1,2/this.zoom);
- drawHostInfo(renderer,painter,a,rad,this.zoom,this.now,this.frame,this.names,true);
 }}
-function capture(ctx,g){const painter=brCombatPainter(ctx,false);for(const p of g.participants){if(!p.alive)continue;const rad=p.radius;painter.circle(p.pos.x,p.pos.y,rad,'#101623',1);renderer.actorBody(p.cacheCanvas,p.actor,p.pos.x,p.pos.y,rad,'actor-'+p.actor.id,g.zoom,g.now);painter.circle(p.pos.x,p.pos.y,rad,brTeamKillColor(p.team),1,brTeamBorderWidth(g.zoom,true));drawHostInfo(renderer,painter,p.actor,rad,g.zoom,g.now,g.frame,g.names,false);}}
-return (view,pose,now)=>{const participants=view.actors.map(a=>{let p=r.hostTracks.get(a.id);if(!p){p={};r.hostTracks.set(a.id,p);}Object.assign(p,a,a.visual,{actor:a,id:a.visual?.id||0,pos:{x:a.x,y:a.y},ability:abilities.get(a.abilityId)||{e:a.emoji,t:a.tier},run:{level:a.level},invisible:!!(a.flags&32),finalPhaseBoosted:!!(a.flags&64)});p.radius=hostDisplayRadius(a.radius,pose.zoom,innerWidth,innerHeight);p.cacheCanvas=hostInk(r.paint.brGetEmojiSprite(a.emoji),true);if(a.alive)p.deathVisualUntilAt=0;else if(!p.deathVisualUntilAt)p.deathVisualUntilAt=now+750;return p;});const g={participants,names:[],now,frame:view.renderTick,zoom:pose.zoom,finalPhase:view.presentation?.finalPhase,isVisualPerformanceMode:()=>pose.lod==='performance'},ctx=r.ctx;ctx.save();if(view.capture)capture(ctx,g);else if(pose.lod==='performance')lite.call(g,ctx);else normal.call(g,ctx,pose.lod==='broadcast',r.session.roomMeta?.mode==='solo'?0:1);ctx.restore();};
+function capture(ctx,g){const painter=brCombatPainter(ctx,false);for(const p of g.participants){if(!p.alive)continue;const rad=p.radius;painter.circle(p.pos.x,p.pos.y,rad,'#101623',1);renderer.actorBody(p.cacheCanvas,p.actor,p.pos.x,p.pos.y,rad,'actor-'+p.actor.id,g.zoom,g.now);painter.circle(p.pos.x,p.pos.y,rad,brTeamKillColor(p.team),1,brTeamBorderWidth(g.zoom,true));}}
+return (view,pose,now)=>{const participants=view.actors.map(a=>{let p=r.hostTracks.get(a.id);if(!p){p={};r.hostTracks.set(a.id,p);}Object.assign(p,a,a.visual,{actor:a,id:a.visual?.id||0,pos:{x:a.x,y:a.y},ability:abilities.get(a.abilityId)||{e:a.emoji,t:a.tier},run:{level:a.level},invisible:!!(a.flags&32),finalPhaseBoosted:!!(a.flags&64)});p.radius=hostDisplayRadius(a.radius,pose.zoom,innerWidth,innerHeight);p.cacheCanvas=hostInk(r.paint.brGetEmojiSprite(a.emoji),true);if(a.alive)p.deathVisualUntilAt=0;else if(!p.deathVisualUntilAt)p.deathVisualUntilAt=now+750;return p;});const g={participants,now,frame:view.renderTick,zoom:pose.zoom,finalPhase:view.presentation?.finalPhase,isVisualPerformanceMode:()=>pose.lod==='performance'},ctx=r.ctx;ctx.save();if(view.capture)capture(ctx,g);else if(pose.lod==='performance')lite.call(g,ctx);else normal.call(g,ctx,pose.lod==='broadcast',r.session.roomMeta?.mode==='solo'?0:1);ctx.restore();
+ // Draw the reserved HP bars after bodies on Canvas too. A later body
+ // must not obscure the health of the camera's priority target.
+ const painter=brCombatPainter(ctx,false);
+ for(const p of participants)if(p.actor.alive&&!p.actor.clone)
+  drawHostInfo(r,painter,p.actor,p.radius,g.zoom,g.now,g.frame);
+};
 }

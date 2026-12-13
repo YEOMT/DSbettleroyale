@@ -4,7 +4,8 @@ import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legen
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply} from './supplies.js';
 import {punchPose} from './gauntlet.js';
-import {drawEquipment} from './legendary.js';
+import {prepareActorLayout} from './actor-layout.js';
+import {drawEquipment,releaseLegendaryArt} from './legendary.js';
 import {drawSphere,drawSandBurst} from './shinra.js';
 import {StaticFloor} from './static-floor.js';
 import {hostAssetsReady} from './host-projectile.js';
@@ -53,6 +54,21 @@ export class Renderer{
   this.app=null;this.world=this.base=this.grid=this.mapOutline=this.smoke=this.danger=this.crateLayer=this.g=this.fg=this.screen=this.worldMask=this.smokeMap=this.maskBoundary=null;for(const t of this.textures.values())if(!t.destroyed)t.destroy(true);this.sprites.clear();this.labels.clear();this.textures.clear();
  }
  resize(){this.hudInsets=null;if(!this.ctx&&!this.pixi)return;const dpr=this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr);if(this.app)this.app.renderer.resize(innerWidth,innerHeight,dpr);else{this.canvas.width=innerWidth*dpr;this.canvas.height=innerHeight*dpr;this.dpr=dpr;}}
+ // Keep world-space circles as vectors. Only their transforms change while
+ // radius, zoom, border and team style remain the same.
+ rim(a,rad,z,color,detail,own,alpha=1){
+  const key='rim-'+a.id;
+  let layer=this.sprites.get(key);
+  if(!layer){
+   layer=new Graphics();this.sprites.set(key,layer);
+   this.world.addChildAt(layer,this.world.getChildIndex(this.g)+1);
+  }
+  layer.visible=true;layer.position.set(a.x,a.y);
+  const old=layer.rimStyle;
+  if(old&&old.rad===rad&&old.z===z&&old.color===color&&old.own===own&&old.detail===detail&&old.team===a.team&&old.alpha===alpha)return null;
+  layer.rimStyle={rad,z,color,own,detail,team:a.team,alpha};
+  return layer.clear();
+ }
  texture(source){let texture=this.textures.get(source);if(!texture){texture=Texture.from(source);this.textures.set(source,texture);}return texture;}
  image(source,x,y,r,key,rotation=0,alpha=1,squash=0,axis=null){
   // One axial affine transform of the cached bitmap. Identical coefficients
@@ -97,7 +113,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.hostLayoutActors=null;clearRoster10Scene(this);this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -117,7 +133,7 @@ export class Renderer{
     }
    }
    if(f.style==='mirror-contact'&&f.sourceId===view.self?.id&&now-(this.session.lastHurtSfxAt??-1000)>110){this.session.lastHurtSfxAt=now;this.paint.brPlaySfx('shield',1);}if(f.kind==='elimination'&&f.sourceId===view.self?.id)this.session.killConfirm={until:now+240,duration:240,heavy:true,confirmed:true,elimination:true};}while(this.seenFx.size>600)this.seenFx.delete(this.seenFx.values().next().value);}
- name(a,x,y,zoom,own){const source=this.paint.brGetNameSprite(a.name,own?'#fde68a':'#f8fafc',own),width=Math.min(156,source._labelW||136)/zoom,height=28/zoom,key='name-'+a.id;if(this.pixi){this.image(source,x,y,1,key);const sprite=this.sprites.get(key);sprite.width=width;sprite.height=height;}else this.ctx.drawImage(source,x-width/2,y-height/2,width,height);}
+ name(a,x,y,zoom,own,source=this.paint.brGetNameSprite(a.name,own?'#fde68a':'#f8fafc',own)){const width=Math.min(156,source._labelW||136)/zoom,height=28/zoom,key='name-'+a.id;if(this.pixi){this.image(source,x,y,1,key);const sprite=this.sprites.get(key);sprite.width=width;sprite.height=height;}else this.ctx.drawImage(source,x-width/2,y-height/2,width,height);}
  text(text,x,y,size,color,key,stableSize=false){if(this.pixi){let label=this.labels.get(key);if(!label){label=new Text({text,style:{fontFamily:'sans-serif',fontSize:size,fill:color,stroke:{color:'#06101e',width:3},fontWeight:'bold'}});label.anchor.set(.5);this.labels.set(key,label);this.world.addChild(label);}if(label.text!==text)label.text=text;
   // Camera zoom changes the displayed size continuously. Reuse the glyph
   // raster within 2%; position and exact displayed font size still update now.
@@ -170,7 +186,7 @@ export class Renderer{
  }
  draw(view,now){
   const stopped=timeStopVisible(view.actors);if(stopped!==this.timeStopped){this.timeStopped=stopped;this.canvas.style.filter=stopped?'invert(1)':'';}
-  this.hostLayouts?.clear();this.hostLayoutActors=this.teacher?view.actors:null;this.feedback(view,now);const map=this.timeline.static,self=view.actors.find(a=>a.id===view.self?.id),w=innerWidth,h=innerHeight;
+  this.feedback(view,now);const map=this.timeline.static,self=view.actors.find(a=>a.id===view.self?.id),w=innerWidth,h=innerHeight;
   const dt=Math.max(0,now-(this.drawAt??now-1000/60));this.drawAt=now;this.poseTick=view.renderTick;
   this.poses.renderedTick=view.renderTick;
   const pose=this.teacher?this.camera.update(view,map,w,h,!!this.focus,dt,this.hostInsets()):this.studentCamera.update(self,this.controls?.lastMove,w,h,dt);
@@ -231,21 +247,40 @@ export class Renderer{
    }
   }
   if(!this.teacher&&self?.alive){const speed=Math.hypot(self.vx||0,self.vy||0);if(speed>3.2){const ux=self.vx/speed,uy=self.vy/speed;for(let i=0;i<3;i++){const side=(i-1)*42/zoom,phase=((now*.12+i*29)%52)/zoom,x=self.x-ux*(58/zoom+phase)-uy*side,y=self.y-uy*(58/zoom+phase)+ux*side;p.line(x,y,x-ux*(24+i*3)/zoom,y-uy*(24+i*3)/zoom,'#bfdbfe',Math.min(.42,(speed-3)*.065),Math.max(1.5,2.2/zoom),'round');}}}
+  prepareActorLayout(this,view,self,pose,now,w,h);
   if(this.teacher){if(this.pixi)drawHostActors(this,p,foreground,view,pose,now);else this.hostCanvas(view,pose,now);}
   for(const a of (this.teacher?[]:view.actors)){let death=1;if(!a.alive){if(!this.deaths.has(a.id))this.deaths.set(a.id,now+750);death=Math.max(0,(this.deaths.get(a.id)-now)/750);if(death<=0)continue;}else this.deaths.delete(a.id);const color=a.team?this.paint.brTeamKillColor(a.team):({S:'#ff3859',A:'#facc15',B:'#60a5fa',C:'#34d399',F:'#cbd5e1'}[a.tier]);
    const hit=this.session.hitStates?.get(a.id),hitRatio=hit?Math.max(0,(hit.until-now)/hit.duration):0;if(hit&&!hitRatio)this.session.hitStates.delete(a.id);const own=a.id===self?.id&&!this.teacher,scale=a.alive?1:.42+.58*death,rad=a.radius*scale;
-   if(own&&a.alive&&!a.team)p.dashedCircle(a.x,a.y,Math.max(rad*1.4,26/zoom),'#fde047',.7,2/zoom);
-   p.circle(a.x,a.y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
-   if(!a.team)p.circle(a.x,a.y,rad-1.5,own?'#fde047':color,death,own?6:3);
+   // Pixi otherwise triangulates every unchanged round stroke on every submit.
+   // Cache only the rigid frame. Hit pulses, pose and all timed effects stay live.
+   let rim=p,x=a.x,y=a.y;
+   if(this.pixi&&a.alive){
+    const layer=this.rim(a,rad,zoom,color,this.session.roomMeta?.graphicsPreset!=='low',own);
+    rim=layer&&this.paint.brCombatPainter(layer,true);x=y=0;
+   }
+   if(rim){
+     if(own&&a.alive&&!a.team)rim.dashedCircle(x,y,Math.max(rad*1.4,26/zoom),'#fde047',.7,2/zoom);
+    rim.circle(x,y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
+    if(!a.team)rim.circle(x,y,rad-1.5,own?'#fde047':color,death,own?6:3);
+    if(this.session.roomMeta?.graphicsPreset!=='low'&&!a.team)rim.circle(x,y,rad*1.04,'#fff',own?.42:.24,Math.max(.7/zoom,1.1));
+   }
    if(a.alive&&a.flags&64)p.circle(a.x,a.y,rad*(1.42+.05*Math.sin(now*.01)),'#ff8a32',.84,Math.max(3,5/zoom));
    if(a.alive&&a.flags&24)p.circle(a.x,a.y,rad*1.36,a.flags&16?'#fbbf24':'#67e8f9',.78,Math.max(2,4/zoom));
-   if(this.session.roomMeta?.graphicsPreset!=='low'&&!a.team)p.circle(a.x,a.y,rad*1.04,'#fff',own?.42:.24,Math.max(.7/zoom,1.1));
    this.actorBody(this.paint.brGetEmojiSprite(a.emoji),a,a.x,a.y,rad,'actor-'+a.id,zoom,now,(a.flags&32?.42:1)*death,hitRatio*(hit?.squash||0));
    if(a.team)p.circle(a.x,a.y,rad,color,death,(this.teacher?3.25:4.75)/Math.max(.05,zoom));if(own&&a.team&&a.alive)p.circle(a.x,a.y,rad+9/zoom,'#fde047',1,1.5/zoom);
    if(!a.alive)continue;if(hitRatio)foreground.circle(a.x,a.y,rad*1.08,'#fff',hitRatio*hit.flash);
-   drawStudentHealth(this,p,a,zoom,now);
-   this.name(a,a.x,a.y-a.radius-26/zoom,zoom,a.id===self?.id);this.level(a,a.x,a.y-a.radius-(a.stunned||a.rw?.capture?70:52)/zoom,zoom,now);
+  }
+  if(!this.teacher)for(const a of view.actors){
+   if(!a.alive)continue;
+   const l=this.actorLayouts.get(a.id);
+   drawStudentHealth(this,foreground,a,zoom,now);
+   if(l.nameVisible)this.name(a,l.name.x,l.name.y,zoom,a===self,l.nameSource);
+   if(l.levelVisible)this.level(a,l.level.x,l.level.y,zoom,now);
    this.paint.brPaintReworkStatus(p,a.x,a.y,a.radius,zoom,a.rw,a.statusTick??view.renderTick,a.maxHp);
+  }
+  if(this.pixi&&self?.alive){
+   const label=this.sprites.get('level-'+self.id);
+   if(label?.visible&&this.world.getChildIndex(label)<this.world.children.length-2)this.world.setChildIndex(label,this.world.children.length-1);
   }
   drawLegends(this,foreground,view,zoom);
   let accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
@@ -276,14 +311,16 @@ export class Renderer{
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);
   if(this.pixi){for(const [key,s]of this.sprites){
    const prefix=['actor-','name-','level-','glow-','host-info-name-'].find(p=>key.startsWith(p));
-   if(prefix&&!ids.has(key.slice(prefix.length))||!s.visible&&(key.startsWith('legendary-')||key.startsWith('glove-')||key.startsWith('sand-')||key.startsWith('supply-buff-'))){
+   const label=prefix==='name-'||prefix==='host-info-name-'||prefix==='level-';
+   if(prefix&&!(label?this.actorLayouts:ids).has(key.slice(prefix.length))||!s.visible&&(key.startsWith('rim-')||key==='combat-supply'||key.startsWith('legendary-')||key.startsWith('glove-')||key.startsWith('sand-')||key.startsWith('supply-buff-'))){
     s.destroy();this.sprites.delete(key);
    }
   }
    for(const [key,l]of this.labels)if(key.startsWith('host-name-')&&!ids.has(key.slice(10))){l.destroy();this.labels.delete(key);}}
-  for(const [id,entry]of this.hostInfoSources||[])if(!ids.has(id)){const t=this.textures.get(entry.source);if(t){t.destroy(true);this.textures.delete(entry.source);}this.hostInfoSources.delete(id);}
+  for(const [id,entry]of this.hostInfoSources||[])if(!this.actorLayouts.has(id)){const t=this.textures.get(entry.source);if(t){t.destroy(true);this.textures.delete(entry.source);}this.hostInfoSources.delete(id);}
+  releaseLegendaryArt(this,view);
   pruneHealthTrails(this,now);
-  for(const [id,track]of this.tracks)if(!view.actors.some(a=>a.id===id&&a.alive))this.paint.brLevelPose(track,0,0,now,false);
+  for(const [id,track]of this.tracks)if(!this.actorLayouts.has(id))this.paint.brLevelPose(track,0,0,now,false);
   const hit=this.session.killConfirm||this.session.hitConfirm;if(hit&&now<hit.until){const ratio=Math.min(1,(hit.until-now)/hit.duration),r=(hit.heavy?19:14)*(1+(1-ratio)*.35)/zoom,col=hit.elimination?'#fb7185':hit.heavy?'#fde047':'#fff';for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;foreground.line(this.cam.x+Math.cos(a)*r*.42,this.cam.y+Math.sin(a)*r*.42,this.cam.x+Math.cos(a)*r,this.cam.y+Math.sin(a)*r,col,Math.min(1,ratio*1.7),(hit.heavy?4:3)/zoom,'round');}if(hit.elimination)this.text('K.O.',this.cam.x,this.cam.y+32/zoom,18/zoom,'#ffe4e6','ko');}
   if(!this.pixi)this.ctx.restore();this.staticFloor.outline(this,map,!!(view.capture&&map.boundary));
   screenEffects(this,view,pose,self,w,h,now);

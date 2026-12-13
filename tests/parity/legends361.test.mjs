@@ -55,7 +55,21 @@ __brScope.combatDashCircleTime = function combatDashCircleTime(x,y,dx,dy,r) {
  }
  const file='packages/engine/src/abilities/legends360.js',prefix=source=>source.replaceAll('\r\n','\n').split(' const wire=R.wirePlayer;')[0];
  const freeze="  if(p.legendary?.ready!=null){p.legendary.ready++;R.pauseTimed(p.legendary.punch,g);}\n";
- const authority=prefix(fs.readFileSync(file,'utf8'));
+ let authority=prefix(fs.readFileSync(file,'utf8'));
+ // v36.3.1 allows only the two exact dynamic payment substitutions.
+ for(const [prior,updated] of [
+  [
+    "const fixed={...c,run:{...c.run,duration:1}},p=c.owner;R.state(p).gates360={ctx:c,start:now(c.g),end:now(c.g)+300,nextTick:now(c.g)+60,cost:p.maxHp*.12,paid:0};",
+    "const fixed={...c,run:{...c.run,duration:1}},p=c.owner,start=now(c.g);\n  const payments=s.durationFrames/s.intervalFrames;\n  R.state(p).gates360={ctx:c,start,end:start+s.durationFrames,nextTick:start+s.intervalFrames,\n   interval:s.intervalFrames,payments,fraction:s.healthCost/payments,paid:0};"
+  ],
+  [
+    "const b=s.gates360;if(b&&g.frame>=b.nextTick){b.nextTick+=60;b.paid++;p.hp=Math.max(0,p.hp-b.cost);if(p.hp<=0)costDeath(p,g);else if(b.paid>=5){s.gates360=null;s.buffs=s.buffs.filter(x=>x.ctx.castId!==b.ctx.castId);}}",
+    "const b=s.gates360;\n   if(b&&g.frame>=b.nextTick){\n    // Pay from current maximum HP after growth or a change of form. Shields do not absorb costs.\n    b.nextTick+=b.interval;b.paid++;\n    p.hp=Math.max(0,p.hp-p.maxHp*b.fraction);\n    if(p.hp<=0)costDeath(p,g);\n    else if(b.paid>=b.payments){s.gates360=null;s.buffs=s.buffs.filter(x=>x.ctx.castId!==b.ctx.castId);}\n   }"
+  ]
+]){
+  assert.ok(authority.includes(updated));
+  authority=authority.replace(updated,prior);
+ }
  assert.ok(authority.includes(freeze));
  assert.equal(authority.replace(freeze,'').replace('p.combatBuff,p.legendary]', 'p.combatBuff]'),prefix(git(['show',base.base+':'+file])),'display metadata cannot change time-stop or held-skill authority');
 });
