@@ -21,6 +21,20 @@ test('only a current confirmed Shinra burst can take the stalled Pixi turn, coal
 const hit={type:'FX',serverTick:251,eventId:'server-1',data:{kind:'hit',sourceId:'a',targetId:'b',geometry:{
  confirmed:true,lifeSeq:2,targetLife:2,periodic:false,displayMs:210
 }}};
+test('queued snapshots crossing a burst wake it once before the next WS task, never early or after expiry',async t=>{
+ const {r,timeline,draws,now,cancel}=fixture(t);
+ const event={type:'FX',serverTick:251,eventId:'sand',data:{kind:'explosion',style:'shinra-burst',geometry:{displayMs:300}}};
+ timeline.renderTick=246;timeline.samples[0].clockAt=now;
+ timeline.event(event,now);requestCombatTurn(r,event,now);
+ const tick=serverTick=>{timeline.accept({serverTick,snapshotSeq:serverTick,actors:[],shots:[]},performance.now());r.cueTurn?.onSample?.();};
+ tick(252);await Promise.resolve();assert.equal(draws.length,0);
+ tick(258);await Promise.resolve();
+ assert.deepEqual(cancel,[45]);assert.equal(draws.length,1);
+ assert.ok(draws[0].renderTick>251&&draws[0].renderTick<269);
+ assert.ok(draws[0].effects.some(e=>e.id==='sand'));
+ tick(276);await Promise.resolve();assert.equal(draws.length,1);
+ assert.equal(timeline.frame(now+400).effects.length,0);
+});
 function fixture(t){
  const now=performance.now(),timeline=new Timeline(),draws=[],cancel=[];
  globalThis.document={hidden:false};

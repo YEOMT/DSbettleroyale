@@ -69,9 +69,13 @@ export class Timeline{
  preview(kind,seq,aim,power=1){const self=this.predicted;if(this.paused||!self)return;const now=performance.now();this.pendingInputs.set(kind+':'+seq,{kind,seq,until:now+3000});for(const q of previewShots(self,kind,seq,aim,now,power))this.previews.set(shotKey(q),q);const cue=previewCue(self,kind,seq,aim,this.renderTick);if(cue)this.effects.push(cue);}
  cancelPreview(kind,seq){this.pendingInputs.delete(kind+':'+seq);for(const [id,q]of this.previews)if(q.actionKind===kind&&q.actionSeq===seq)this.previews.delete(id);this.effects=this.effects.filter(f=>!f.preview||f.actionKind!==kind||f.actionSeq!==seq);}
  event(e,now=performance.now()){const d=e.data;if(e.type==='ESCAPE_STATE'){if(!this.escape||d.revision>this.escape.revision)this.escape=d;return;}if(e.type==='SHOT_SPAWN'||e.type==='SHOT_TURN'){this.spawns.set(d.id,{...d,tick:e.serverTick,seenInSnapshot:false});}else if(e.type==='SHOT_END')this.terminals.set(d.id,{...d,tick:e.serverTick});else if(e.type==='FX'){if(d.sourceId===this.predicted?.id&&d.geometry?.seq)this.effects=this.effects.filter(f=>!f.preview||f.actionKind!==d.geometry.kind||f.actionSeq!==d.geometry.seq);this.effects.push({...d,id:e.eventId,tick:e.serverTick,receivedAt:now});}if(this.effects.length>300)this.effects.splice(0,this.effects.length-300);for(const map of [this.terminals,this.spawns])while(map.size>2048)map.delete(map.keys().next().value);}
+ nextRenderTick(now){
+  const last=this.samples.at(-1);
+  return Math.max(this.renderTick,last.state.serverTick+Math.min(150,now-last.clockAt)*.06-4.5);
+ }
  frame(now=performance.now()){
   const last=this.samples.at(-1);if(!last)return null;
-  this.renderTick=Math.max(this.renderTick,last.state.serverTick+Math.min(150,now-last.clockAt)*.06-4.5);
+  this.renderTick=this.nextRenderTick(now);
   let left=this.samples[0],right=last;for(let i=1;i<this.samples.length;i++)if(this.samples[i].state.serverTick>=this.renderTick){left=this.samples[i-1];right=this.samples[i];break;}
   const span=right.state.serverTick-left.state.serverTick,alpha=span?Math.max(0,Math.min(1,(this.renderTick-left.state.serverTick)/span)):1;
   const {actors:priorActors,shots:priorShots}=indexes(this,left),statusTick=effectTick(this.renderTick,last.state.serverTick),actors=[];
