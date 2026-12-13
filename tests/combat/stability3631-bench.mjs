@@ -53,6 +53,12 @@ function stats(samples){
 function capture(){
  const r=auditApp.renderer;
  window.frames3631=[];window.tasks3631=[];
+ window.burstReceipts=[];
+ auditApp.net.addEventListener('event',({detail:e})=>{
+  if(e.type==='FX'&&e.data?.style==='shinra-burst')
+   burstReceipts.push({id:e.eventId,tick:e.serverTick,received:performance.now(),
+    cursor:r.timeline.renderTick,snapshot:r.timeline.samples.at(-1)?.state.serverTick});
+ });
  const watched=new WeakSet(),watch=o=>{if(!watched.has(o)){watched.add(o);o.on('visibleChanged',()=>{if(window.cost)cost.toggles++;});}};
  const gl=r.app?.renderer?.gl;
  if(gl)for(const name of ['drawElements','drawArrays']){
@@ -181,7 +187,7 @@ try{
  report.paused=room.safePaused;
  report.debt=metrics.debtMs.report();
  if(report.paused||g.frame<795){
-  for(const [i,p]of pages.entries())raw[i?'student':'host']=await p.evaluate(()=>({frames:frames3631,tasks:tasks3631}));
+  for(const [i,p]of pages.entries())raw[i?'student':'host']=await p.evaluate(()=>({frames:frames3631,tasks:tasks3631,burstReceipts}));
  }report.connected=room.students().filter(p=>p.connected).length;
  for(const k of ['overloads','replacedSnapshots','reconnects','bufferHighWatermark'])report[k]=metrics[k];
  assert.ok(g.frame>=795&&!room.safePaused&&report.connected===players);
@@ -201,7 +207,7 @@ try{
   await p.waitForFunction(()=>frames3631.at(-1)?.tick>=790);
   const data=raw[role]=await p.evaluate(()=>{
    const r=auditApp.renderer;
-   return {frames:frames3631,tasks:tasks3631,pixi:r.pixi,open:auditApp.net.ws.readyState===1,
+   return {frames:frames3631,tasks:tasks3631,burstReceipts,pixi:r.pixi,open:auditApp.net.ws.readyState===1,
      residual:[...r.sprites.keys()].filter(k=>/^(sand-|legendary-|glove-)/.test(k)),starts:r.legendaryStarts?.size||0,
      art:Number(!!r.sandSource)+Object.keys(r.legendaryBadges||{}).length+Object.keys(r.legendaryIcons||{}).length};
   });

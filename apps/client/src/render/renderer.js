@@ -60,7 +60,9 @@ export class Renderer{
   const key='rim-'+a.id;
   let layer=this.sprites.get(key);
   if(!layer){
-   layer=new Graphics();this.sprites.set(key,layer);
+   // These bounded actor outlines share a material. Auto batching otherwise
+   // splits the student view into a separate draw call per multi-ring actor.
+   layer=new Graphics();layer.context.batchMode='batch';this.sprites.set(key,layer);
    this.world.addChildAt(layer,this.world.getChildIndex(this.g)+1);
   }
   layer.drawStamp=this.drawStamp;layer.visible=true;layer.position.set(a.x,a.y);

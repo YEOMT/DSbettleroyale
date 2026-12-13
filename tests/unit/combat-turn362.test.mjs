@@ -2,6 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cancelCombatTurn,requestCombatTurn} from '../../apps/client/src/render/frame-turn.js';
 import {Timeline} from '../../apps/client/src/presentation/timeline.js';
+test('only a current confirmed Shinra burst can take the stalled Pixi turn, coalesced across spheres',async t=>{
+ const {r,timeline,now,draws,cancel}=fixture(t);
+ const fx={type:'FX',serverTick:251,eventId:'sand1',data:{kind:'explosion',style:'shinra-burst',geometry:{displayMs:300}}};
+ requestCombatTurn(r,{...fx,serverTick:240},now);
+ requestCombatTurn(r,{...fx,data:{...fx.data,style:'other'}},now);
+ requestCombatTurn(r,{...fx,preview:true},now);
+ assert.equal(r.cueTurn,undefined);
+ for(const eventId of ['sand1','sand2']){
+  const event={...fx,eventId};timeline.event(event,now);requestCombatTurn(r,event,now);
+ }
+ await Promise.resolve();
+ assert.deepEqual(cancel,[45]);assert.equal(draws.length,1);
+ assert.deepEqual(draws[0].effects.filter(e=>e.style==='shinra-burst').map(e=>e.id),['sand1','sand2']);
+ assert.ok(draws[0].renderTick>251&&draws[0].renderTick<269);
+});
 
 const hit={type:'FX',serverTick:251,eventId:'server-1',data:{kind:'hit',sourceId:'a',targetId:'b',geometry:{
  confirmed:true,lifeSeq:2,targetLife:2,periodic:false,displayMs:210
