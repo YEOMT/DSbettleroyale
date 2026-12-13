@@ -54,6 +54,10 @@ try{
   await other.evaluate(async()=>{window.auditApp=await import('/src/main.js');});
   await bot.close();pages.push(other);
  }
+ report.clients={browsers:pages.length,students:pages.length-1,synthetic:h.clients.length,
+  connected:[...room.members.values()].filter(m=>m.connected).length};
+ assert.equal(report.clients.connected,players+1);
+ assert.equal(report.clients.synthetic+report.clients.students,players);
  await all(p=>p.evaluate(observe));
  await h.command('START_QUIZ');await h.command('BEGIN_DRAFT');
  for(const [i,a] of room.students().entries())a.draft.abilityId=i?'emoji-003':'emoji-157';
