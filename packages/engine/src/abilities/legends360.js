@@ -31,8 +31,8 @@ export function applyLegends360(S){
   R.pauseTimed(p,g);const s=R.state(p);R.pauseTimed(s,g);if(Number.isFinite(p.run?.lastDamageFrame)&&p.run.lastDamageFrame>=0)p.run.lastDamageFrame++;
   for(const list of [s.buffs,s.shields,s.dots,s.marks,p.guardLayers])for(const x of list||[])R.pauseTimed(x,g);
   for(const b of s.buffs)if(b.end>g.frame){if(b.kind==='ironReflect')g.rw.ironUntil=Math.max(g.rw.ironUntil||0,b.end);if(b.kind==='panParry')g.rw.parryUntil=Math.max(g.rw.parryUntil||0,b.end);}
-  for(const x of [s.lock,s.recast,s.impulse,s.held360,s.gates360,p.combatBuff])R.pauseTimed(x,g);
-  if(p.combatBuff?.kind==='gauntlet'){p.combatBuff.ready++;R.pauseTimed(p.combatBuff.punch,g);}
+  for(const x of [s.lock,s.recast,s.impulse,s.held360,s.gates360,p.combatBuff,p.legendary])R.pauseTimed(x,g);
+  if(p.legendary?.ready!=null){p.legendary.ready++;R.pauseTimed(p.legendary.punch,g);}
   if(s.mark360?.countdownEnd)s.mark360.countdownEnd++;const extra=s.rework360;if(extra){if(extra.brickEnd>g.frame-1)extra.brickEnd++;R.pauseTimed(extra.crab,g);R.pauseTimed(extra.hammer,g);for(const mark of extra.darts?.values?.()||[])R.pauseTimed(mark,g);}
  }
  const update=S.Participant.prototype.update;

@@ -1,6 +1,9 @@
 import {initEscape,updateEscape} from './world/escape.js';
-import {hasGauntlet, clearGauntlet, gauntletState} from './combat/gauntlet.js';
+import {activateLegendary, busy, clearLegendary, legendaryState, sphereStates} from './combat/legendary.js';
+import {LEGENDARY, LEGENDARY_KINDS} from '../../content/src/legendary-config.js';
+import {gauntletState} from './combat/gauntlet.js';
 import {activeSupply} from './farm/combat-supplies.js';
+import {giantPreview} from './combat/giant.js';
 import {visualProfiles} from './presentation.js';
 import {installRules} from './registry.js';
 import {manifest,contentHash} from '../../content/src/manifest.js';
@@ -9,15 +12,15 @@ import {captureDeathSummary,getParticipation} from './world/participation.js';
 export {getParticipation,isPermanentlyEliminated} from './world/participation.js';
 export {contentHash};
 export const FIXED_DT_MS=1000/60;
-export const ENGINE_REVISION='v36.2-authority-gauntlet';
+export const ENGINE_REVISION='v36.3-authority-legendary';
 
-export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapIndex=-1,drawRule='normal',gauntletEnabled=true,seed='1',matchId='local:1',eventSink=()=>{},quizBank=manifest.questions}={}){
+export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapIndex=-1,drawRule='normal',gauntletEnabled=true,legendaryEnabled=true,seed='1',matchId='local:1',eventSink=()=>{},quizBank=manifest.questions}={}){
  if(!validDrawRule(drawRule))throw Error('INVALID_DRAW_RULE');
  const room={matchId,timeMs:0,idSequence:0,events:[],disposed:false,now(){return this.timeMs;},random:null,
   trace(type,data){eventSink({type:'TRACE',name:type,serverTick:this.game?.frame||0,data});},
   finish(winner,options){this.finished=true;this.finishOptions=options;},
   session:{active:true,role:'host',backend:'authority',inputs:{},players:{},roomCode:matchId,
-   roomMeta:{mode:mode==='team'?'team-elim':mode,teamCount,matchSeconds,mapIndex,drawRule,gauntletEnabled,seed,matchRound:1,battleStartedAt:0,quizBank},
+   roomMeta:{mode:mode==='team'?'team-elim':mode,teamCount,matchSeconds,mapIndex,drawRule,gauntletEnabled,legendaryEnabled,seed,matchRound:1,battleStartedAt:0,quizBank},
    isRespawnMode(){return ['team-capture','team-respawn'].includes(this.roomMeta.mode);},
    playerConnected:p=>p?.connected!==false}};
  installRules(room);
@@ -72,17 +75,14 @@ export function applyCommand(world,command){
  }
  if(command.type==='ACTION'){
   if(command.skillPhase&&(!['emoji-155','emoji-152'].includes(p.ability.id)||command.kind!=='skill'||!['PRESS','RELEASE','CANCEL'].includes(command.skillPhase)))return {accepted:false,reason:'INVALID_SKILL_PHASE'};
+  if(command.kind==='legendary')return activateLegendary(world,world.game,p,command);
   const list=world.actionPending.get(p.remoteId)||[];if(list.length>=8)return {accepted:false,reason:'ACTION_QUEUE_FULL'};
   const key=command.kind==='attack'?'receivedAttackSeq':'receivedSkillSeq';
   if(command.seq<=Math.max(p[key]||0,p[command.kind==='attack'?'lastRemoteAttack':'lastRemoteSkill']||0))return {accepted:false,reason:'OLD_ACTION'};
-  if(command.kind==='attack'&&command.gauntlet!==undefined&&command.gauntlet!==hasGauntlet(p,world.game.frame)){
-   p.receivedAttackSeq=p.lastRemoteAttack=p.resolvedAttackSeq=command.seq;
-   return {accepted:false,reason:'WEAPON_CHANGED'};
-  }
-  if(command.kind==='skill' && hasGauntlet(p,world.game.frame)){
-   // Consume the sequence even on rejection so a held release or retry cannot cast after expiry.
-   p.receivedSkillSeq=p.lastRemoteSkill=p.resolvedSkillSeq=command.seq;
-   return {accepted:false,reason:'GAUNTLET_LOCKED'};
+  if(command.gauntlet || busy(p) || p.lastLegendaryTick===world.game.frame){
+   const name=command.kind==='attack'?'Attack':'Skill';
+   p[key]=p['lastRemote'+name]=p['resolved'+name+'Seq']=command.seq;
+   return {accepted:false,reason:'LOCKED'};
   }
   p[key]=command.seq;list.push(command);world.actionPending.set(p.remoteId,list);return {accepted:true};
  }
@@ -115,7 +115,7 @@ export function stepWorld(world,dt=FIXED_DT_MS){
    Object.assign(prior,{dx:input.move.x,dy:input.move.y,ax:input.aim.x,ay:input.aim.y,ap:input.aimPower??1,seq:input.seq,clientTick:input.clientTick,
     aspect:input.aspect??prior.aspect??1,matchKey:world.matchId,life:p.lifeSeq,sessionId:p.sessionId,_receivedAt:world.timeMs});
    p.lastAppliedSeq=input.seq;p.lastAppliedClientTick=input.clientTick;p.inputAppliedAt=world.game.frame+1;p.heldTicks=0;world.onInputApplied?.(input);
-   const locked=hasGauntlet(p,world.game.frame);
+   const locked=busy(p)||p.lastLegendaryTick===world.game.frame;
    prior.skillHeld=!locked&&input.skillHeld===true;
    if(!locked&&input.steer){prior.steerSeq=input.seq;prior.steer={kind:'steer',seq:input.seq,life:p.lifeSeq,castId:input.steer.castId,ax:input.aim.x,ay:input.aim.y};}
    world.inputPending.delete(p.remoteId);
@@ -131,8 +131,8 @@ export function stepWorld(world,dt=FIXED_DT_MS){
   }
   if(action&&action.lifeSeq===p.lifeSeq&&p.alive){
    const kind=action.kind,seq=action.seq;
-   if(kind==='skill'&&hasGauntlet(p,world.game.frame)){
-    p.lastRemoteSkill=p.resolvedSkillSeq=seq;
+   if(busy(p)){
+    const name=kind==='attack'?'Attack':'Skill';p['lastRemote'+name]=p['resolved'+name+'Seq']=seq;
    }else if(action.skillPhase){
     world.session.inputs[p.remoteId]=prior;
     world.BRRework.heldSkill?.(p,world.game,action.skillPhase,new world.Vec2(action.aim.x,action.aim.y),{seq,power:action.aimPower??1,castId:action.castId});
@@ -140,7 +140,6 @@ export function stepWorld(world,dt=FIXED_DT_MS){
    }else{
    prior.matchKey=world.matchId;prior.life=p.lifeSeq;prior.sessionId=p.sessionId;prior._receivedAt=world.timeMs;
    prior[kind+'Seq']=seq;prior[kind]={seq,life:p.lifeSeq,kind:action.castId?'recast':'cast',castId:action.castId||'',ax:action.aim.x,ay:action.aim.y,rax:action.rawAim?.x,ray:action.rawAim?.y,assist:action.assist,ap:action.aimPower??1};
-   if(kind==='attack'&&hasGauntlet(p,world.game.frame))prior.attack.gauntletAt=world.game.frame;
    }
   }
   world.session.inputs[p.remoteId]=prior;
@@ -149,7 +148,7 @@ export function stepWorld(world,dt=FIXED_DT_MS){
  if(world.game.escape)updateEscape(world,world.publishEscape);
  if(world.game.participants.some(p=>p.runtimeFaults))throw Error('COMBAT_RUNTIME_FAULT');
  for(const p of world.game.participants){
-  if(!p.alive&&!p.deathHandled){p.deathHandled=true;p.deaths=(p.deaths||0)+1;captureDeathSummary(world,p);emit(world,'DEATH',{playerId:p.remoteId,lifeSeq:p.lifeSeq,cause:p.lastDeathCause});if(world.session.respawnMode){world.brTeamKillDeath(p);p.deathHandled=true;}world.session.inputs[p.remoteId]={};world.inputPending.delete(p.remoteId);world.actionPending.delete(p.remoteId);}
+  if(!p.alive&&!p.deathHandled){if(p.legendary)clearLegendary(world,world.game,p);p.deathHandled=true;p.deaths=(p.deaths||0)+1;captureDeathSummary(world,p);emit(world,'DEATH',{playerId:p.remoteId,lifeSeq:p.lifeSeq,cause:p.lastDeathCause});if(world.session.respawnMode){world.brTeamKillDeath(p);p.deathHandled=true;}world.session.inputs[p.remoteId]={};world.inputPending.delete(p.remoteId);world.actionPending.delete(p.remoteId);}
   if(p.alive)p.deathHandled=false;
  }
  if(world.game.capture?.finalized)world.finished=true;
@@ -159,8 +158,8 @@ export function stepWorld(world,dt=FIXED_DT_MS){
 export function finishGauntlets(world){
  const g=world.game;
  if(!g.soloSupplies)return;
- if(g.combatSupply?.kind==='gauntlet'){g.combatSupply=null;world.brFarm.changed(g);}
- for(const p of g.participants)if(p.combatBuff?.kind==='gauntlet')clearGauntlet(world,g,p);
+ if(LEGENDARY_KINDS.includes(g.combatSupply?.kind)){g.combatSupply=null;world.brFarm.changed(g);}
+ for(const p of g.participants)if(p.legendary)clearLegendary(world,g,p);
 }
 function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,p);const row={id:p.remoteId,name:p.name,abilityId:p.ability.id,emoji:p.ability.e,tier:p.ability.t,team:p.team,humanControlled:!!p.humanControlled,clone:!!p.isClone,
  visual:{id:p.id,flashUntilFrame:p.flashUntilFrame||0,supportPulseFrames:p.supportPulseFrames||0,supportPulseKind:p.supportPulseKind||'',teamGuardFrames:p.teamGuardFrames||0,frenzyFrames:p.frenzyFrames||0},
@@ -173,6 +172,9 @@ function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,
  if (p.combatBuff) {
   const buff = activeSupply(p, world.game.frame);
   if (buff) { row.supply=buff.kind; row.supplyEnd=buff.end; }
+ }
+ if(p.legendary && p.lifeSeq===p.legendary.life && p.alive){
+  row.legendary=legendaryState(p);
   const glove=gauntletState(p,world.game.frame);
   if(glove){
    row.gauntlet=glove;
@@ -183,12 +185,13 @@ function actor(world,p){const frozen=!!world.BRRework.isTimeFrozen?.(world.game,
  return row;}
 export function getPrivateSelfState(world,id,preparedActor,restore=false){
  const p=world.byId.get(id);if(!p)return null;
- const aimKey=p.ability.id+':'+p.radius+':'+p.run?.revision;
- if(p.aimProfileKey!==aimKey){p.aimProfileKey=aimKey;p.visualProfiles=visualProfiles(world,p);p.aimProfiles={};for(const kind of ['attack','skill']){const full=world.brAimHelpProfile(p.ability,kind,p.radius,1,p.run?.mods||{}),short=world.brAimHelpProfile(p.ability,kind,p.radius,.18,p.run?.mods||{});p.aimProfiles[kind]={...full,rangeMin:short.range};}}
+ const giant=giantPreview(world,p);
+ const aimKey=p.ability.id+':'+p.radius+':'+p.run?.revision+(giant?':'+giant.haste+':'+giant.rangeScale+':'+giant.sizeScale:'');
+ if(p.aimProfileKey!==aimKey){p.aimProfileKey=aimKey;p.visualProfiles=visualProfiles(world,p,giant);p.aimProfiles={};for(const kind of ['attack','skill']){const full=world.brAimHelpProfile(p.ability,kind,p.radius,1,p.run?.mods||{},giant),short=world.brAimHelpProfile(p.ability,kind,p.radius,.18,p.run?.mods||{},giant);p.aimProfiles[kind]={...full,rangeMin:short.range};}}
  return {...(preparedActor||actor(world,p)),participation:getParticipation(world,id),capturePoints:world.game.capture?.records.get(String(p.remoteId||p.id))?.points??0,run:world.brRunSnapshot(p),respawn:world.session.respawnMode?world.brTeamKillSelf(p):null,
   aimProfiles:p.aimProfiles,visualProfiles:p.visualProfiles,
   ...(p.ability.id==='emoji-147'&&p.rw?.recast?.ctx.returnPoint?{recastTarget:{...p.rw.recast.ctx.returnPoint}}:{}),
-  ...(restore?{inputFloor:{move:Math.max(p.lastReceivedSeq||0,p.lastAppliedSeq||0),tick:Math.max(p.lastReceivedClientTick||0,p.lastAppliedClientTick||0),attack:Math.max(p.receivedAttackSeq||0,p.lastRemoteAttack||0,p.resolvedAttackSeq||0),skill:Math.max(p.receivedSkillSeq||0,p.lastRemoteSkill||0,p.resolvedSkillSeq||0)}}:{}),
+  ...(restore?{inputFloor:{legendary:p.receivedLegendarySeq||0,move:Math.max(p.lastReceivedSeq||0,p.lastAppliedSeq||0),tick:Math.max(p.lastReceivedClientTick||0,p.lastAppliedClientTick||0),attack:Math.max(p.receivedAttackSeq||0,p.lastRemoteAttack||0,p.resolvedAttackSeq||0),skill:Math.max(p.receivedSkillSeq||0,p.lastRemoteSkill||0,p.resolvedSkillSeq||0)}}:{}),
   lastAppliedSeq:p.lastAppliedSeq||0,lastAppliedClientTick:p.lastAppliedClientTick||0,inputAppliedAt:p.inputAppliedAt||0,
   heldTicks:p.heldTicks||0,replacedInputSeq:p.replacedInputSeq||0,inputNeutral:!!p.inputNeutral,
   actions:{attack:p.resolvedAttackSeq||0,skill:p.resolvedSkillSeq||0,firedAttack:p.firedAttackSeq||0,firedSkill:p.firedSkillSeq||0}};
@@ -197,6 +200,7 @@ export function getStaticState(world){const g=world.game;return {revision:2,esca
  boundary:g.boundary||null,walls:g.walls.filter(w=>!w.dynamic).map(w=>({x:w.pos?.x??w.x,y:w.pos?.y??w.y,w:w.w??w.width,h:w.h??w.height,angle:w.angle||0,kind:w.kind||'wall',terrain:!!w.terrain})),
  smokes:g.smokes.map(s=>({x:s.pos.x,y:s.pos.y,radius:s.radius})),captureMap:g.capture?.map||null};}
 function state(world,players,shots){const g=world.game;return {serverTick:g.frame,simTime:world.timeMs,actors:players.map(p=>actor(world,p)),shots,aliveCount:g.participants.filter(p=>p.alive).length,
+  ...(g.spheres?.size?{spheres:sphereStates(g)}:{}),
   ...(g.classroomAnnouncements?{announcements:g.classroomAnnouncements}:{}),
   presentation:{finalPhase:!!g.finalPhase,gameOver:!!g.isGameOver,eventFocusFrames:g.eventFocusFrames||0,eventFocusPos:g.eventFocusPos?{x:g.eventFocusPos.x,y:g.eventFocusPos.y}:null,announcement:g.announcement||'',announcementLife:g.announcementLife||0,feed:(g.eventFeed||[]).slice(0,3).map(e=>({text:e.text,color:e.color,life:e.life}))},
   movingWalls:g.walls.map((w,i)=>w.spinSpeed?[i,w.angle]:null).filter(Boolean),...(g.dynamicObstacles?{dynamicWalls:world.BRRework.dynamicWalls(g)}:{}),
@@ -224,7 +228,8 @@ export function getVisibleState(world,id,interest,prepared=getTeacherState(world
  for(const key of ['b','x'])if(Array.isArray(farm[key]))farm[key]=farm[key].filter(row=>world.brViewContains(bounds,row[1],row[2],120));
  const {hostEffects, ...publicState}=prepared;
  const notices=prepared.announcements;
- const hidden=e=>e.supply==='gauntlet'&&e.playerId&&!ids.has(e.playerId);
+ if(prepared.spheres)publicState.spheres=prepared.spheres.filter(o=>world.brViewContains(bounds,o.x,o.y,LEGENDARY.shinra.pullRadius));
+ const hidden=e=>LEGENDARY_KINDS.includes(e.supply)&&e.playerId&&!ids.has(e.playerId);
  if(notices?.events.some(hidden)){
   publicState.announcements={seq:notices.seq,events:notices.events.map(e=>{
    if(!hidden(e))return e;

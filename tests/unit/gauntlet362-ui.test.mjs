@@ -11,10 +11,10 @@ import {drawSupply,supplyTypes} from '../../apps/client/src/render/supplies.js';
 import {announcementText} from '../../apps/client/src/ui/classroom-banner.js';
 import {actionHud,clearDetonationHud} from '../../apps/client/src/ui/battle.js';
 import {createWorld,destroyWorld,applyCommand,getPrivateSelfState,getTeacherState,stepWorld} from '../../packages/engine/src/index.js';
-import {equipGauntlet} from '../../packages/engine/src/combat/gauntlet.js';
+import {giveLegendary} from '../../packages/engine/src/combat/legendary.js';
 
 const self=()=>({id:'a',abilityId:'emoji-023',x:0,y:0,radius:30,lifeSeq:1,alive:true,basicCooldown:0,cooldown:0,
- hp:280,maxHp:300,rw:{sourceTick:300,locks:{}},gauntlet:{phase:'idle',ready:300,end:720,charges:3,shield:90}});
+ hp:280,maxHp:300,legendary:{kind:'gauntlet',id:'a-1',life:1,end:720,start:300,phase:'active'},rw:{sourceTick:300,locks:{}},gauntlet:{phase:'idle',ready:300,end:720,charges:3,shield:90}});
 const aim={x:1,y:0};
 
 function fakeDom(t){
@@ -36,9 +36,9 @@ test('punch uses raw PC/touch axis and visible body, wall and arena limits even 
  const t=new Timeline(),a=t.predicted=self();
  t.samples=[{at:performance.now()}];
  const assist=new AimAssist(t);
- assert.deepEqual(assist.resolve('attack',aim,1,true),{aim,rawAim:aim});
+ assert.deepEqual(assist.resolve('legendary',aim,1,true),{aim,rawAim:aim});
  const map={worldRadius:1000};
- const guide=(others=[],walls=[],kind='attack')=>aimGuide(a,kind,{aim,power:.18},map,t.kernel,walls,others);
+ const guide=(others=[],walls=[],kind='legendary')=>aimGuide(a,kind,{aim,power:.18},map,t.kernel,walls,others);
  const b={...a,x:360,id:'b'};
  assert.equal(guide().range,660);
  assert.equal(guide([b]).range,300);
@@ -48,37 +48,53 @@ test('punch uses raw PC/touch axis and visible body, wall and arena limits even 
  a.gauntlet.phase='windup';assert.equal(guide(),null);
 });
 
-test('equip and removal cancel gestures without firing a held skill or losing movement, attack carries weapon state',t=>{
+test('pickup and idle charges preserve native actions while committing a punch cancels conflicting gestures only',t=>{
  fakeDom(t);
  const sent=[],timeline=new Timeline(),a=timeline.predicted=self();
  const c=Object.assign(Object.create(Controls.prototype),{enabled:true,timeline,assist:new AimAssist(timeline),heldSkill:{life:1,epoch:2,match:3},
   net:{scope:{connectionEpoch:2,matchId:3},ws:{readyState:1},command:(type,payload)=>{sent.push(payload);return Promise.resolve();}},
   move:{x:.5,y:0},keys:new Set(),aim,actions:{attack:0,skill:0},lastFire:{},feedback:{},sounds:new Map(),
   gestures:new Map([['attack',{id:1}],['skill',{id:2,held:true}]])});
+ const active=a.gauntlet;
+ a.legendary.phase='held';delete a.gauntlet;
  c.clearBlockedGestures(a);
+ assert.ok(c.heldSkill);assert.equal(c.gestures.size,2);
+ a.gauntlet=active;a.legendary.phase='active';
+ c.clearBlockedGestures(a);
+ assert.ok(c.heldSkill);assert.equal(c.gestures.size,2);
+ a.gauntlet.phase='windup';c.clearBlockedGestures(a);
  assert.equal(c.heldSkill,null);assert.equal(c.gestures.size,0);assert.deepEqual(c.move,{x:.5,y:0});
  c.fire('skill',{aim});assert.equal(sent.length,0);
- c.fire('attack',{aim,power:1});assert.equal(sent.length,1);assert.equal(sent[0].gauntlet,true);
- assert.deepEqual(sent[0].aim,aim);assert.equal(timeline.previews.size,0);
- c.gestures.set('attack',{id:3,gauntlet:true});delete a.gauntlet;
- c.clearBlockedGestures(a);assert.equal(c.gestures.size,0);assert.equal(sent.length,1);
+ c.fire('attack',{aim,power:1});assert.equal(sent.length,0);
+ assert.equal(timeline.previews.size,0);
+ a.gauntlet.phase='idle';
+ c.fire('attack',{aim,power:1});assert.equal(sent.length,1);
+ assert.equal(sent[0].kind,'attack');assert.equal(sent[0].gauntlet,undefined);
+ assert.deepEqual(sent[0].aim,aim);
+ c.gestures.set('attack',{id:3});delete a.gauntlet;delete a.legendary;
+ c.clearBlockedGestures(a);assert.equal(c.gestures.size,1);assert.equal(sent.length,1);
 });
 
 test('server clock, charges, independent shield, cooldown and skill lock are cleared on leaving battle',t=>{
  const get=fakeDom(t),a=self();
  a.rw.recast={id:'old',left:1};a.basicCooldown=9;
- assert.equal(actionState(a,'skill').state,'LOCKED');assert.equal(actionState(a,'attack').frames,9);
- a.gauntlet.ready=372;assert.equal(actionState(a,'attack').frames,72);
+ get('br-legendary').setAttribute('data-kind','gauntlet');
+ get('br-attack-label').textContent='공격';
+ assert.equal(actionState(a,'skill').state,'RECAST');assert.equal(actionState(a,'attack').frames,9);
+ a.gauntlet.ready=372;assert.equal(actionState(a,'legendary').frames,72);
+ assert.equal(actionState(a,'attack').frames,9);
  actionHud(a);
- assert.equal(get('br-gauntlet-status').hidden,false);
- assert.equal(get('br-gauntlet-remaining').textContent,'인피니티 건틀렛 · 3회 · 7.0초');
+ assert.equal(get('br-legendary-status').hidden,false);
+ assert.equal(get('br-legendary-remaining').textContent,'인피니티 건틀렛 · 3회 · 7.0초');
  assert.equal(get('br-gauntlet-shield').textContent,'임시 보호막 90');
- assert.equal(get('br-skill-label').textContent,'스킬 잠금');
- assert.equal(get('br-attack-label').textContent,'대시 펀치');
+ assert.notEqual(get('br-skill-label').textContent,'스킬 잠금');
+ assert.equal(get('br-attack-label').textContent,'공격');
+ assert.equal(get('br-legendary-timer').textContent,'7.0초');
  a.rw.sourceTick=720;Object.assign(a.gauntlet,{phase:'dash',charges:0,shield:0});
  actionHud(a);assert.equal(actionState(a,'attack').canAim,false);
  assert.equal(get('br-gauntlet-shield').textContent,'');
- clearDetonationHud();assert.equal(get('br-gauntlet-status').hidden,true);
+ assert.equal(actionState(a,'skill').state,'LOCKED');
+ clearDetonationHud();assert.equal(get('br-legendary-status').hidden,true);assert.equal(get('br-legendary').hidden,true);
  assert.equal(get('br-attack-label').textContent,'공격');
 });
 
@@ -102,8 +118,8 @@ test('actual server windup, dash and HP loss drive axial poses and confirmed wal
  const p=w.byId.get('a'),q=w.byId.get('b'),r={},poses=new AttackPoses();
  w.brFarm.dispose(w.game);w.game.walls=[];w.game.smokes=[];
  p.pos=new w.Vec2(0,0);q.pos=new w.Vec2(360,0);p.spawnProtectionUntilFrame=q.spawnProtectionUntilFrame=0;
- w.game.rebuildSpatialGrid();equipGauntlet(w,w.game,p);
- applyCommand(w,{type:'ACTION',kind:'attack',playerId:'a',lifeSeq:p.lifeSeq,seq:1,aim,aimPower:1,gauntlet:true});
+ w.game.rebuildSpatialGrid();assert.ok(giveLegendary(w,w.game,p,'gauntlet'));
+ applyCommand(w,{type:'ACTION',kind:'legendary',playerId:'a',lifeSeq:p.lifeSeq,seq:1,aim,aimPower:1,instanceId:p.legendary.id});
  stepWorld(w);const wind=getPrivateSelfState(w,'a');assert.equal(wind.gauntlet.phase,'windup');
  assert.equal(punchPose(r,wind,wind.gauntlet.phaseEnd).squash,.16);
  assert.equal(wind.x,0);

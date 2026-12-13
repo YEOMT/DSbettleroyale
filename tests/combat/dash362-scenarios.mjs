@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {equipGauntlet,clearGauntlet} from '../../packages/engine/src/combat/gauntlet.js';
+import {giveLegendary} from '../../packages/engine/src/combat/legendary.js';
 
 export const cases=['front','rear','front-overlap','rear-overlap','center','tangent','limit','outside',
     'cross','chase','wall-front','wall-behind','crowd','boundary','concealed','latency'];
@@ -7,7 +7,7 @@ export const near=(x,y)=>assert.ok(Math.abs(x-y)<.001,x+' vs '+y);
 
 export function prepare(w,key){
     const g=w.game,[p,q,z]=g.participants,v=(x,y=0)=>new w.Vec2(x,y),r=p.radius+q.radius;
-    clearGauntlet(w,g,p);
+    p.legendary=null;
     g.walls=[];g.smokes=[];
     for(const [i,a] of g.participants.entries()){
         a.pos=v(i*280,1550);a.vel=v(0);a.stunned=a.basicCooldown=a.cooldown=a.spawnProtectionUntilFrame=0;
@@ -40,14 +40,14 @@ export function prepare(w,key){
     }
     const start=[p,q,z].map(a=>v(a.pos.x,a.pos.y));
     let travel=0;
-    g.rebuildSpatialGrid();equipGauntlet(w,g,p);
+    g.rebuildSpatialGrid();assert.ok(giveLegendary(w,g,p,'gauntlet'));
     return {p,q,z,origin,hit,preview:preview??dest,radius:p.radius,
         beforeContact(){
             // Put even overlapping test bodies at exactly the declared coordinates
             // on the first travel tick, after the normal 15-tick separation pass.
             [p,q,z].forEach((a,i)=>{a.pos=start[i];a.vel=v(0);});
             // Measure attack travel before the independent body-separation pass.
-            const punch=p.combatBuff.punch,resolve=punch.contact;
+            const punch=p.legendary.punch,resolve=punch.contact;
             punch.contact=(game,from,to)=>{
                 resolve(game,from,to);
                 travel+=p.pos.x-from.x;
@@ -59,10 +59,10 @@ export function prepare(w,key){
         check(){
             const loss=q.maxHp-q.hp;
             near(loss,hit?111:0);near(z.maxHp-z.hp,0);
-            assert.equal(p.combatBuff.charges,2);assert.equal(p.combatBuff.punch,null);
+            assert.equal(p.legendary.charges,2);assert.equal(p.legendary.punch,null);
             if(dest!==null)near(travel,dest);
             if(dest!==null&&!['front-overlap','rear-overlap','center','crowd'].includes(key))near(p.pos.x-origin,dest);
-            return {loss,travel,x:p.pos.x-origin,charges:p.combatBuff.charges};
+            return {loss,travel,x:p.pos.x-origin,charges:p.legendary.charges};
         }
     };
 }

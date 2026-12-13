@@ -1,4 +1,5 @@
 import {addMirrorContacts,contactOrder,criticalContact,ironActive,launchSupply,reflectedDirection,steerReturn} from './reflection.js';
+import {giantHurtRadius,normalRadius} from './giant.js';
 import {parryProjectile} from './parry.js';
 import {crayonContact} from '../abilities/overdrive.js';
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
@@ -65,7 +66,7 @@ __brScope.Projectile = class Projectile {
                 // ✨ 검성 투사체가 더 밖에서 돌도록 orbitDist를 옵션으로 받거나 기본값을 높임
                 if(type === 'ORBIT') { 
                     this.orbitAngle = (opts.orbitAngle !== undefined) ? opts.orbitAngle : __brScope.rand() * Math.PI * 2;
-                    this.orbitDist = opts.orbitDist || owner.radius + 35;
+                    this.orbitDist = opts.orbitDist || normalRadius(owner) + 35;
                     this.orbitSpeed = opts.orbitSpeed || 0.10;
                     // v20: 회전 무기는 상시 보호막이 아니라 일정 시간만 전개된다.
                     this.life = Math.round((opts.orbitLife || {S:270,A:220,B:185,C:155,F:125}[owner?.ability?.t] || 180)*(this.runSkill?.duration||1));
@@ -143,7 +144,7 @@ __brScope.Projectile = class Projectile {
                 const shotEnd=this._shotEnd;shotEnd.x=this.pos.x;shotEnd.y=this.pos.y;
                 const travel=this._travel;travel.x=shotEnd.x-shotStart.x;travel.y=shotEnd.y-shotStart.y;
                 const orbit=this.type==='ORBIT';
-                const padding=this.size+150+Number(game.maxParticipantStep||0),cs=game.spatialCellSize;
+                const padding=this.size+Math.max(150,game.maxBodyRadius||0)+Number(game.maxParticipantStep||0),cs=game.spatialCellSize;
                 const minX=Math.floor((Math.min(shotStart.x,shotEnd.x)-padding)/cs),maxX=Math.floor((Math.max(shotStart.x,shotEnd.x)+padding)/cs);
                 const minY=Math.floor((Math.min(shotStart.y,shotEnd.y)-padding)/cs),maxY=Math.floor((Math.max(shotStart.y,shotEnd.y)+padding)/cs),contacts=this._contacts;contacts.length=0;
                 for(let gx=minX;gx<=maxX;gx++)for(let gy=minY;gy<=maxY;gy++) {
@@ -173,6 +174,7 @@ __brScope.Projectile = class Projectile {
                     if(canReflect&&(mirror||ironActive(p,game.frame)||parryProjectile(__brScope,game,this,p,this.vel,shotStart.add(travel.mult(t))))){
                         const defender=mirror||p,point=shotStart.add(travel.mult(t)),speed=this.vel.mag();
                         const dir=reflectedDirection(__brScope,game,this,point,this.vel,defender,!!mirror);
+                        if(this.giantDamage)this.damage/=this.giantDamage; // reflection is not a potion basic
                         this.pos=point;this.vel=dir.mult(speed);this.owner=defender;
                         this.ownerLife=this.visualLife=defender.lifeSeq;this.ownerAbilityId=defender.ability.id;
                         if(this.crayon)this.crayon={...this.crayon,ctx:{...this.crayon.ctx,owner:defender,ownerId:String(defender.remoteId),ownerLifeSeq:defender.lifeSeq,ownerAbilityId:defender.ability.id}};
@@ -234,7 +236,7 @@ __brScope.Projectile = class Projectile {
                 const previousStyle=this.owner?.currentImpactStyle;
                 if(this.owner)this.owner.currentImpactStyle=this.impactStyle||'ranged-power';
                 try {
-                    for(const victim of game.getNearbyParticipants(this.pos,radius+80)) {
+                    for(const victim of game.getNearbyParticipants(this.pos,radius+this.size+Math.max(80,game.maxBodyRadius||0))) {
                         if(victim===this.owner||!victim.alive||victim.id===999||(this.owner.team&&victim.team===this.owner.team)||!__brScope.brCanHostileTarget(victim,this.owner))continue;
                         const distance=victim.pos.dist(this.pos);
                         if(victim!==primaryTarget&&(distance>radius+victim.radius*.35||game.checkWallBetween(this.pos,victim.pos)))continue;
@@ -268,10 +270,10 @@ __brScope.Projectile = class Projectile {
                 if(this.explodeRadius > 0) {
                     __brScope.BRRework?.nativeAreaTurrets(game,this.owner,this.pos,this.explodeRadius,this.damage,{scaled:true,wangguiPower:this.wangguiPower});
                     game.spawnExplosion(this.pos, this.explodeRadius, this.impactColor || this.color);
-                    for(const p of game.getNearbyParticipants(this.pos,this.explodeRadius+70)) {
+                    for(const p of game.getNearbyParticipants(this.pos,this.explodeRadius+this.size+Math.max(70,game.maxBodyRadius||0))) {
                         if(p===this.owner || !p.alive || p.id===999) continue;
                         if(this.owner.team!==0 && p.team===this.owner.team) continue;
-                        if(p===target||p.pos.dist(this.pos) < this.explodeRadius) {
+                        if(p===target||p.pos.dist(this.pos) < this.explodeRadius+giantHurtRadius(p)) {
                             const dealt=dealDamage(p);if(!p.alive||!p._lastDamageResult?.valid)continue;
                             __brScope.BRRework.nativeImpulse(p,this.owner,p.pos.sub(this.pos).norm(),this.knockback,game,this.runSkill,{hardForce:this.baseKnockback>=14});
                             // No automatic stun on explosions.

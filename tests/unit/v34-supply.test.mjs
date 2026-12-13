@@ -4,13 +4,13 @@ import {createWorld, destroyWorld, stepWorld, getTeacherState, getVisibleState} 
 import {activeSupply, scheduleSoloSupplies, updateSoloSupplies} from '../../packages/engine/src/farm/combat-supplies.js';
 
 function fixture(mode='solo', count=5, seed='supply-test', gauntletEnabled=true){
-    return createWorld(undefined,{mode, gauntletEnabled, mapIndex:0, matchId:'fixture:1'},seed,
+    return createWorld(undefined,{mode, gauntletEnabled,legendaryEnabled:gauntletEnabled, mapIndex:0, matchId:'fixture:1'},seed,
         Array.from({length:count},(_,i)=>({id:'p'+i,name:'P'+i,team:mode==='solo'?0:1+(i%2),abilityId:i<2?'emoji-052':'emoji-034'})));
 }
 function advance(w, n){for(let i=0;i<n;i++)stepWorld(w);}
 function near(actual, expected){assert.ok(Math.abs(actual-expected)<1e-8, actual+' vs '+expected);}
 
-test('legacy solo (special off) schedules use frames, one active per kind, deterministic non-repeating random kinds through the last two',()=>{
+test('legacy solo (special off) schedules use frames, one active per kind, consecutive haste drops through the last two',()=>{
     function run(){
         const w=fixture('solo',5,'supply-test',false),g=w.game, kinds=[], first=g.supplyDropSpawnFrame;
         try{
@@ -31,9 +31,8 @@ test('legacy solo (special off) schedules use frames, one active per kind, deter
                 if(i===1||i===2||i===3){g.participants.at(-i).alive=false;g.refreshAliveCache();}
             }
             assert.equal(g.aliveRealPlayers.length,2);
-            assert.equal(new Set(kinds).size,3);
-            assert.ok(kinds.slice(1).every((k,i)=>k!==kinds[i]));
-            assert.ok(kinds.slice(3).some((k,i)=>k!==kinds[i]),'selection is not a fixed rotation');
+            assert.equal(new Set(kinds).size,1);
+            assert.deepEqual(kinds,Array(10).fill('haste'));
             return kinds;
         }finally{destroyWorld(w);}
     }

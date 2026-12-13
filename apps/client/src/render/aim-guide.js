@@ -1,3 +1,4 @@
+import {LEGENDARY} from '../../../../packages/content/src/legendary-config.js';
 // The server derives both ends of the power interval from the ability's actual
 // brAimSpec (including modifiers). The current distance profiles are affine.
 function clampPoint(point,map,pad){
@@ -10,7 +11,7 @@ function clampPoint(point,map,pad){
 // nor the broadcast windup selects a target or changes the committed axis.
 export function gauntletGuide(actor,dx,dy,map,kernel,walls,visible){
  const radius=actor.radius,dot=actor.x*dx+actor.y*dy,limit=map.worldRadius-radius-4;
- let range=Math.min(660,Math.max(0,-dot+Math.sqrt(Math.max(0,dot*dot+limit*limit-actor.x**2-actor.y**2))));
+ let range=Math.min(LEGENDARY.gauntlet.range,Math.max(0,-dot+Math.sqrt(Math.max(0,dot*dot+limit*limit-actor.x**2-actor.y**2))));
  if(kernel){
   kernel.boundary=map.boundary;
   const vx=dx*range,vy=dy*range;
@@ -27,8 +28,20 @@ export function gauntletGuide(actor,dx,dy,map,kernel,walls,visible){
  return {gauntlet:true,shape:'line',dash:true,range,radius,width:radius*2,dx,dy,x:actor.x+dx*range,y:actor.y+dy*range};
 }
 export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=[],ring){
- if(actor.gauntlet)return kind==='attack'&&actor.gauntlet.phase==='idle'
-  ?gauntletGuide(actor,gesture.aim.x,gesture.aim.y,map,kernel,walls,visible):null;
+ if(kind==='legendary'){
+  const item=actor.legendary;
+  if(!item||!gesture?.aim)return null;
+  const {x:dx,y:dy}=gesture.aim;
+  if(item.kind==='gauntlet')return !actor.gauntlet||actor.gauntlet.phase==='idle'
+   ?gauntletGuide(actor,dx,dy,map,kernel,walls,visible):null;
+  if(item.kind!=='shinra'||item.phase!=='held')return null;
+  const {range:max,pullRadius,blastRadius}=LEGENDARY.shinra;
+  const range=max*Math.max(0,Math.min(1,gesture.power)),x=actor.x+dx*range,y=actor.y+dy*range;
+  const outside=Math.hypot(x,y)>map.worldRadius;
+  if(kernel)kernel.boundary=map.boundary;
+  const blocked=outside||!!kernel?.combatTraceWalls(actor,{x,y},0,walls||[],[]);
+  return {shinra:true,shape:'target',x,y,dx,dy,blocked,range,radius:blastRadius,pullRadius};
+ }
  const profile=actor.aimProfiles?.[kind],spec=profile?.spec;
  if(!spec)return null;
  const held=kind==='skill'&&actor.rw?.hold;
@@ -48,8 +61,18 @@ export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=
  }
  const fraction=Math.max(0,Math.min(1,(gesture.power-.18)/.82));
  let range=profile.rangeMin+(profile.range-profile.rangeMin)*fraction;
- if(kind==='attack'&&spec.shape==='cone'){const rw=actor.rw,t=rw?.sourceTick||0,combo=rw?.rework360?.hammer;const factor=rw?.gatesEnd>t?2:combo?.count===2&&combo.end>t?1.35:1;if(factor!==1)range=Math.max(actor.radius,(range+(spec.step||0))*factor-(spec.step||0));}
+ if(kind==='attack'&&!spec.giant&&spec.shape==='cone'){const rw=actor.rw,t=rw?.sourceTick||0,combo=rw?.rework360?.hammer;const factor=rw?.gatesEnd>t?2:combo?.count===2&&combo.end>t?1.35:1;if(factor!==1)range=Math.max(actor.radius,(range+(spec.step||0))*factor-(spec.step||0));}
  const {x:dx,y:dy}=gesture.aim;
+ if(spec.giant&&spec.step>0){
+  // The cone starts at the end of the actual short step. Clip the body
+  // against the same public walls, crates and arena rim as the authority.
+  if(kernel)kernel.boundary=map?.boundary;
+  const delta={x:dx*spec.step,y:dy*spec.step};
+  const moved=kernel?kernel.combatMoveCircle(actor,delta,actor.radius,walls||[],true)
+   :{x:actor.x+delta.x,y:actor.y+delta.y};
+  const start=clampPoint(moved,map,actor.radius+4);
+  return {...spec,range,x:start.x+dx*range,y:start.y+dy*range,dx,dy,origin:{x:start.x,y:start.y}};
+ }
  if(spec.shape==='circle')return {...spec,range,x:actor.x,y:actor.y,dx,dy};
  let x=actor.x+dx*range,y=actor.y+dy*range;
  if(spec.clipRope&&kernel){
@@ -106,6 +129,15 @@ export function aimGuide(actor,kind,gesture,map,kernel,walls,visible=[],objects=
 }
 export function paintGuide(p,a,g,z){
  const col=g.blocked||g.gauntlet?'#fbbf24':'#baf4ff',stroke=Math.max(1.3,2/z),r=g.impactRadius||g.radius;
+ if(g.shinra){
+  const tint=g.blocked?'#ff6677':'#fff4cd';
+  p.dashedCircle(g.x,g.y,g.pullRadius,'#6ee7da',.88,stroke);
+  p.circle(g.x,g.y,r,'#ffb660',.85,stroke);
+  p.line(a.x,a.y,g.x,g.y,tint,.8,stroke);
+  p.circle(g.x,g.y,7/z,tint,1,stroke);
+  if(g.blocked)for(const side of [-1,1])p.line(g.x-10/z,g.y-side*10/z,g.x+10/z,g.y+side*10/z,tint,1,stroke);
+  return;
+ }
  if(g.mirrorLength){
   const tx=-g.dy*g.mirrorLength/2,ty=g.dx*g.mirrorLength/2;
   p.line(g.x-tx,g.y-ty,g.x+tx,g.y+ty,'#dbeafe',.4,g.width);p.line(a.x,a.y,g.x,g.y,col,.55,stroke);
@@ -115,9 +147,9 @@ export function paintGuide(p,a,g,z){
  }
  if(g.shape==='circle'||g.shape==='circleDir')p.dashedCircle(a.x,a.y,g.radius||g.range,col,.75,stroke);
  if(g.shape==='cone'){
-  const angle=Math.atan2(g.dy,g.dx),spread=g.halfAngle||0;
-  for(const side of [-1,1])p.line(a.x,a.y,a.x+Math.cos(angle+side*spread)*g.range,a.y+Math.sin(angle+side*spread)*g.range,col,.48,stroke);
-  p.arc(a.x,a.y,g.range,angle-spread,angle+spread,col,.6,stroke);
+  const angle=Math.atan2(g.dy,g.dx),spread=g.halfAngle||0,from=g.origin||a;
+  for(const side of [-1,1])p.line(from.x,from.y,from.x+Math.cos(angle+side*spread)*g.range,from.y+Math.sin(angle+side*spread)*g.range,col,.48,stroke);
+  p.arc(from.x,from.y,g.range,angle-spread,angle+spread,col,.6,stroke);
  }
  if(g.shape==='target'||g.teleport||g.dash){
   p.dashedCircle(g.x,g.y,Math.max(3/z,r||g.width/2||6),col,.8,stroke);

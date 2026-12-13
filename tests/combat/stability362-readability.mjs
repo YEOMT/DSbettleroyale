@@ -1,5 +1,5 @@
 import {auditHarness} from '../fidelity-v33-2/harness.mjs';
-import {equipGauntlet} from '../../packages/engine/src/combat/gauntlet.js';
+import {giveLegendary} from '../../packages/engine/src/combat/legendary.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const mode=process.argv[2];
@@ -17,12 +17,12 @@ for(let i=0;i<6;i++){
  if(i===2){
  const w=h.room.world,g=w.game,[viewer,p]=g.participants,cloud=g.smokes[0];
  const at=distance=>new w.Vec2(cloud.x+distance,cloud.y);
- p.pos=at(0);equipGauntlet(w,g,p);
+ p.pos=at(0);assert.ok(giveLegendary(w,g,p,'gauntlet'));
  await all(page=>page.evaluate(id=>{
   const r=auditApp.renderer,draw=r.draw.bind(r),name=r.name.bind(r),image=r.image.bind(r);
   let state;
   r.name=(a,...rest)=>{if(a.id===id)state.name=true;return name(a,...rest)};
-  r.image=(s,x,y,d,key,...rest)=>{if(key==='glove-left'||key==='glove-right')state.glove=true;return image(s,x,y,d,key,...rest)};
+  r.image=(s,x,y,d,key,...rest)=>{if(key==='legendary-'+id)state.glove=true;return image(s,x,y,d,key,...rest)};
   r.draw=(v,t)=>{state={name:false,glove:false,actor:v.actors.some(a=>a.id===id)};draw(v,t);window.lastPaint={...state,tick:auditApp.timeline.renderTick};};
  },p.remoteId));
  row.visibility=[];

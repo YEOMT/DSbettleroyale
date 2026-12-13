@@ -33,7 +33,7 @@ test('two fixed comparison cohorts cannot mix content, protocol, either engine r
  const history=signatureCohort('history',head),upgrade=signatureCohort('upgrade',head);
  assert.equal(history.base.sha,signatureBaseline.sha);
  assert.equal(history.candidate.sha,'85f10af366a547b0c4b4eb1f7c65ade66471a81a');
- assert.equal(upgrade.base.sha,'2d55aafba81cda39a935af72e8ce279b14e55ec3');
+ assert.equal(upgrade.base.sha,'18e759efdf3e6efb8a6135025f92a81482165011');
  assert.equal(upgrade.candidate.sha,head);
  assert.throws(()=>signatureCohort('latest',head),/INVALID_SIGNATURE_COHORT/);
  assert.throws(()=>signatureCohort('upgrade','main'),/INVALID_SIGNATURE_COHORT/);

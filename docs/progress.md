@@ -1,5 +1,14 @@
 # Progress
 
+## v36.3 전설 보급 · 2026-12-13
+
+[구현·브라우저 화면·전후 계측과 재현 명령](v36-3/report.md)을 기록했다.
+일반 SOLO에 독립 전설 슬롯과 네 종류의 확정 발동을 적용했다. 91종 내용과 60Hz/20Hz를 유지했다.
+공통 검사에서 135건 성공 후 Windows 300초 TIMEOUT, 단위·roster10 별도 실행 597건 PASS.
+쌍 빌드와 실제 Edge 3화면 Canvas·Pixi 각 15장면 PASS. 20·30인 교전 기능 PASS, 성능 PARTIAL.
+30인 밀집 이름·HP와 긴 프레임이 남는다. PR의 최종 CI는 해당 커밋의 Actions 기록을 확인한다.
+실물 기기·AWS 부하·정식 배포·병합은 실행하지 않았다.
+
 ## v36.2 병합 전 집중 안정화 · 2026-12-12
 
 [집중 안정화 기록](v36-2/stabilization.md)과 [PR #35의 최종 Actions 표](https://github.com/YEOMT/DSbettleroyale/pull/35)를 함께 확인한다.

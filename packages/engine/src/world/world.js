@@ -1,6 +1,7 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 import {initSoloSupplies, scheduleSoloSupplies, updateSoloSupplies} from '../farm/combat-supplies.js';
-import {clearGauntlet, tickGauntlet} from '../combat/gauntlet.js';
+import {clearLegendary, tickLegendary, rooted, stepSpheres} from '../combat/legendary.js';
+import {giantHurtRadius} from '../combat/giant.js';
 import {announcePlayerKill,recordClassroomEvent} from './classroom-announcements.js';
 export function install(__brScope){
 __brScope.GameWorld = class GameWorld {
@@ -560,7 +561,7 @@ __brScope.GameWorld = class GameWorld {
                         const n=d<0.001?new __brScope.Vec2(p1.id<p2.id?1:-1,0):delta.mult(1/d);
                         if(d<0.001)d=0;
                         const overlap=minD-d;remaining=Math.max(remaining,overlap);
-                        const frozen1=__brScope.BRRework?.isTimeFrozen?.(this,p1),frozen2=__brScope.BRRework?.isTimeFrozen?.(this,p2);if(frozen1&&frozen2)continue;const m1=frozen1?Infinity:Math.max(1,p1.radius*p1.radius), m2=frozen2?Infinity:Math.max(1,p2.radius*p2.radius);
+                        const frozen1=rooted(p1)||__brScope.BRRework?.isTimeFrozen?.(this,p1),frozen2=rooted(p2)||__brScope.BRRework?.isTimeFrozen?.(this,p2);if(frozen1&&frozen2)continue;const m1=frozen1?Infinity:Math.max(1,p1.radius*p1.radius), m2=frozen2?Infinity:Math.max(1,p2.radius*p2.radius);
                         if(!frozen1)p1.pos=p1.pos.add(n.mult(overlap*(frozen2?1:m2/(m1+m2))));
                         if(!frozen2)p2.pos=p2.pos.sub(n.mult(overlap*(frozen1?1:m1/(m1+m2))));
                         // 평상시에는 약한 분리 속도만 주어 서로 계속 비비며 벽에 눌리는 현상을 줄인다.
@@ -904,6 +905,7 @@ __brScope.GameWorld = class GameWorld {
                     this.frame++;
                     this.refreshAliveCache();
                     this.rebuildSpatialGrid();
+                    for(const p of this.activeParticipants)if(p.legendary&&!__brScope.BRRework?.isTimeFrozen(this,p))tickLegendary(__brScope,this,p);
                     __brScope.BRRework?.tick(this);
                     this.refreshAliveCache();this.rebuildSpatialGrid();
                     this.maxParticipantStep=0;this.pendingDashContacts.length=0;this.deferDashContacts=true;
@@ -926,8 +928,7 @@ __brScope.GameWorld = class GameWorld {
                     // v21.16: 한 플레이어의 입력/능력 런타임 오류가 경기 전체 requestAnimationFrame을 죽이지 않게 격리.
                     for(const p of this.activeParticipants) {
                         try {
-                            if (p.combatBuff?.kind==='gauntlet') tickGauntlet(__brScope,this,p);
-                            else if (p.combatBuff && (p.combatBuff.end <= this.frame || p.combatBuff.life !== p.lifeSeq)) p.combatBuff = null;
+                            if (p.combatBuff && (p.combatBuff.end <= this.frame || p.combatBuff.life !== p.lifeSeq)) p.combatBuff = null;
                             p.update(this);
                         } catch(err) {
                             p.runtimeFaults=(p.runtimeFaults||0)+1;
@@ -936,7 +937,7 @@ __brScope.GameWorld = class GameWorld {
                                 p.lastRuntimeFaultFrame=this.frame;
                             }
                             p.dashFrames=0;p.playerDash=null;p.comboHitsRemaining=0;
-                            clearGauntlet(__brScope,this,p);
+                            clearLegendary(__brScope,this,p);
                             p.pendingAttack=null;p.pendingSkill=null;p.vel=new __brScope.Vec2(0,0);
                         }
                     }
@@ -1007,6 +1008,7 @@ __brScope.GameWorld = class GameWorld {
 
                     // Final coordinates (including knockback/body separation) are the damage coordinates.
                     for(const participant of this.participants)__brScope.brRingApplyDamage(this,participant);
+                    if(this.spheres?.size)stepSpheres(__brScope,this);
                     if(this.capture)__brScope.BRCapture.tick(this);
                     this.refreshAliveCache();
                     let alive = this.aliveRealPlayers;
@@ -1078,8 +1080,8 @@ __brScope.GameWorld = class GameWorld {
                 if(dmg>0)__brScope.brFarm.area(this,owner,pos,radius,.65,'aoe:'+this.frame);
                 __brScope.BRRework?.nativeAreaTurrets(this,owner,pos,radius,dmg,damageContext);
                 // v22.2: 폭발/광역기도 Spatial Grid 주변 대상만 검사.
-                for(const p of this.getNearbyParticipants(pos,radius+90)) {
-                    if(p !== owner && p.alive && p.pos.dist(pos) < radius && (owner.team === 0 || p.team !== owner.team)) {
+                for(const p of this.getNearbyParticipants(pos,radius+Math.max(90,this.maxBodyRadius))) {
+                    if(p !== owner && p.alive && p.pos.dist(pos) < radius+giantHurtRadius(p) && (owner.team === 0 || p.team !== owner.team)) {
                         const dealt=p.takeDamage(dmg,owner,false,null,damageContext);if(!p._lastDamageResult?.valid||!p.alive)continue;
                         let push = p.pos.sub(pos).norm().mult(pushForce * (p.knockbackResist || 1));
                         p.vel = p.vel.add(push);

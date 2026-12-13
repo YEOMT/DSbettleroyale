@@ -1,4 +1,5 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {normalRadius} from '../combat/giant.js';
 export function install(__brScope){
 
 }
@@ -82,7 +83,7 @@ export const initializers=[
     add('emoji-033','불도저','A','탱커',melee('punch',{pushScale:.45,cooldownScale:1.13}),
         {kind:'plow',shape:'dash',cooldown:frames(12),range:530,width:165,speed:7,damage:25,knockback:6,maintainPush:4,pushInterval:6,duration:84,color:'#fbbf24',caps:{...dashCaps,duration:true},
          description:'느리고 넓은 전면으로 전진합니다. 첫 접촉만 피해를 주고 이후에는 진행 방향으로 밀어냅니다. 벽에 닿거나 최대 거리에서 멈춥니다.',strength:'넓은 전선을 꾸준히 밀기',success:'정면 접촉 유지',failure:'느린 이동과 고정 방향',counterplay:'측면으로 빠져나오기'},
-        (ctx,s)=>{const dash=R.dash(ctx,{range:s.range,speed:s.speed,width:s.width,damage:s.damage,knockback:s.knockback,stun:0});R.entity(ctx,'plow-pressure',{pos:copy(ctx.owner.pos),duration:dash.duration,cancelOnStun:true,hidden:true},(c,e)=>{if(dash.dead){R.end(e,'completed');return;}e.pos=copy(c.owner.pos);if(e.age%s.pushInterval===0)R.front(c,{range:c.owner.radius+48,width:s.width,damage:0,maxTargets:30,knockback:s.maintainPush,stun:0,direction:c.aim});});},
+        (ctx,s)=>{const dash=R.dash(ctx,{range:s.range,speed:s.speed,width:s.width,damage:s.damage,knockback:s.knockback,stun:0});R.entity(ctx,'plow-pressure',{pos:copy(ctx.owner.pos),duration:dash.duration,cancelOnStun:true,hidden:true},(c,e)=>{if(dash.dead){R.end(e,'completed');return;}e.pos=copy(c.owner.pos);if(e.age%s.pushInterval===0)R.front(c,{range:normalRadius(c.owner)+48,width:s.width,damage:0,maxTargets:30,knockback:s.maintainPush,stun:0,direction:c.aim});});},
         {tankRole:true,stats:{speedMultiplier:.98,knockbackResist:.62}});
     // A09: self haste plus per-source bleeding; no lifesteal.
     add('emoji-035','체인소맨','A','근접형',melee('slash',{cooldownScale:.95,damageScale:.95,pushScale:.12}),

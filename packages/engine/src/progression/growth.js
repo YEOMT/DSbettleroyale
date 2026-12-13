@@ -1,3 +1,5 @@
+import {basicReach,basicSizeScale,giantEffect,normalRadius} from '../combat/giant.js';
+import {LEGENDARY} from '../../../content/src/legendary-config.js';
 import {stunFrames} from './control-policy.js';
 import {recordClassroomEvent} from '../world/classroom-announcements.js';
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
@@ -105,7 +107,9 @@ __brScope.brRecomputeRun = function brRecomputeRun(p){
             var run=p.run;if(run.paths.wanggui&&!__brScope.brWangguiAllowed(p.ability,run.paths))delete run.paths.wanggui;var old=run.mods,m=__brScope.brRunModsForPaths(run.paths,run.capabilities,p.ability);
             var ratio=__brScope.brClamp(p.hp/Math.max(1,p.maxHp),0,1);
             // Preserve temporary combat buffs; replace only the old run multiplier.
-            p.maxHp=p.maxHp/Math.max(.01,old.maxHp*(old.wangguiHp||1))*m.maxHp*m.wangguiHp;p.hp=p.alive?p.maxHp*ratio:0;
+            const giant=giantEffect(p),normal=(giant?.normalMaxHp??p.maxHp)/Math.max(.01,old.maxHp*(old.wangguiHp||1))*m.maxHp*m.wangguiHp;
+            if(giant)giant.normalMaxHp=normal;
+            p.maxHp=giant?Math.max(LEGENDARY.giant.hp,normal):normal;p.hp=p.alive?p.maxHp*ratio:0;
             run.mods=m;
         };
 
@@ -149,11 +153,12 @@ __brScope.brRunSnapshot = function brRunSnapshot(p){
         };
 
 __brScope.brRunMeasured = function brRunMeasured(p,mods){
-            var a=p.ability,b=__brScope.brRunBasicProfile(a,mods),stun=__brScope.brRunStunProfile(a),skill=__brScope.brReworkDefinition(a)?.skill,aim=__brScope.brAimSpec(a,'skill',p.radius,1,mods);
+            var a=p.ability,b=__brScope.brRunBasicProfile(a,mods),stun=__brScope.brRunStunProfile(a),skill=__brScope.brReworkDefinition(a)?.skill,aim=__brScope.brAimSpec(a,'skill',normalRadius(p),1,mods);
+            const giant=giantEffect(p),normal=(giant?.normalMaxHp??p.maxHp)/Math.max(.01,Number(p.run.mods.maxHp||1)*Number(p.run.mods.wangguiHp||1))*Number(mods.maxHp||1)*Number(mods.wangguiHp||1);
             var basicDamage=__brScope.brTierValue(a.t,b.close?{S:27,A:24,B:21,C:18,F:13}:{S:21,A:18,B:15,C:12,F:8})*b.damageScale,
                 cd=Number(skill?.cooldownFrames??skill?.cooldown??__brScope.brGetPlayableSkillInfo(a)?.cooldown??p.maxCooldown??600);
-            return {basicFrames:__brScope.brBasicAttackFrames(a,mods),basicDamage:basicDamage*(__brScope.brClosePolish(a)?1.05:1)*Number(mods.wangguiPower||1),basicCount:b.close?1:b.count,basicSize:b.close?0:__brScope.brBasicShotSize(a,true,mods)*Number(mods.basicSize||1),basicVelocity:b.close?0:b.speed,
-                basicRange:b.close?(p.radius+b.rangeBonus)*Number(mods.basicRange||1):b.range,
+            return {basicFrames:__brScope.brBasicAttackFrames(a,mods),basicDamage:basicDamage*(__brScope.brClosePolish(a)?1.05:1)*Number(mods.wangguiPower||1)*(giant?LEGENDARY.giant.damage:1),basicCount:b.close?1:b.count,basicSize:b.close?0:__brScope.brBasicShotSize(a,true,mods)*basicSizeScale(mods,giant),basicVelocity:b.close?0:b.speed,
+                basicRange:b.close?basicReach(p.radius,b.rangeBonus,mods,giant):b.range,
                 basicKnockback:b.close?__brScope.brTierValue(a.t,{S:39,A:35,B:30,C:25,F:19})*b.pushScale:b.knockback,
                 skillFrames:Math.max(1,Math.round(cd*Number(mods.skillCooldown||1)*(p.cooldownRateMult||1))),
                 wangguiPower:Number(mods.wangguiPower||1),skillDamage:Number(mods.skillDamage||1)*Number(mods.wangguiPower||1),skillControl:Number(mods.skillControl||1),skillRestore:Number(mods.skillRestore||1),
@@ -164,7 +169,8 @@ __brScope.brRunMeasured = function brRunMeasured(p,mods){
                     __brScope.brRunCount(Number(skill.count||1),mods.skillCount,Number(skill.countCap??skill.maxCount??24)):
                     __brScope.brRunCount(__brScope.getPlayerSignatureProjectileProfile(a).count,mods.skillCount)):0,
                 skillRadius:Number(aim?.radius||aim?.impactRadius||aim?.width||0),
-                skillRange:Number(aim?.range||0),maxHp:p.maxHp/Math.max(.01,Number(p.run.mods.maxHp||1)*Number(p.run.mods.wangguiHp||1))*Number(mods.maxHp||1)*Number(mods.wangguiHp||1),
+                // The offer and eligibility checks compare permanent HP. A temporary floor must not hide TITAN.
+                skillRange:Number(aim?.range||0),maxHp:normal,
                 moveSpeed:__brScope.brBaseWalkingSpeed(p)*Number(mods.moveSpeed||1),regenRate:Number(mods.regenRate||0),regenDelay:Number(mods.regenDelay||300)};
         };
 

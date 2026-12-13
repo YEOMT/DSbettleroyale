@@ -1,7 +1,8 @@
 import {classroomName} from '../../../../packages/protocol/src/player-name.js';
-import {gloveIcon,supplyTypes} from '../render/supplies.js';
-const supplyNames = {attack: '🔥 광폭', haste: '🌪️ 질풍', guard: '🛡️ 철벽',gauntlet:supplyTypes.gauntlet.name};
-const hudSelectors = '#hud-overlay .hud-box,#br-tk-host-bar,#br-host-live,#br-music-controls,#br-capture-scoreboard,.br-battle-hud,.br-play-prefs,.br-escape-map,.br-capture-map,#br-joystick,#br-attack,#br-skill,#br-host-feed';
+import {LEGENDARY_KINDS} from '../../../../packages/content/src/legendary-config.js';
+import {legendaryIcon,supplyTypes} from '../render/supplies.js';
+const supplyNames = {haste: '🌪️ 질풍',...Object.fromEntries(LEGENDARY_KINDS.map(k=>[k,supplyTypes[k].name]))};
+const hudSelectors = '#hud-overlay .hud-box,#br-tk-host-bar,#br-host-live,#br-music-controls,#br-capture-scoreboard,.br-battle-hud,.br-play-prefs,.br-escape-map,.br-capture-map,#br-joystick,#br-attack,#br-skill,#br-legendary,#br-host-feed';
 
 export function announcementText(event, players) {
     const label = players.find(player => player.id === event.playerId)?.name || '학생';
@@ -71,7 +72,7 @@ export class ClassroomBanner {
         for (const event of block.events) {
             if (event.seq <= this.cursor || frame-event.frame >= 120) continue;
             const text = announcementText(event,players);
-            if (text) this.pending.push({seq:event.seq,priority:event.priority,text,received:now,glove:event.supply==='gauntlet'});
+            if (text) this.pending.push({seq:event.seq,priority:event.priority,text,received:now,legendary:LEGENDARY_KINDS.includes(event.supply)&&event.supply});
         }
         this.cursor = block.seq;
         this.pending.sort((a,b) => b.priority-a.priority || a.seq-b.seq);
@@ -94,7 +95,7 @@ export class ClassroomBanner {
         if (!this.current) { this.element.hidden = true; this.element.textContent=''; return; }
         this.current.until = now+2000;
         this.element.textContent = this.current.text;
-        if (this.current.glove) this.element.prepend(gloveIcon());
+        if (this.current.legendary) this.element.prepend(legendaryIcon(this.current.legendary,26));
         this.element.hidden = !this.place(this.element);
         this.animation?.cancel();
         this.animation = !this.element.hidden && this.allowMotion()

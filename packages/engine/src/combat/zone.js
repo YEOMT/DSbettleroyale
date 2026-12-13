@@ -1,4 +1,5 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {giantHurtRadius} from './giant.js';
 import {nativeGroundMultiplier} from './ground-damage.js';
 export function install(__brScope){
 __brScope.Zone = class Zone {
@@ -37,14 +38,15 @@ __brScope.Zone = class Zone {
                     if((this.damage>0&&this.type!=='pull')||this.owner?.ability?.sub==='GRAVITY_WELL')__brScope.brFarm.area(game,this.owner,this.pos,this.radius,tickRate/90,'zone:'+game.frame);
                     __brScope.BRRework?.nativeAreaTurrets(game,this.owner,this.pos,this.radius,this.damage*groundMult*(this.owner?.ability?.type===__brScope.ABILITY_TYPES.ZONE?(this.owner.ability.t==='S'?1.30:1.10):(this.owner?.ability?.t==='S'?1.24:1)),{scaled:true,wangguiPower:this.runSkill.wangguiPower,periodic:true});
                     const geometry=__brScope.brZoneGeometry(this.radius,this.type,this.owner?.ability?.sub);
-                    const scanRadius = Math.max(geometry.core,geometry.pull) + 80;
+                    const scanRadius = Math.max(geometry.core,geometry.pull) + Math.max(80,game.maxBodyRadius||0);
                     for(const p of game.getNearbyParticipants(this.pos, scanRadius)) {
                         if (p === this.owner || !p.alive || (this.owner.team !== 0 && p.team === this.owner.team) || !__brScope.brCanHostileTarget(p,this.owner)) continue;
-                        if(this.type === 'pull' && p.pos.dist(this.pos) < geometry.pull) {
+                        const distance=p.pos.dist(this.pos)-giantHurtRadius(p);
+                        if(this.type === 'pull' && distance < geometry.pull) {
                             const pullPower = this.owner?.ability?.sub === 'GRAVITY_WELL' ? 4.6 : 2;
                             p.vel = p.vel.add(this.pos.sub(p.pos).norm().mult(pullPower*this.runSkill.control));
                         }
-                        if(p.pos.dist(this.pos) < this.radius) {
+                        if(distance < this.radius) {
                             if(this.type === 'pull' && this.owner?.ability?.sub === 'GRAVITY_WELL') {
                                 // v21.12: 블랙홀 중심부는 흡입만 하는 빈 장판이 아니라 지속 압축 피해를 준다.
                                 p.takeDamage(4.2*(this.owner.damageMult||1)*this.runSkill.damage,this.owner,false,null,{scaled:true,wangguiPower:this.runSkill.wangguiPower,periodic:true,style:'dot:gravity'});
@@ -73,7 +75,7 @@ __brScope.Zone = class Zone {
                                 p.blindedFrames = Math.max(p.blindedFrames || 0, __brScope.brRunCC(58,this.runSkill.control));
                                 p.vel = p.vel.mult(Math.max(.35,1-.18*this.runSkill.control));
                             }
-                            if((this.pattern === 'bomb' || this.pattern === 'banana') && this.duration < this.maxDuration - 12 && p.pos.dist(this.pos) < this.radius * 1.15) {
+                            if((this.pattern === 'bomb' || this.pattern === 'banana') && this.duration < this.maxDuration - 12 && distance < this.radius * 1.15) {
                                 this.triggered = true; this.duration = 0;
                             }
                             if(this.type === 'boom') p.vel = p.pos.sub(this.pos).norm().mult(15*this.runSkill.control);

@@ -1,8 +1,10 @@
+import {normalRadius} from './giant.js';
 import {parryMelee} from './parry.js';
 import {crayonColors,crayonDamage} from '../abilities/overdrive.js';
 import {heavySkill} from './heavy-feedback.js';
 import {sniperCast} from './reflection.js';
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
+import {rooted} from './legendary.js';
 import {activeSupply, supplyDirectHit} from '../farm/combat-supplies.js';
 import {stepGauntlet} from './gauntlet.js';
 export function install(__brScope){
@@ -364,7 +366,8 @@ __brScope.Participant = class Participant {
 
                 // 학생 입력은 위치 적분보다 먼저 반영한다. 한 물리 프레임 늦게 출발하던 체감 지연을 제거한다.
                 if(this.applyPlayerInput)this.applyPlayerInput(this,game);
-                if(this.combatBuff?.kind==='gauntlet'&&stepGauntlet(__brScope,game,this))return;
+                if(rooted(this))return;
+                if(this.legendary?.punch&&stepGauntlet(__brScope,game,this))return;
 
                 if(__brScope.BRRework?.ownsMovement(this,game))return;
                 const playerDashStep=this.playerDash&&this.playerDash.remaining>0?this.playerDash:null;
@@ -702,7 +705,7 @@ __brScope.Participant = class Participant {
                                 for(const a of [-0.13, 0, 0.13]) {
                                     const shotDir = ghostDir.rotate(a);
                                     game.projectiles.push(new __brScope.Projectile(
-                                        this, this.pos.add(shotDir.mult(this.radius*0.45)), shotDir,
+                                        this, this.pos.add(shotDir.mult(normalRadius(this)*0.45)), shotDir,
                                         9.2, 13 * this.damageMult, 10, 'missile', '#a855f7', 0, null,
                                         {trailColor:'#c4b5fd', impactColor:'#a855f7', knockback:5}
                                     ));
@@ -718,23 +721,24 @@ __brScope.Participant = class Participant {
                         game.projectiles=game.projectiles.filter(p=>!(p.owner===this&&p.type==='ORBIT'));
                         const existing=[];
                         let desiredCount = 3;
-                        let orbitDist = this.radius + 46;
+                        const skillRadius = normalRadius(this);
+                        let orbitDist = skillRadius + 46;
                         let pSize = 25;
                         let pDmg = 15 * this.damageMult;
                         let vfx = null, emoji = null, impactColor = '#67e8f9';
                         let knockback = 12, orbitSpeed = 0.105;
 
                         if(sub === 'SWORD_ORBIT') {
-                            desiredCount = 4; orbitDist = this.radius + 48; pSize = 28; pDmg = 16;
+                            desiredCount = 4; orbitDist = skillRadius + 48; pSize = 28; pDmg = 16;
                             vfx = 'slash'; impactColor = '#ff334f'; knockback = 13; orbitSpeed = 0.115;
                         } else if(sub === 'GEAR_ORBIT') {
-                            desiredCount = 3; orbitDist = this.radius + 50; pSize = 30; pDmg = 19;
+                            desiredCount = 3; orbitDist = skillRadius + 50; pSize = 30; pDmg = 19;
                             emoji = '⚙️'; impactColor = '#fbbf24'; knockback = 20; orbitSpeed = 0.115;
                         } else if(sub === 'TORNADO_ORBIT') {
-                            desiredCount = 3; orbitDist = this.radius + 44; pSize = 29; pDmg = 15 * this.damageMult;
+                            desiredCount = 3; orbitDist = skillRadius + 44; pSize = 29; pDmg = 15 * this.damageMult;
                             emoji = '🌪️'; impactColor = '#93c5fd'; knockback = 15; orbitSpeed = 0.11;
                         } else if(sub === 'ROLLING_BLADE') {
-                            desiredCount = 3; orbitDist = this.radius + 52; pSize = 25; pDmg = 16 * this.damageMult;
+                            desiredCount = 3; orbitDist = skillRadius + 52; pSize = 25; pDmg = 16 * this.damageMult;
                             emoji = '🛞'; impactColor = '#f472b6'; knockback = 18; orbitSpeed = 0.14;
                         }
 
@@ -848,7 +852,7 @@ __brScope.Participant = class Participant {
                             game.drawLaser(this.pos,beam.end,'#a78bfa',profile.width,{owner:this,part:'void-beam'});
                             __brScope.brFarm.line(game,this,this.pos,beam.end,profile.width*.5,.65,'laser:'+game.frame,'beam');
                             let totalDealt=0,hitCount=0;
-                            for(const victim of game.getNearbyParticipants(this.pos,beamRange+120)) {
+                            for(const victim of game.getNearbyParticipants(this.pos,beamRange+Math.max(120,game.maxBodyRadius||0))) {
                                 if(!victim.alive||victim===this||victim.id===999||(this.team!==0&&victim.team===this.team)) continue;
                                 if(!__brScope.brBeamTouches(this.pos,victim,aimDir,beamRange,profile.width))continue;
                                 if(game.checkWallBetween(this.pos,victim.pos)) continue;
@@ -878,7 +882,7 @@ __brScope.Participant = class Participant {
                                 if(victim.alive&&dealt>0){__brScope.brApplyStun(victim,30,this);victim.vel=aimDir.mult(20);}
                             }
                         } else if (sub === 'MULTI_GRAB') {
-                            const candidates=game.getNearbyParticipants(this.pos,470+150)
+                            const candidates=game.getNearbyParticipants(this.pos,470+Math.max(150,game.maxBodyRadius||0))
                                 .filter(p=>p.alive&&p!==this&&p.id!==999&&(this.team===0||p.team!==this.team)&&__brScope.brCanHostileTarget(p,this)&&
                                     __brScope.brSectorTouches(this.pos,p,aimDir,470,Math.PI/3)&&!game.checkWallBetween(this.pos,p.pos)&&!game.isConcealedFrom(p,this))
                                 .sort((a,b)=>a.pos.dist(this.pos)-b.pos.dist(this.pos)||a.id-b.id).slice(0,3);
@@ -966,12 +970,12 @@ __brScope.Participant = class Participant {
                 const guard=this.teamGuardFrames>0?Number(this.teamGuardStrength||0):0;
                 let reduction=Math.max(guard,__brScope.BRRework?.damageReduction(this)||0);
                 let glove;
-                if ((attacker?.combatBuff || this.combatBuff || damageContext?.returnSupply!==undefined || damageContext?.ctx?.returnSupply!==undefined) && supplyDirectHit(attacker, this, reflected, damageContext)) {
+                if ((attacker?.combatBuff || this.combatBuff || this.legendary?.shield || damageContext?.returnSupply!==undefined || damageContext?.ctx?.returnSupply!==undefined) && supplyDirectHit(attacker, this, reflected, damageContext)) {
                     const tick = __brScope.game?.frame || 0;
                     amt *= damageContext?.returnSupply??damageContext?.ctx?.returnSupply??(activeSupply(attacker,tick)?.kind==='attack'?1.45:1);
                     const defensive = activeSupply(this, tick);
                     if (defensive?.kind === 'guard') reduction = Math.max(reduction, .4);
-                    else if (defensive?.kind === 'gauntlet') glove = defensive;
+                    if (this.legendary?.shield && tick<this.legendary.end) glove = this.legendary;
                 }
                 amt*=Math.max(.55,1-reduction);
                 const temporary=glove?Math.min(glove.shield,amt):0;

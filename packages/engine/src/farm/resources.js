@@ -397,7 +397,7 @@ export const initializers=[
                 const snapshot={r:g.farmRevision||0,b:(g.farmBoxes||[]).map(b=>[b.id,b.pos.x,b.pos.y,Math.round(b.hp/Math.max(.01,b.maxHp||1)*100),b.kind||'xp',__brScope.brCrateHalf(b)]),x:(g.xpBundles||[]).map(d=>[d.id,Math.round(d.pos.x),Math.round(d.pos.y),d.amount,d.source]),s:supply?[Math.round(supply.pos.x),Math.round(supply.pos.y),supply.landed?1:0]:null};
                 const combat = g.combatSupply;
                 if (combat) snapshot.c = [Math.round(combat.pos.x), Math.round(combat.pos.y), combat.landed ? 1 : 0, combat.kind];
-                if (combat?.kind === 'gauntlet') snapshot.c.push(combat.landAt, combat.expires);
+                if (combat && combat.kind !== 'haste') snapshot.c.push(combat.landAt, combat.expires);
                 return g._farmSnapshot = snapshot;
             }
             

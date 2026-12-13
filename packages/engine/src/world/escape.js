@@ -27,6 +27,7 @@ export function updateEscape(w,publish){
  for(let i=0;i<4;i++)if(s.pads[i]&&tick>=s.pads[i]){s.pads[i]=0;changed=true;}
  for(const p of g.participants){
   if(p.escapeLife!==p.lifeSeq){p.escapeLife=p.lifeSeq;p.escapePadMask=0;p.escapeBoostUntil=0;}
+  if(p.legendary?.kind==='shinra'&&p.legendary.phase==='active')continue;
   if(!p.alive||p.isClone||!p.remoteId){p.escapeBoostUntil=0;p.escapePadMask=0;continue;}
   let mask=0,enter=0;for(let i=0;i<4;i++)if(dist(p.pos,map.pads[i])<=map.pads[i].radius){mask|=1<<i;if(!(p.escapePadMask&(1<<i))&&!s.pads[i])enter|=1<<i;}
   const portal=!s.nextReadyAt&&!s.blocked&&dist(p.pos,map.portal.a)<=map.portal.radius;

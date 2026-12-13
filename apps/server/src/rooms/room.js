@@ -8,6 +8,7 @@ import {classroomName} from '../../../../packages/protocol/src/player-name.js';
 const fail=code=>{throw Error(code);};
 export class Room{
  constructor(manager,code,hostName){
+  this.legendaryEnabled=manager.config.legendaryEnabled!==false;
   this.gauntletEnabled=manager.config.gauntletEnabled!==false;
   this.manager=manager;this.code=code;this.id=randomUUID();this.round=1;this.matchId=randomUUID();this.phase='LOBBY';this.revision=1;this.safePaused=false;this.lastFault=null;
   this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'balanced'};

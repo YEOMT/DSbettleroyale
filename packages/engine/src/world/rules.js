@@ -1,3 +1,4 @@
+import {protectedByItem} from '../combat/legendary.js';
 import {CRAYON} from '../abilities/overdrive.js';
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 export function install(__brScope){
@@ -97,6 +98,7 @@ __brScope.isTrailDashAbility = function isTrailDashAbility(ability) {
 
 __brScope.brCanHostileTarget = function brCanHostileTarget(target,source) {
             if(!target||target.alive===false||target===source)return false;
+            if(target.legendary&&protectedByItem(target))return false;
             if(Number(target.spawnProtectionUntilFrame||0)>Number(__brScope.game?.frame||0))return false;
             return !(source&&source.team>0&&Number(source.team)===Number(target.team));
         };

@@ -48,6 +48,26 @@ export class GameAudio{
   }
   this.controller.ensure();this.controller.sfx(kind,weight);
  }
+ // Each small swell follows one confirmed phase. Never schedule sound ahead
+ // of a possible pause/cancellation, or infer the explosion from the clock.
+ sand(id,phase){
+  const key='sand:'+this.session.roomMeta?.matchRound+':'+id+':'+phase;
+  if(this.seen.has(key))return;
+  this.seen.add(key);
+  while(this.seen.size>500)this.seen.delete(this.seen.values().next().value);
+  if(!this.effects||this.gamePaused||this.session.soundMuted||document.hidden||this.volume<=0)return;
+  const ac=this.controller.ensure();if(!ac||ac.state!=='running')return;
+  const burst=phase==='burst',osc=ac.createOscillator(),gain=ac.createGain(),at=ac.currentTime;
+  const duration=burst?.3:.22,base=burst?162:154+24*phase;
+  osc.type=burst?'triangle':'sine';
+  osc.frequency.setValueAtTime(base,at);
+  osc.frequency.exponentialRampToValueAtTime(burst?38:base+24,at+duration*.82);
+  gain.gain.setValueAtTime(.0001,at);
+  gain.gain.linearRampToValueAtTime(this.volume*(burst?.55:.08),at+(burst?.008:.045));
+  gain.gain.exponentialRampToValueAtTime(.0001,at+duration);
+  osc.connect(gain);gain.connect(ac.destination);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+duration);
+ }
  victory(){
   if(!this.effects||this.session.soundMuted||document.hidden||this.volume<=0)return;
   const ac=this.controller.ensure();if(!ac||ac.state!=='running')return;

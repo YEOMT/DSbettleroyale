@@ -2,17 +2,18 @@ import {wallFeedback} from './heavy-feedback.js';
 
 // All clocks here are authoritative simulation frames, including the last
 // already accepted punch that may outlive the supply.
-const WINDUP = 15, TRAVEL = 20, STEP = 33, INTERVAL = 72;
-const DAMAGE = 111, EPS = 1e-8;
+import {LEGENDARY} from '../../../content/src/legendary-config.js';
+const {windup:WINDUP,travel:TRAVEL,step:STEP,interval:INTERVAL,damage:DAMAGE}=LEGENDARY.gauntlet;
+const EPS = 1e-8;
 
 export function hasGauntlet(p, tick) {
-  const b = p?.combatBuff;
-  return b?.kind === 'gauntlet' && p.alive && p.lifeSeq === b.life && (tick < b.end || !!b.punch);
+  const b = p?.legendary;
+  return b?.kind === 'gauntlet' && b.phase === 'active' && p.alive && p.lifeSeq === b.life && (tick < b.end || !!b.punch);
 }
 
 export function gauntletState(p, tick) {
   if (!hasGauntlet(p, tick)) return null;
-  const {end, charges, ready, shield, punch} = p.combatBuff;
+  const {end, charges, ready, shield, punch} = p.legendary;
   const phase = !punch ? 'idle' : tick < punch.start + WINDUP ? 'windup' : 'dash';
   return {end, charges, ready, phase, shield:tick < end ? shield : 0,
     start:punch?.start ?? 0, dx:punch?.dir.x ?? 0, dy:punch?.dir.y ?? 0,
@@ -21,7 +22,7 @@ export function gauntletState(p, tick) {
 
 // An input queued for one weapon must never fire through the other. Resolve
 // discarded sequences without crediting them as executed attacks or skills.
-function discardActions(r, p) {
+export function discardActions(r, p) {
   r.actionPending?.delete(p.remoteId);
   p.pendingAttack = p.pendingSkill = null;
   const input = r.session.inputs[p.remoteId];
@@ -36,61 +37,25 @@ function discardActions(r, p) {
   }
 }
 
-export function equipGauntlet(r, g, p) {
+export function interruptWindup(r, g, p) {
   const R = r.BRRework, s = R.state(p);
   R.cancelHeld360?.(p, g, 'gauntlet');
   R.end(s.channel, 'gauntlet');
-  R.end(s.dash, 'gauntlet');
   // Stop interruptible windups. A released projectile, trap, zone or mark
   // retains its own lifetime even if its owner picks up a different weapon.
   for (const e of R.world(g).entities) {
     if (e.ctx.owner === p && e.kind === 'scheduled' && e.cancelOnStun) R.end(e, 'gauntlet');
   }
-  if (p.playerDash || p.dashFrames > 0) p.vel = new r.Vec2(0, 0);
-  p.playerDash = p.dashType = null;
-  p.dashFrames = p.comboHitsRemaining = 0;
-  discardActions(r, p);
-  const existing = s.shields.reduce((sum, x) => sum + x.amount, 0);
-  p.combatBuff = {kind:'gauntlet', life:p.lifeSeq, end:g.frame + 420, ready:g.frame,
-    shield:Math.max(0, Math.min(100, p.maxHp * .60 - existing)), charges:3, punch:null};
 }
 
-export function clearGauntlet(r, g, p) {
-  const b = p.combatBuff;
-  if (b?.kind !== 'gauntlet') return;
-  b.punch = null;
-  p.combatBuff = null;
-  if (b.life !== p.lifeSeq) return;
-  if (b.charges < 3 && b.ready > g.frame) {
-    // The normal cooldown clock can run faster than one tick per frame.
-    p.basicCooldown = (b.ready - g.frame) * r.brCooldownRate(p, 'attack');
-    p.basicCooldownMax = INTERVAL * r.brCooldownRate(p, 'attack');
+export function startGauntlet(r, g, p, dir) {
+  const b = p.legendary;
+  if (b.charges == null) {
+    const existing = r.BRRework.state(p).shields.reduce((sum,x)=>sum+x.amount,0);
+    b.shield = Math.max(0, Math.min(LEGENDARY.gauntlet.shield, p.maxHp*.60-existing));
+    b.charges = LEGENDARY.gauntlet.charges;
   }
-  discardActions(r, p);
-}
-
-// stepWorld transfers accepted commands immediately before Game.update adds
-// one to frame. Only that already transferred attack survives the boundary.
-function acceptedBeforeExpiry(r, g, p, b) {
-  const input = r.session.inputs[p.remoteId];
-  return g.frame === b.end && input?.attack?.gauntletAt === b.end - 1 &&
-    input.attackSeq > (p.lastRemoteAttack || 0);
-}
-
-export function tickGauntlet(r, g, p) {
-  const b = p.combatBuff;
-  if (!p.alive || b.life !== p.lifeSeq) return clearGauntlet(r, g, p);
-  if (g.frame >= b.end) {
-    b.shield = 0;
-    if (!b.punch && !acceptedBeforeExpiry(r, g, p, b)) clearGauntlet(r, g, p);
-  }
-}
-
-export function startGauntlet(r, g, p, pending) {
-  const b = p.combatBuff;
-  if (b.punch || !b.charges || b.life !== p.lifeSeq || g.frame < b.ready ||
-      (g.frame >= b.end && !(g.frame === b.end && pending.command.gauntletAt === b.end-1))) return false;
-  const dir = pending.aim, ctx = r.BRRework.context(p, g, dir);
+  const ctx = r.BRRework.context(p, g, dir);
   ctx.gauntlet = true;
   ctx.actionKind = 'attack';
   ctx.damageMult = 1;
@@ -100,24 +65,21 @@ export function startGauntlet(r, g, p, pending) {
   b.punch = punch;
   b.charges--;
   b.ready = g.frame + INTERVAL;
-  p.basicFloorLife = b.life;
-  p.basicFloorEnd = b.ready;
-  p.basicCooldownMax = p.basicCooldown = INTERVAL;
   p.lastAimDir = dir;
   r.brRevealSmoke(p, g, 60, 'attack');
   return true;
 }
 
 function finish(r, g, p, punch) {
-  const b = p.combatBuff;
+  const b = p.legendary;
   if (b?.punch !== punch) return;
   b.punch = null;
-  if (!b.charges || g.frame >= b.end) clearGauntlet(r, g, p);
+  if (!b.charges || g.frame >= b.end) p.legendary = null;
 }
 
 function interrupted(r, g, p, punch) {
   const s = p.rw;
-  return !p.alive || p.combatBuff?.punch !== punch || p.lifeSeq !== punch.ctx.ownerLifeSeq ||
+  return !p.alive || p.legendary?.punch !== punch || p.lifeSeq !== punch.ctx.ownerLifeSeq ||
     p.stunned > 0 || punch.canceled || (s.force && !s.force.dead) ||
     (s.lock?.end > g.frame && (s.lock.move || s.lock.attack)) ||
     (p.warpSeq || 0) !== punch.ctx.warpSeq || !r.BRRework.validContext(punch.ctx);
@@ -135,11 +97,8 @@ function firstWall(r, g, p, from, to, dir) {
 }
 
 export function stepGauntlet(r, g, p) {
-  const b = p.combatBuff, punch = b.punch;
-  if (!punch) {
-    if (g.frame >= b.end) clearGauntlet(r, g, p);
-    return false;
-  }
+  const b = p.legendary, punch = b.punch;
+  if (!punch) return false;
   if (interrupted(r, g, p, punch)) {
     finish(r, g, p, punch);
     return false;
@@ -183,8 +142,8 @@ function resolvePunch(r, g, p, punch, from, to) {
       ctx, meleeContact:true, scaled:true, wangguiPower:1, returnSupply:1
     });
     if (loss > 0 && target.alive && target.lifeSeq === life) {
-      R.applyStun(ctx, target, 18, 18);
-      R.impulse(ctx, target, dir, 30, {wallDamage:0});
+      R.applyStun(ctx, target, LEGENDARY.gauntlet.stun, LEGENDARY.gauntlet.stun);
+      R.impulse(ctx, target, dir, LEGENDARY.gauntlet.force, {wallDamage:0});
     }
   } else if (wall) {
     wallFeedback(g, p, {ctx, x:dir.x * STEP, y:dir.y * STEP}, wall);
