@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 
 // Only the explicitly authorized manual-detonation windows differ from v36.0.
 // Assert their final values before removing them for immutable older goldens.
@@ -8,6 +10,11 @@ export const bombWindows361={
 };
 export function previousManifest361(value,{required=false}={}){
  const v=structuredClone(value);
+ // Verify the approved English bank exactly before comparing older global snapshots.
+ const original=JSON.parse(readFileSync(new URL('../baseline/content.json',import.meta.url),'utf8')).questions;
+ assert.equal(createHash('sha256').update(JSON.stringify(v.questions)).digest('hex'),
+  '23565f6e78970741ac5c0e0c7a98019cb874533b9b8de7564532086a6741bce7','approved 50-word English bank');
+ v.questions=original;
  for(const [id,fields]of Object.entries(bombWindows361)){
   const row=v.roster.find(r=>r.id===id),def=v.reworkDefinitions[id];
   for(const [name,expected]of Object.entries(fields))for(const skill of [row?.skill,def?.skill]){

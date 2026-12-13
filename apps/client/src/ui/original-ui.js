@@ -179,12 +179,12 @@ function brRenderQuizImport(result,fileName,isDefault) {
             var status=brEl('br-quiz-file-status'),preview=brEl('br-quiz-preview');if(!status||!preview)return;
             status.className='br-file-status';preview.innerHTML='';
             if(isDefault) {
-                status.textContent='기본 퀴즈 '+BR_DEFAULT_QUESTIONS.length+'문제를 사용합니다.';
+                status.textContent='기본 퀴즈 '+BR_DEFAULT_QUESTIONS.length+'문제 · 중2~고1 수준 영단어의 뜻을 고르세요.';
                 status.classList.add('ok');return;
             }
             var valid=result&&result.questions?result.questions.length:0,errorCount=result&&result.errors?result.errors.length:0;
-            status.textContent=(fileName?fileName+' · ':'')+valid+'문제 불러오기 완료 · '+errorCount+'줄 형식 오류'+(valid<4?' · 최소 4문제가 필요합니다.':'');
-            status.classList.add(valid<4?'error':(errorCount?'warn':'ok'));
+            status.textContent=(fileName?fileName+' · ':'')+valid+'문제 유효 · '+errorCount+'줄 형식 오류로 제외'+(valid===0?' · 유효한 문항이 없습니다.':'');
+            status.classList.add(valid===0?'error':(errorCount?'warn':'ok'));
             (result.questions||[]).slice(0,3).forEach(function(row,index){
                 var line=document.createElement('div');line.innerHTML='<b>미리보기 '+(index+1)+'</b> · '+brEscape(row.join(' · '));preview.appendChild(line);
             });
