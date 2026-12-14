@@ -15,7 +15,7 @@ try{
   ps[0].legendary={kind:'giant',id:'test-'+offset,life:ps[0].lifeSeq,start:g.frame,phase:'held',end:g.frame+offset};
   await tick(1);await delay(200);
   const text=await h.student.locator('#br-legendary-remaining').textContent();
-  assert.match(text,/초/);
+  assert.ok(text.endsWith('보유 · '+((offset-1)/60).toFixed(1)+'초'),text);
   assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.legendary.kind),'giant');
   await tick(offset);await delay(150);
   assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.legendary),undefined);

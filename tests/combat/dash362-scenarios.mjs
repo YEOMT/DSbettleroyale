@@ -58,7 +58,7 @@ export function prepare(w,key){
         },
         check(){
             const loss=q.maxHp-q.hp;
-            near(loss,hit?111:0);near(z.maxHp-z.hp,0);
+            near(loss,hit?140:0);near(z.maxHp-z.hp,0);
             assert.equal(p.legendary.charges,2);assert.equal(p.legendary.punch,null);
             if(dest!==null)near(travel,dest);
             if(dest!==null&&!['front-overlap','rear-overlap','center','crowd'].includes(key))near(p.pos.x-origin,dest);

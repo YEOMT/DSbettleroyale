@@ -15,20 +15,18 @@ export async function verifyCombatSupply(h) {
         window.drawnSupplies=new Set();
         window.restoreSupplyDrawing=()=>{renderer.image=original;};
         renderer.image=function(icon,x,y,r,key,...rest){
-            if(key==='combat-supply'||key.startsWith('legendary-'))drawnSupplies.add(key);
+            if(key==='combat-supply'||key?.startsWith('legendary-'))drawnSupplies.add(key);
             return original.call(this,icon,x,y,r,key,...rest);
         };
     })));
     try {
         // Exercise the final supply warning for a four-student room.
-        const roll=g.soloSupplies.roll;
-        try {
-            g.soloSupplies.roll=()=>.99;
-            g.soloSupplies.nextCombat=g.frame+1;stepWorld(w);
-        } finally { g.soloSupplies.roll=roll; }
+        assert.equal(g.soloSupplies.final.state,'waiting');
+        const trigger=g.frame+1;
+        stepWorld(w);
         const drop=g.combatSupply;
         assert.ok(drop&&!drop.landed);
-        assert.ok(drop.final);assert.equal(drop.landAt-drop.expires,-1080);
+        assert.ok(drop.final);assert.equal(drop.landAt-trigger,180);assert.equal(drop.expires-drop.landAt,1080);
         student.pos=new w.Vec2(drop.pos.x,drop.pos.y);
         student.vel=new w.Vec2(0,0);student.warpSeq=(student.warpSeq||0)+1;g.rebuildSpatialGrid();
         await publish();
@@ -51,7 +49,7 @@ export async function verifyCombatSupply(h) {
             !auditApp.renderer.escapeMini?.combat && Array.from(drawnSupplies).some(k=>k.startsWith('legendary-')&&k.includes(actorId)) &&
             document.querySelector('.br-classroom-banner')?.textContent.includes('획득'),id)));
         const hud=await h.student.locator('#br-legendary-remaining').textContent();
-        assert.match(hud,/12초/);
+        assert.match(hud,/보유 · 12\.0초$/);
         return {kind:drop.kind,warningTicks:180,buffTicks:720,hostAndStudentDraw:true,peerSeesBuff:true,hud};
     }finally{
         await Promise.all(pages.map(page=>page.evaluate(()=>{window.restoreSupplyDrawing?.();delete window.restoreSupplyDrawing;delete window.drawnSupplies;})));

@@ -68,7 +68,11 @@ async function checkBanner(page,label){
 }
 
 try{
- await h.battle();
+ // Four players qualify on the first simulation tick. Keep the authority at
+ // frame zero until all camera captures and the warning observer are ready.
+ await h.command('START_QUIZ');await h.command('BEGIN_DRAFT');
+ h.room.fixtureFrozen=true;await h.command('START_BATTLE');h.publish();
+ for(const p of [h.host,h.student])await p.waitForFunction(()=>auditApp.renderer.enabled&&!!auditApp.timeline.samples.length&&!!(auditApp.renderer.ctx||auditApp.renderer.pixi));
  for(const size of sizes){await cameraCase('solo',0,size,true);await cameraCase('solo',0,size,false);}
  if(!baseline){
   const {verifyCombatSupply}=await import('./v34-supply-screen.mjs');
