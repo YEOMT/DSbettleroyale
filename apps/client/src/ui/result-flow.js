@@ -1,5 +1,6 @@
 import {drawRuleText} from '../../../../packages/content/src/battle-rules.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
+import {victoryField} from './victory.js';
 import {QuizClock} from './quiz-clock.js';
 const $=id=>document.getElementById(id);
 function node(tag,text,cls){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=String(text);return e;}
@@ -36,16 +37,19 @@ export class ResultFlow{
   if(!p){this.presentationId='';this.clock.reset();return this.showResults(room);}
   this.presentationId=p.id;
   const serverNow=Math.max(room.serverTime,performance.now()+(this.ui.net.serverWallOffset??-Infinity));
-  this.clock.accept({phase:'QUIZ',matchId:room.matchId,quizEndsAt:p.showResultsAt,serverTime:serverNow,config:{quizSeconds:3.5}});
+  this.clock.accept({phase:'QUIZ',matchId:room.matchId,quizEndsAt:p.showResultsAt,serverTime:serverNow,config:{quizSeconds:3}});
   if(!this.clock.remaining())return this.showResults(room);
-  const card=$('br-victory');card.replaceChildren(node('div',p.emoji,'br-winner-emoji'),node('h1','최후의 생존자!'),node('h2',p.winnerName),node('p',drawRuleText(room.config.drawRule)));
+  const card=$('br-victory');
+  let field;
+  try{field=victoryField(p);}catch{ /* A failed canvas cannot delay results. */ }
+  card.replaceChildren(field||node('div',p.emoji,'br-winner-emoji'),node('h1','최후의 생존자!'),node('h2',p.winnerName),node('p',drawRuleText(room.config.drawRule)));
   this.ui.screen('br-victory');$('br-rematch-room').disabled=true;
   // A late restore/hidden tab never starts an old melody. One current ID only.
   if(this.fanfareId!==p.id){this.fanfareId=p.id;let played=false;try{played=sessionStorage.getItem('dsbr-result-sound')===p.id;sessionStorage.setItem('dsbr-result-sound',p.id);}catch{}if(!played&&room.self.role==='host'&&serverNow-p.startedAt<1000&&!document.hidden)this.ui.audio.victory();}
  }
  advance(){const room=this.ui.room;if(room?.phase==='RESULTS'&&this.presentationId&&!this.clock.remaining())this.showResults(room);}
  showResults(room){
-  this.presentationId='';this.ui.screen('br-results');$('br-rematch-room').disabled=!!this.ui.rematchPending;
+  this.presentationId='';$('br-victory').replaceChildren();this.ui.screen('br-results');$('br-rematch-room').disabled=!!this.ui.rematchPending;
   if(this.resultId!==room.result?.resultId){this.resultId=room.result?.resultId;this.ui.results(room.result);}
  }
  decorate(result){

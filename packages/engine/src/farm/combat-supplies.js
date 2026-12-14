@@ -3,16 +3,18 @@ import {LEGENDARY as L, LEGENDARY_KINDS} from '../../../content/src/legendary-co
 
 const realPlayer = p => p.alive && p.remoteId && p.id !== 999 && !p.isClone && !p.cloneOwner && !p.isReworkTurret;
 
-const warning = 180, groundLifetime = 720, buffLifetime = 600;
+const finalAttempts = 8;
 const clearance = 75, approach = 100;
 
 export function initSoloSupplies(r, g) {
     if (r.session?.roomMeta?.mode !== 'solo') return;
     const meta = r.session.roomMeta, rng = name => r.brHashRandom(meta.seed + '|' + r.matchId + '|' + name);
     // Location attempts, lottery and type never advance the XP or combat streams.
+    g.combatSupply=null;
     g.soloSupplies = {
-        random:rng('supplies'), ordinary:rng('haste'), location:rng('legendary-position'),
+        random:rng('supplies'), location:rng('legendary-position'),
         roll:rng('legendary-roll'), type:rng('legendary-kind'), count:0, nextCombat:L.interval,
+        final:{state:'waiting', attempts:0, next:0},
         kinds:meta.drawRule==='normal' && meta.legendaryEnabled!==false
             ? LEGENDARY_KINDS.filter(k=>k!=='gauntlet'||meta.gauntletEnabled!==false) : []
     };
@@ -60,13 +62,85 @@ function chooseGround(r, g, fallFrames, isXp, random = g.soloSupplies.random) {
     return null;
 }
 
+// Restrict scheduled goods to the moving ring. Score each legal sample once,
+// keeping the longest usable window without consuming the item/XP RNG.
+function legendaryGround(r,g,final) {
+    const delay=final?L.finalWarning:L.warning;
+    const horizons=[0,240,480,600,840,L.ground];
+    const rings=horizons.map(t=>landingRing(r,g,delay+t)),ring=rings[0];
+    if(!ring||ring.radius<=clearance)return null;
+    const random=g.soloSupplies.location, radius=Math.min(ring.radius*.65,ring.radius-clearance);
+    const other=g.supplyDrop, walls=g.walls.filter(w=>w.spinSpeed);
+    let best=null, score=0;
+    // Search the exact future centre first, then rings at increasing distance.
+    for(let i=0;i<(final?241:48);i++){
+        const band=final?Math.ceil(i/16):0;
+        const a=final?(i+band*.5)*Math.PI/8:random()*Math.PI*2;
+        const d=final?band*Math.min(75,radius/15):Math.sqrt(random())*radius;
+        const p=new r.Vec2(ring.cx+Math.cos(a)*d,ring.cy+Math.sin(a)*d);
+        if(p.dist(g.center)+clearance>g.worldRadius || other&&p.dist(other.pos)<160)continue;
+        if(g.participants.some(q=>q.alive&&q.pos.dist(p)<q.radius+clearance))continue;
+        if(g.farmBoxes.some(b=>r.brCrateCircleTouches(b,p,clearance)))continue;
+        if(walls.some(w=>p.dist(w.pos||w)<Math.hypot(w.w||w.width,w.h||w.height)/2+clearance))continue;
+        if(!accessible(r,g,p,ring))continue;
+        if(final)return p;
+        let k=1;
+        while(k<rings.length&&Math.hypot(p.x-rings[k].cx,p.y-rings[k].cy)+clearance+approach<=rings[k].radius)k++;
+        if(k===rings.length)return p;
+        if(k>=3&&k>score){best=p;score=k;}
+    }
+    return best;
+}
+
+function issue(r,g,s,pos,final){
+    const slot=final?s.final.reserved:null;
+    const kind=slot?.kind??s.kinds[Math.floor(s.type()*s.kinds.length)];
+    const id=slot?.id??++s.count;
+    const landAt=g.frame+(final?L.finalWarning:L.warning);
+    g.combatSupply={pos,kind,id,landAt,expires:landAt+L.ground,landed:false,final};
+    if(final){
+        s.final.state='issued';
+        s.final.reserved=null;
+    }
+    r.brFarm.changed(g);
+    g.announceClassroom?.(final?'supply-final':'supply-incoming',{supply:kind});
+}
+
+function finalOpportunity(r,g,s){
+    const f=s.final;
+    if(f.state==='waiting'){
+        f.state='pending';
+        const old=g.combatSupply;
+        if(old){
+            if(old.expires>g.frame)f.reserved={kind:old.kind,id:old.id??s.count};
+            g.combatSupply=null;
+            r.brFarm.changed(g);
+        }
+    }
+    if(f.state!=='pending'||g.frame<f.next)return;
+    f.next=g.frame+30;f.attempts++;
+    const pos=legendaryGround(r,g,true);
+    if(pos)issue(r,g,s,pos,true);
+    else if(f.attempts===finalAttempts){
+        f.state='resolved';f.reason='NO_SAFE_LANDING';f.reserved=null;
+        g.announceClassroom?.('supply-canceled',{});
+    }
+}
+
 export function legendaryChance(tick) {
     return L.chances[Math.min(L.chances.length, Math.floor(tick/L.interval))-1] || 0;
 }
 
 export function scheduleSoloSupplies(r, g) {
     const schedule = g.soloSupplies;
-    if (g.aliveRealPlayers.length < 2) return;
+    if(!schedule)return;
+    let alive=0;
+    for(const p of g.aliveRealPlayers)if(realPlayer(p))alive++;
+    if (alive<2||g.isGameOver||r.finished) {
+        const f=schedule.final;
+        if(f.state==='pending'){f.state='resolved';f.reason='ENDED';f.reserved=null;}
+        return;
+    }
     if (g.frame >= g.supplyDropSpawnFrame) {
         g.supplyDropSpawnFrame = g.frame + 4500;
         if (!g.supplyDrop) {
@@ -78,28 +152,22 @@ export function scheduleSoloSupplies(r, g) {
             }
         }
     }
+    if(!schedule.kinds.length||g.frame<1)return;
+    if(alive<=5||schedule.final.state!=='waiting'){
+        finalOpportunity(r,g,schedule);
+        return;
+    }
     if (g.frame < schedule.nextCombat) return;
     const chance = legendaryChance(schedule.nextCombat);
     schedule.nextCombat += L.interval;
-    if (g.combatSupply) return;
-    const kinds = schedule.kinds;
-    const eligible = kinds.length && schedule.count < L.limit && g.aliveRealPlayers.filter(realPlayer).length >= 4;
-    // Advance the ordinary stream for every slot, including a replaced wave.
-    const ordinary = chooseGround(r, g, warning, false, schedule.ordinary);
-    const golden = eligible && schedule.roll() < chance && chooseGround(r, g, L.warning, false, schedule.location);
-    const pos = golden || ordinary;
-    if (!pos) return;
-    const kind = golden ? kinds[Math.floor(schedule.type()*kinds.length)] : 'haste';
-    if (golden) schedule.count++;
-    const landAt = g.frame + (golden ? L.warning : warning);
-    g.combatSupply = {pos, kind, landAt, expires: landAt + (golden ? L.ground : groundLifetime), landed: false};
-    r.brFarm.changed(g);
-    g.announceClassroom?.('supply-incoming', {supply: kind});
+    if (g.combatSupply||schedule.count>=L.limit-1||schedule.roll()>=chance)return;
+    const pos=legendaryGround(r,g,false);
+    if(pos)issue(r,g,schedule,pos,false);
 }
 
 export function activeSupply(player, tick) {
     const buff = player?.combatBuff;
-    return buff && player.alive && player.lifeSeq === buff.life && tick < buff.end ? buff : null;
+    return buff && buff.kind!=='haste' && player.alive && player.lifeSeq === buff.life && tick < buff.end ? buff : null;
 }
 
 export function updateSoloSupplies(r, g) {
@@ -113,9 +181,12 @@ export function updateSoloSupplies(r, g) {
     }
     const drop = g.combatSupply;
     if (!drop) return;
+    if(!LEGENDARY_KINDS.includes(drop.kind)){g.combatSupply=null;r.brFarm.changed(g);return;}
     const remaining = drop.landAt - g.frame;
     if (g.frame >= drop.expires || ((remaining === 0 || g.frame % 30 === 0)
         && !accessible(r, g, drop.pos, landingRing(r, g, Math.max(0, remaining))))) {
+        if (g.frame<drop.expires)g.announceClassroom?.('supply-canceled',{supply:drop.kind});
+        if(drop.final){g.soloSupplies.final.state='resolved';g.soloSupplies.final.reason=g.frame>=drop.expires?'EXPIRED':'UNSAFE';}
         g.combatSupply = null;
         r.brFarm.changed(g);
         return;
@@ -125,10 +196,9 @@ export function updateSoloSupplies(r, g) {
         drop.landed = true;
         r.brFarm.changed(g);
     }
-    const legendary = LEGENDARY_KINDS.includes(drop.kind);
     let picker = null, best = Infinity;
     for (const p of g.getNearbyParticipants(drop.pos, Math.max(150, g.maxBodyRadius + 43))) {
-        if (!realPlayer(p) || (legendary && p.legendary)) continue;
+        if (!realPlayer(p) || p.legendary) continue;
         const distance = p.pos.dist(drop.pos);
         if (distance >= p.radius + 43 || distance > best || (distance === best && p.id >= picker.id)) continue;
         if (g.checkWallBetween(p.pos, drop.pos)) continue;
@@ -137,8 +207,8 @@ export function updateSoloSupplies(r, g) {
         picker = p;
     }
     if (!picker) return;
-    if (legendary) giveLegendary(r, g, picker, drop.kind);
-    else picker.combatBuff = {kind: drop.kind, end: g.frame + buffLifetime, life: picker.lifeSeq};
+    if(!giveLegendary(r,g,picker,drop.kind))return;
+    if(drop.final){g.soloSupplies.final.state='resolved';g.soloSupplies.final.reason='CLAIMED';}
     g.combatSupply = null;
     r.brFarm.changed(g);
     g.announceClassroom?.('supply-claimed', {supply: drop.kind, playerId: picker.remoteId});

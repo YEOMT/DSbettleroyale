@@ -86,16 +86,16 @@ try{
    row.finishRequestedAt=Date.now();await h.rpc('polish-population',{alive:1});row.finishRpcAt=Date.now();await h.host.waitForFunction(()=>m.ui.room.phase==='RESULTS');
    if(!baseline){
     // C07 is a separately retained known failure, not permission to extend the
-    // real 3.5s window. Complete the other same-room rounds after recording it.
+    // real 3s window. Complete the other same-room rounds after recording it.
     let visible=true;
     try{await winnerVisible;row.winnerCheck={status:'PASS'};}
     catch(error){
      const seen=await h.host.evaluate(()=>{const last=m.ui.resultFlow.polishObserved.at(-1);return {last,received:transportObserved.events.find(e=>e.kind==='receive-room'&&e.phase==='RESULTS'&&e.match===last?.match&&e.startedAt===last?.presentation?.startedAt&&e.showResultsAt===last?.presentation?.showResultsAt)};});
-     if(error.name!=='TimeoutError'||!seen.last?.presentation||seen.last.presentation.showResultsAt-seen.last.presentation.startedAt!==3500||!seen.received||seen.received.wall<seen.last.presentation.showResultsAt)throw error;
+     if(error.name!=='TimeoutError'||!seen.last?.presentation||seen.last.presentation.showResultsAt-seen.last.presentation.startedAt!==3000||!seen.received||seen.received.wall<seen.last.presentation.showResultsAt)throw error;
      row.winnerCheck={status:'FAIL',code:'KNOWN_LATE_RESULT_C07',error:error.message,...seen};visible=false;
     }
     assert.equal(await h.host.evaluate(()=>m.renderer.enabled),false);
-    if(visible&&round===0){await dead.reload();await dead.locator('#br-victory').waitFor();await observe(dead);const remaining=await dead.evaluate(()=>m.ui.resultFlow.clock.remaining());assert.ok(remaining>0&&remaining<3500);row.recoveredWinnerRemainingMs=remaining;}
+    if(visible&&round===0){await dead.reload();await dead.locator('#br-victory').waitFor();await observe(dead);const remaining=await dead.evaluate(()=>m.ui.resultFlow.clock.remaining());assert.ok(remaining>0&&remaining<3000);row.recoveredWinnerRemainingMs=remaining;}
     if(visible)await h.host.screenshot({path:dir+'/winner.png'});
    }
   }else await h.command('END');

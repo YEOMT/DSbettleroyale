@@ -1,6 +1,5 @@
 // Extracted from v32.1. Room-scoped bindings; see docs/source-map.json.
 import {basicMuzzle,basicReach,basicSizeScale,giantEffect,giantPreview,normalRadius} from './giant.js';
-import {activeSupply} from '../farm/combat-supplies.js';
 import {LEGENDARY} from '../../../content/src/legendary-config.js';
 export function install(__brScope){
 __brScope.brFindDirectionalTarget = function brFindDirectionalTarget(p,g,aim,spec,endpointOnly) {
@@ -272,12 +271,13 @@ __brScope.brBaseWalkingSpeed = function brBaseWalkingSpeed(p) {
 __brScope.brHumanMoveSpeed = function brHumanMoveSpeed(p) {
             const base = __brScope.brBaseWalkingSpeed(p)*(p.ability.walkDriveScale||1), tick = Number(__brScope.game?.frame || 0);
             const speed = base*(p.escapeBoostUntil>tick?1.30:1)*(p.teamHasteFrames>0?1.12:1)*(p.playerChaseFrames>0?1.12:1)*(p.playerMoveBoostFrames>0?1.48:1)*__brScope.brRunMod(p,'moveSpeed')*(__brScope.BRRework?.moveRate(p)??1);
-            const supply = p.combatBuff && activeSupply(p, tick)?.kind;
+            // Only normal walking. Prediction receives this final speed.
+            if (giantEffect(p) && tick<p.legendary.end) return speed * LEGENDARY.giant.speed;
             const glove = p.legendary?.kind==='gauntlet' && p.legendary.phase==='active' && tick<p.legendary.end;
-            if (supply !== 'haste' && !glove) return speed;
+            if (!glove) return speed;
             // The supply can add walking speed up to 2x base; existing stronger
             // movement modifiers are never weakened by picking it up.
-            return Math.max(speed, Math.min(speed * (supply === 'haste' ? 1.45 : LEGENDARY.gauntlet.speed), base * 2));
+            return Math.max(speed, Math.min(speed * LEGENDARY.gauntlet.speed, base * 2));
         };
 
 __brScope.brApplyPlayerInput = function brApplyPlayerInput(p,g) {

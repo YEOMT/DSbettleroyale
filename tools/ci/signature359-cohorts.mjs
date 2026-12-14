@@ -15,7 +15,7 @@ export function signatureCohort(name,head){
   name,base:{label:'v362',sha:'18e759efdf3e6efb8a6135025f92a81482165011'},candidate:{label:'candidate',sha:head},
   contentHash:'a3b2ee6b89c35483b7121d235991d3e9a93e85bd629e2dd97d4c324f698b8c84',
   candidateHash:'017a809b42a8365b90c6fc9c79f433c5646cf74da8c9acc3299102a6da56cde6',
-  revisions:['v36.2-authority-gauntlet','v36.3-authority-legendary']
+  revisions:['v36.2-authority-gauntlet','v36.4-authority-classroom']
  };
  throw Error('INVALID_SIGNATURE_COHORT');
 }

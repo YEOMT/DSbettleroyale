@@ -2,6 +2,7 @@ import {randomUUID,randomBytes,randomInt} from 'node:crypto';
 import {createRuleContext,exportResult,finishGauntlets,destroyWorld,applyCommand,getParticipation} from '../../../../packages/engine/src/index.js';
 import {abilityAllowed,validDrawRule} from '../../../../packages/content/src/battle-rules.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
+import {finalScene} from './final-scene.js';
 import {initializeQuiz,publicQuiz,answer} from './quiz.js';
 import {cancelCombatInputs} from './pause.js';
 import {classroomName} from '../../../../packages/protocol/src/player-name.js';
@@ -11,7 +12,7 @@ export class Room{
   this.legendaryEnabled=manager.config.legendaryEnabled!==false;
   this.gauntletEnabled=manager.config.gauntletEnabled!==false;
   this.manager=manager;this.code=code;this.id=randomUUID();this.round=1;this.matchId=randomUUID();this.phase='LOBBY';this.revision=1;this.safePaused=false;this.lastFault=null;
-  this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'balanced'};
+  this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'low'};
   this.rules=createRuleContext({matchId:this.matchId});this.quizBank=manifest.questions;this.members=new Map();this.world=null;this.lastOccupied=manager.now();
   this.host=this.addMember(hostName||'선생님','host');
  }
@@ -53,7 +54,7 @@ export class Room{
    if(!this.rules.EMOJI_DB[index]?.id)fail('DRAFT_ASSIGNMENT_FAILED');
    p.draft={abilityId:this.rules.EMOJI_DB[index].id,revision:1,spent:0,rerolls:Math.min(['team-capture','team-respawn'].includes(this.config.mode)?2:1000,Math.floor((p.quiz?.score||0)/this.config.rerollEvery)),ready:false};
   }
-  this.phase='DRAFT';this.revision++;
+  this.deck=null;this.phase='DRAFT';this.revision++;
  }
  drawIndex(member,exclude,spent){return this.rules.brAbilityIndex(this.config.mode,exclude,null,this.rules.brHashRandom(this.matchId+'|'+member.id+'|'+(spent?'reroll|'+spent:'initial')),this.config.drawRule);}
  validAssignment(id){return abilityAllowed(this.rules.EMOJI_DB.find(a=>a.id===id),this.config.mode,this.config.drawRule);}
@@ -114,7 +115,7 @@ export class Room{
   this.world.finished=true;finishGauntlets(this.world);cancelCombatInputs(this.world);this.phase='RESULTS';this.revision++;
   const alive=this.world.game.participants.filter(p=>p.alive&&p.id!==999),winner=alive[0],startedAt=this.manager.now();
   this.resultPresentation=natural&&this.config.mode==='solo'&&this.world.game.isGameOver&&alive.length===1&&this.result.winnerId===winner.remoteId?
-   {id:this.result.resultId,matchId:this.matchId,kind:'last-survivor',winnerId:winner.remoteId,winnerName:winner.name,abilityId:winner.ability.id,emoji:winner.ability.e,finalizedTick:this.world.game.frame,startedAt,showResultsAt:startedAt+3500,durationMs:3500}:null;
+   Object.freeze({scene:finalScene(this.world.game,winner),id:this.result.resultId,matchId:this.matchId,kind:'last-survivor',winnerId:winner.remoteId,winnerName:winner.name,abilityId:winner.ability.id,emoji:winner.ability.e,finalizedTick:this.world.game.frame,startedAt,showResultsAt:startedAt+3000,durationMs:3000}):null;
   for(const m of this.members.values())if(m.peer)m.peer.pendingSnapshot=null;
   this.manager.onResult?.(this.matchId,this.result);
  }

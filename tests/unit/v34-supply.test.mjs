@@ -10,7 +10,7 @@ function fixture(mode='solo', count=5, seed='supply-test', gauntletEnabled=true)
 function advance(w, n){for(let i=0;i<n;i++)stepWorld(w);}
 function near(actual, expected){assert.ok(Math.abs(actual-expected)<1e-8, actual+' vs '+expected);}
 
-test('legacy solo (special off) schedules use frames, one active per kind, consecutive haste drops through the last two',()=>{
+test('legacy solo (special off) schedules use frames, one active per kind, zero haste drops through the last two',()=>{
     function run(){
         const w=fixture('solo',5,'supply-test',false),g=w.game, kinds=[], first=g.supplyDropSpawnFrame;
         try{
@@ -20,19 +20,17 @@ test('legacy solo (special off) schedules use frames, one active per kind, conse
             for(let i=1;i<=10;i++){
                 // Simulate a drop left unclaimed to its real ground expiry.
                 g.frame=1500*i; scheduleSoloSupplies(w,g);
-                const drop=g.combatSupply; assert.ok(drop); kinds.push(drop.kind);
-                assert.equal(drop.landAt,g.frame+180);
-                assert.equal(drop.expires,drop.landAt+720);
-                scheduleSoloSupplies(w,g); assert.equal(g.combatSupply,drop);
+                const drop=g.combatSupply;assert.ok(!drop);kinds.push(drop??null);
+                scheduleSoloSupplies(w,g);assert.equal(g.combatSupply,drop);
                 if(i===1&&first>=1500){g.frame=first;scheduleSoloSupplies(w,g);xp=g.supplyDrop;}
                 assert.ok(xp);
                 assert.equal(g.supplyDrop,xp,'unclaimed XP slot stays singular');
-                g.frame=drop.expires;updateSoloSupplies(w,g);assert.equal(g.combatSupply,null);
+                g.frame+=900;updateSoloSupplies(w,g);assert.equal(g.combatSupply,null);
                 if(i===1||i===2||i===3){g.participants.at(-i).alive=false;g.refreshAliveCache();}
             }
             assert.equal(g.aliveRealPlayers.length,2);
             assert.equal(new Set(kinds).size,1);
-            assert.deepEqual(kinds,Array(10).fill('haste'));
+            assert.deepEqual(kinds,Array(10).fill(null));
             return kinds;
         }finally{destroyWorld(w);}
     }
@@ -60,7 +58,7 @@ test('landing ring prediction, new compression and obstructed approach reject un
     }finally{destroyWorld(w);}
 });
 
-test('real tick → 3 s warning → atomic pickup, restore snapshot, buff replacement/expiry, XP reward and teardown',()=>{
+test('real tick → 3 s warning → atomic pickup, restore snapshot, equipment expiry, XP reward and teardown',()=>{
     const w=fixture(),g=w.game,[p,q]=g.participants,notices=[];
     try{
         g.announceClassroom=(kind,data)=>notices.push({kind,...data});
@@ -74,18 +72,19 @@ test('real tick → 3 s warning → atomic pickup, restore snapshot, buff replac
         g.rebuildSpatialGrid();
         g.frame=drop.landAt-1;updateSoloSupplies(w,g);assert.ok(!p.combatBuff&&!q.combatBuff);
         g.frame=drop.landAt;updateSoloSupplies(w,g);updateSoloSupplies(w,g);
-        assert.equal(g.combatSupply,null);assert.equal(p.combatBuff.kind,drop.kind);assert.ok(!q.combatBuff);
-        assert.equal(notices.filter(e=>e.kind==='supply-incoming').length,1);assert.equal(notices.filter(e=>e.kind==='supply-claimed').length,1);
-        assert.equal(p.combatBuff.end-g.frame,600);
-        const mine=getVisibleState(w,p.remoteId);assert.equal(mine.self.supplyEnd,p.combatBuff.end);
-        assert.equal(getVisibleState(w,q.remoteId).actors.find(a=>a.id===p.remoteId)?.supply,drop.kind);
+        assert.equal(g.combatSupply,null);assert.equal(p.legendary.kind,drop.kind);assert.ok(!q.legendary);
+        assert.equal(notices.filter(e=>e.kind==='supply-final').length,1);assert.equal(notices.filter(e=>e.kind==='supply-claimed').length,1);
+        assert.equal(p.legendary.end-g.frame,720);
+        const mine=getVisibleState(w,p.remoteId);assert.equal(mine.self.legendary.end,p.legendary.end);
+        assert.equal(getVisibleState(w,q.remoteId).actors.find(a=>a.id===p.remoteId)?.legendary?.kind,drop.kind);
         const hidden=g.isConcealedFrom;g.isConcealedFrom=(actor,viewer)=>actor===p&&viewer===q;
         assert.ok(!getVisibleState(w,q.remoteId).actors.some(a=>a.id===p.remoteId));g.isConcealedFrom=hidden;
         g.combatSupply={...drop,kind:'guard',landed:true};updateSoloSupplies(w,g);
-        assert.deepEqual(p.combatBuff,{kind:'guard',end:g.frame+600,life:p.lifeSeq});
+        assert.ok(!p.combatBuff);assert.equal(p.legendary.kind,drop.kind);
+        p.combatBuff={kind:'guard',end:g.frame+600,life:p.lifeSeq};
         p.lifeSeq++;assert.equal(activeSupply(p,g.frame),null);p.lifeSeq--;
         assert.equal(activeSupply(p,g.frame+600),null);
-        g.frame+=600;advance(w,1);assert.equal(p.combatBuff,null);
+        g.frame+=720;advance(w,1);assert.equal(p.combatBuff,null);assert.equal(p.legendary,null);
         assert.ok(!Object.hasOwn(getVisibleState(w,p.remoteId).self,'supply'));
     }finally{destroyWorld(w);}
     assert.equal(g.combatSupply,null);assert.equal(g.soloSupplies,null);
@@ -122,10 +121,10 @@ test('F III direct damage/pickup defense and TTK; indirect hits and environmenta
     }finally{destroyWorld(w);}
 });
 
-test('haste changes normal walking rate only, respects the supply cap, and never weakens faster established movement',()=>{
+test('removed haste leaves normal walking unchanged, and never weakens faster established movement',()=>{
     const w=fixture(),p=w.byId.get('p0');try{
-        const base=w.brHumanMoveSpeed(p);p.combatBuff={kind:'haste',end:600,life:0};near(w.brHumanMoveSpeed(p),base*1.45);
-        p.playerMoveBoostFrames=60;near(w.brHumanMoveSpeed(p),base*2);
+        const base=w.brHumanMoveSpeed(p);p.combatBuff={kind:'haste',end:600,life:0};near(w.brHumanMoveSpeed(p),base);
+        p.playerMoveBoostFrames=60;near(w.brHumanMoveSpeed(p),base*1.48);
         p.run.mods.moveSpeed=2;near(w.brHumanMoveSpeed(p),base*2*1.48);
         p.playerDash={dir:new w.Vec2(1,0),speed:18,remaining:120};assert.equal(getVisibleState(w,p.remoteId).self.dash.speed,18);
     }finally{destroyWorld(w);}

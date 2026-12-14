@@ -35,7 +35,7 @@ test('all four public drops, held medallions and elapsed rings use the supplied 
   a.legendary={...a.legendary,phase:'active',start:20,end:20+L[kind].ticks,charges:2};
   if(kind==='gauntlet')a.gauntlet={phase:'idle',end:a.legendary.end,shield:10};
   ops.length=0;draw(20+L[kind].ticks/2);
-  assert.ok(ops.some(x=>x[0]==='glyph'));
+  assert.ok(!ops.some(x=>x[0]==='glyph'),'removed haste is never drawn');
   assert.ok(ops.some(x=>x[0]==='image'&&x[1]===r.legendaryBadges[kind+'-active']));
   const ring=ops.find(x=>x[0]==='arc'&&x[6]==='#6cf4de');
   assert.equal(ring[5]-ring[4],Math.PI);

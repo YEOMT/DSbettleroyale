@@ -116,7 +116,7 @@ try{
             assert.ok(p.pos.dist(origin)>0);
             tick(6);
             const loss=hp-q.hp;
-            assert.ok(Math.abs(loss-111)<1e-6,'actual student punch loss '+loss);
+            assert.ok(Math.abs(loss-140)<1e-6,'actual student punch loss '+loss);
             assert.equal(p.legendary.charges,2);assert.ok(q.stunned>0);
             await Promise.all(pages.map(page=>page.waitForFunction(({id,hp})=>auditApp.timeline.samples.at(-1).state.actors.some(a=>a.id===id&&Math.abs(a.hp-hp)<1e-5),{id:q.remoteId,hp:q.hp})));
             report.contact={loss,charges:p.legendary.charges,stun:q.stunned,receivedBy:pages.length,resumed:true};

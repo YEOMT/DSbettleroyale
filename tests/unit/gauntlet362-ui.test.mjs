@@ -106,7 +106,7 @@ test('single cached glove source, drop clocks and privacy-safe announcements are
  const a=self();a.statusTick=510;drawGauntlet(r,p,a,{},1);
  assert.equal(images.length,4);assert.ok(images.every(source=>source===r.gloveSource));
  assert.equal(arcs.length,2);assert.equal(arcs[0][4]-arcs[0][3],Math.PI);
- assert.equal(supplyTypes.haste.duration,600);
+ assert.equal(supplyTypes.haste,undefined);
  const event={kind:'supply-claimed',supply:'gauntlet'},players=[{id:'a',name:'교실'}];
  assert.equal(announcementText(event,players),'인피니티 건틀렛 획득!');
  assert.match(announcementText({...event,playerId:'a'},players),/교실.*인피니티 건틀렛/);
@@ -132,8 +132,8 @@ test('actual server windup, dash and HP loss drive axial poses and confirmed wal
  poses.accept({...hit,data:{...hit.data,amount:0}},actors,0);assert.equal(poses.hurts.size,0);
  poses.accept(hit,actors,0);assert.equal(poses.contacts.size,0);
  poses.sample(b,1,hit.serverTick,0,false,false);
- const ms=[0,80,105,135,160][poses.hurts.get('b').level];
- assert.equal(poses.sample(b,1,hit.serverTick,ms*.18,false,false).squash,.18);
+ const ms=[0,95,105,145,160][poses.hurts.get('b').level];
+ assert.equal(poses.sample(b,1,hit.serverTick,ms*.18,false,false).squash,.21);
  const wall={...hit,serverTick:hit.serverTick+6,data:{...hit.data,kind:'impact',style:'gauntlet-wall',geometry:{...hit.data.geometry,stage:'wall'}}};
  poses.accept(wall,actors,100);poses.sample(b,1,wall.serverTick,100,false,false);
  assert.equal(poses.sample(b,1,wall.serverTick,120,false,false).squash,.09);

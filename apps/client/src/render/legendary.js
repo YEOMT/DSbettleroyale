@@ -1,5 +1,5 @@
 import {LEGENDARY,LEGENDARY_KINDS} from '../../../../packages/content/src/legendary-config.js';
-import {badgeSource,supplyTypes} from './supplies.js';
+import {badgeSource} from './supplies.js';
 import {hostDisplayRadius} from './host-layout.js';
 import {drawGauntlet} from './gauntlet.js';
 
@@ -156,14 +156,7 @@ export function drawEquipment(r,p,a,view,z){
     if(!a.alive||(!a.supply&&!a.legendary&&!a.gauntlet))return;
     const tick=a.statusTick??view.effectTick;
     const radius=r.teacher?hostDisplayRadius(a.radius,z,innerWidth,innerHeight):a.radius;
-    const speed=a.supply==='haste'&&a.supplyEnd>tick;
-    const haste=speed?Math.max(8/z,Math.min(14/z,radius*.34)):0;
     const item=a.legendary;
-    if(haste){
-        const x=r.actorLayouts?.get(a.id)?.hasteX??a.x+radius+haste*.5, type=supplyTypes.haste;
-        r.glyph(type.icon,x,a.y,haste,'supply-buff-'+a.id);
-        p.arc(x,a.y,haste+3/z,top,top+tau*Math.min(1,(a.supplyEnd-tick)/type.duration),type.color,1,2/z);
-    }
     if(!item||item.life!==a.lifeSeq||!LEGENDARY_KINDS.includes(item.kind)||tick<item.start)return;
     const punching=item.kind==='gauntlet'&&item.phase==='active'&&a.gauntlet;
     if(punching&&(tick<item.end||punching.phase!=='idle'))
@@ -171,5 +164,5 @@ export function drawEquipment(r,p,a,view,z){
     if(tick>=item.end)return;
     const guide=punching&&punching.phase!=='idle'?{...punching,range:LEGENDARY.gauntlet.range}
         :view.self?.id===a.id?r.aimGuide:null;
-    badge(r,p,a,item,radius,z,haste,tick,guide);
+    badge(r,p,a,item,radius,z,0,tick,guide);
 }

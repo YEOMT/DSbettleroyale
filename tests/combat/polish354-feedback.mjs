@@ -10,16 +10,16 @@ try{
  for(const p of [h.host,h.student])await p.evaluate(delayMs=>{const m=window.auditApp;if(delayMs){const receive=m.net.receive.bind(m.net);m.net.receive=packet=>{if(packet.type==='SNAPSHOT')setTimeout(()=>receive(packet),delayMs);else receive(packet);};}window.visualTicks=[];const draw=m.renderer.draw.bind(m.renderer);m.renderer.draw=(v,t)=>{visualTicks.push({effect:v.effectTick,render:v.renderTick});if(visualTicks.length>50)visualTicks.shift();return draw(v,t);};},report.delayMs);
  cast(ps[0]);cast(ps[1]);const iron=ps[0].rw.buffs.find(b=>b.kind==='ironReflect'),mirror=g.rw.entities.find(e=>e.kind==='mirror');assert.ok(iron&&mirror);const end=Math.min(iron.end,mirror.end);await tick(end-g.frame-1);await delay(400);
  const observed=await h.student.evaluate(()=>{const m=auditApp,v=m.timeline.frame(performance.now());return {end:m.timeline.predicted.rw.buffs.find(b=>b.kind==='ironReflect')?.end,tick:v.effectTick,render:v.renderTick,hud:document.getElementById('br-battle-status').textContent};});assert.ok(observed.end>observed.tick);assert.ok(observed.hud.includes('반사'));assert.ok(observed.render>observed.tick);await h.host.screenshot({path:dir+'/active-before-expiry.png'});await tick(2);await delay(220);assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.rw.buffs.some(b=>b.kind==='ironReflect')),false);await h.host.screenshot({path:dir+'/expired.png'});report.rows.push({name:'iron/mirror authority expiry after wall-clock hold',status:'PASS',observed});
- // v36.3 only drops haste as an ordinary buff. Repeat at three snapshot offsets.
+ // A held legendary expires at its authority deadline, including between snapshots.
  for(const offset of [2,3,4]){
-  ps[0].combatBuff={kind:'haste',life:ps[0].lifeSeq,end:g.frame+offset};
+  ps[0].legendary={kind:'giant',id:'test-'+offset,life:ps[0].lifeSeq,start:g.frame,phase:'held',end:g.frame+offset};
   await tick(1);await delay(200);
-  const text=await h.student.locator('#br-battle-status').textContent();
-  assert.match(text,/1초/);
-  assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.supply),'haste');
+  const text=await h.student.locator('#br-legendary-remaining').textContent();
+  assert.match(text,/초/);
+  assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.legendary.kind),'giant');
   await tick(offset);await delay(150);
-  assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.supply),undefined);
-  report.rows.push({name:'haste supply expiry '+offset,status:'PASS'});
+  assert.equal(await h.student.evaluate(()=>auditApp.timeline.predicted.legendary),undefined);
+  report.rows.push({name:'held giant expiry '+offset,status:'PASS'});
  }
  ps[0].stunned=3;await tick(1);await delay(200);assert.equal(await h.student.locator('#br-skill').getAttribute('data-action-state'),'STUNNED');await tick(3);await delay(180);assert.notEqual(await h.student.locator('#br-skill').getAttribute('data-action-state'),'STUNNED');report.rows.push({name:'stun HUD and input expiry',status:'PASS'});
  assert.deepEqual(h.errors,[]);report.status='PASS';

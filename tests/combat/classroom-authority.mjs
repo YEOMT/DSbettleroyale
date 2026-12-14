@@ -3,9 +3,50 @@ import {createHash} from 'node:crypto';
 import * as engine from '../../packages/engine/src/index.js';
 import {snapshotEncoder} from '../../apps/server/src/ws/snapshot.js';
 import {classroomMeter} from './classroom-meter.mjs';
+import {giveLegendary} from '../../packages/engine/src/combat/legendary.js';
 let previousWorld,meter;
 export function classroomFixture(app,m){
  const room=[...app.manager.rooms.values()][0],w=room?.world;
+ if(m.type==='classroom-evolution'){
+  const g=w.game,roster=[...w.byId.values()];
+  if(m.stage==='overlap'){
+   return roster.slice(2,5).map((p,i)=>{
+    const kind=i?'shinra':'giant';
+    // Reserve a clear launch site before the first tick, never override a lock
+    // or a rejection in live combat. Use the actual ability validation below.
+    const origin=p.pos;
+    for(let j=0;j<120;j++){
+     const a=j*2.4,radius=66*Math.sqrt(j);
+     const pos=new w.Vec2(origin.x+radius*Math.cos(a),origin.y+radius*Math.sin(a));
+     if(g.checkWallCollision(pos,210)||w.brHostBodyWalls(g).some(wall=>wall.kind==='farm'&&Math.hypot(pos.x-wall.x,pos.y-wall.y)<310))continue;
+     p.pos=pos;break;
+    }
+    g.rebuildSpatialGrid();
+    if(!giveLegendary(w,g,p,kind))return 'unavailable';
+    const response=engine.applyCommand(w,{type:'ACTION',kind:'legendary',playerId:p.remoteId,lifeSeq:p.lifeSeq,
+     instanceId:p.legendary.id,seq:1,aim:{x:1,y:0},distance:120});return response.accepted||response.reason;
+   });
+  }
+  if(m.stage==='fight'){
+   // Aim at the nearest living opponent through the same ability and cooldown checks.
+   for(const p of roster)if(p.alive){
+    let other,dist=Infinity;
+    for(const q of roster)if(p!==q&&q.alive&&p.pos.dist(q.pos)<dist){dist=p.pos.dist(q.pos);other=q;}
+    if(!other||!dist)continue;
+    engine.applyCommand(w,{type:'ACTION',playerId:p.remoteId,lifeSeq:p.lifeSeq,kind:'attack',
+     seq:g.frame,aim:{x:(other.pos.x-p.pos.x)/dist,y:(other.pos.y-p.pos.y)/dist},aimPower:1});
+   }
+  }
+  if(m.stage==='crate'){
+   const box=g.farmBoxes.find(b=>b.kind==='xp'),p=roster[0];
+   if(box){p.pos=new w.Vec2(box.pos.x,box.pos.y);return w.brFarm.damage(g,box,p,box.hp,'classroom');}
+   return false;
+  }
+  const peers=room.students().map(p=>p.peer);
+  return {tick:g.frame,alive:roster.filter(p=>p.alive).length,boxes:g.farmBoxes.length,rooms:app.manager.rooms.size,
+   tokens:app.manager.tokens.size,debt:room.debt,events:room.students().reduce((n,p)=>n+p.events.length,0),
+   buffered:Math.max(0,...peers.map(p=>p?.socket?.bufferedAmount||0)),queued:peers.filter(p=>p?.pendingSnapshot).length};
+ }
  if(m.type==='classroom-meter-start'){meter=classroomMeter(app);meter.attach();return true;}
  if(m.type==='classroom-meter-finish'){const result=meter.finish();meter=null;return result;}
  if(m.type==='classroom-benchmark'){room.matchId='upgrade-fixed-'+m.round;room.round++;room.revision++;room.config.mapIndex=Number(process.env.CLASSROOM_MAP||0);app.manager.changed(room);return room.matchId;}

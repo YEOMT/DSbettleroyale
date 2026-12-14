@@ -1,7 +1,7 @@
 import {classroomName} from '../../../../packages/protocol/src/player-name.js';
 import {LEGENDARY_KINDS} from '../../../../packages/content/src/legendary-config.js';
 import {legendaryIcon,supplyTypes} from '../render/supplies.js';
-const supplyNames = {haste: '🌪️ 질풍',...Object.fromEntries(LEGENDARY_KINDS.map(k=>[k,supplyTypes[k].name]))};
+const supplyNames = {...Object.fromEntries(LEGENDARY_KINDS.map(k=>[k,supplyTypes[k].name]))};
 const hudSelectors = '#hud-overlay .hud-box,#br-tk-host-bar,#br-host-live,#br-music-controls,#br-capture-scoreboard,.br-battle-hud,.br-play-prefs,.br-escape-map,.br-capture-map,#br-joystick,#br-attack,#br-skill,#br-legendary,#br-host-feed';
 
 export function announcementText(event, players) {
@@ -15,6 +15,8 @@ export function announcementText(event, players) {
             3: name + ' is on a killing spree!!', 5: name + ' is unstoppable!!',
             7: name + ' is legendary!!', 10: 'Who can stop ' + name + '?!'
         })[event.kills] || '';
+        case 'supply-final': return '최후의 전설 보급 · '+supply;
+        case 'supply-canceled': return '보급 취소 · 안전 지점 없음';
         case 'supply-incoming': return supply ? supply + ' 보급 접근!' : '';
         case 'supply-claimed': return supply ? (event.playerId == null ? supply + ' 획득!' : name + ' 획득: ' + supply + '!') : '';
         case 'final-three': return '🔥 FINAL 3 BURNING!';
@@ -95,7 +97,7 @@ export class ClassroomBanner {
         if (!this.current) { this.element.hidden = true; this.element.textContent=''; return; }
         this.current.until = now+2000;
         this.element.textContent = this.current.text;
-        if (this.current.legendary) this.element.prepend(legendaryIcon(this.current.legendary,26));
+        if (this.current.legendary) this.element.prepend?.(legendaryIcon(this.current.legendary,26));
         this.element.hidden = !this.place(this.element);
         this.animation?.cancel();
         this.animation = !this.element.hidden && this.allowMotion()

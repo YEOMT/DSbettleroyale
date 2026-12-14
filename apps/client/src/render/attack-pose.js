@@ -58,7 +58,7 @@ export function poseFamily(abilityId,kind,style=''){
 }
 const bounded=(map,key,value,cap=96)=>{map.set(key,value);if(map.size>cap)map.delete(map.keys().next().value);};
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-const hitDuration=[0,80,105,135,160],hitOffset=[0,1.4,2.2,3.1,4],hitSquash=[0,.06,.105,.15,.19];
+const hitDuration=[0,95,105,145,160],hitOffset=[0,1.4,2.2,3.1,4],hitSquash=[0,.09,.11,.18,.20];
 const impactProfiles=new Set(['fist','hammer','bowling','train']);
 // Exact execution signals only. Nova's subsequent radial shots and Soul's
 // warning both carry the skill sequence, but neither is the forward dash.
@@ -185,7 +185,12 @@ export class AttackPoses{
    // Unknown/cull-hidden sources retain the neutral confirmed hit. Never bind
    // incoming damage to the victim's own attack or a different source life.
    const entry=this.entry(event,actor,hit?'hit':'reflection',life,id,now,signature);entry.signature=signature;
-   if(punch)entry.gauntlet=true;
+   if(punch){
+    entry.gauntlet=true;entry.level=4;
+    if(source?.alive&&!d.preview){
+     entry.impact=4;entry.eventId=event.eventId;entry.sourceId=source.id;
+    }
+   }
    const strong=hit&&!punch&&source?.alive&&strongImpact(d,source,actor,event.serverTick);
    if(strong){
     entry.impact=strong;entry.eventId=event.eventId;entry.sourceId=source.id;
@@ -248,7 +253,7 @@ export class AttackPoses{
   if(s.smearOnly){s.shift=s.squash=s.rotation=0;return s;}
   const wave=s.signature&&s.family!=='reflection'?signatureEnvelope(s.signature,s.family,u,s.wave):poseEnvelope(s.family,u,s.wave),px=s.family==='hit'?hitOffset[s.level]:profile[1];
   s.shift=Math.min(Math.abs(px),actor.radius*zoom*.30)*Math.sign(px)*wave.shift;
-  s.squash=(s.gauntlet?(s.family==='hit'?.18:.09):s.family==='hit'?hitSquash[s.level]:profile[3])*wave.squash;
+  s.squash=(s.gauntlet?(s.family==='hit'?.21:.09):s.family==='hit'?hitSquash[s.level]:profile[3])*wave.squash;
   s.rotation=(s.family==='hit'?.035*s.level:profile[2]||.035)*(s.dx||1)*(s.signature&&s.family!=='reflection'?wave.turn:wave.shift);
   return s;
  }
