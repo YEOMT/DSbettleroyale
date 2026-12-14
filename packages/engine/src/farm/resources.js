@@ -162,17 +162,18 @@ export const initializers=[
                 const oldCount=Math.min(42,Math.max(8,Math.round(players.length*density)));
                 const solo=__brScope.session?.roomMeta?.mode==='solo';
                 const baseCount=Math.min(P.initialCap,Math.round(oldCount*P.farmInitial));
-                const count=solo?Math.round(baseCount*1.27):baseCount;
+                const count=solo?Math.min(Math.round(P.initialCap*1.27),Math.round(Math.round(baseCount*1.27)*1.10)):baseCount;
+                g.crateInterval=solo?1020:XP_INTERVAL;
                 g.farmPickupSearchRadius=Math.max(100,...players.map(p=>p.radius+__brScope.BR_COLLECTIBLE_RULES.pickupExtra));
                 // Separate random stream leaves map, character and combat RNG untouched.
                 let seed=2166136261;
                 const text=String(__brScope.session?.roomMeta?.seed||'farm')+'|'+String(__brScope.session?.roomMeta?.matchRound||0)+'|'+g.mapIndex;
                 for(let i=0;i<text.length;i++){seed^=text.charCodeAt(i);seed=Math.imul(seed,16777619);}
                 const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-                g.farmRandom=random;g.nextHealCrateFrame=HEAL_INTERVAL;g.healWave=0;g.healWaveCarry=0;
+                g.farmRandom=random;g.nextHealCrateFrame=solo?1020:HEAL_INTERVAL;g.healWave=0;g.healWaveCarry=0;
                 let xpSeed=(seed^0x9e3779b9)>>>0;
                 g.xpWaveRandom=()=>{xpSeed=(Math.imul(xpSeed,1664525)+1013904223)>>>0;return xpSeed/4294967296;};
-                g.nextXpCrateFrame=g.frame+XP_INTERVAL;g.xpWave=0;g.xpWaveCarry=0;
+                g.nextXpCrateFrame=g.frame+g.crateInterval;g.xpWave=0;g.xpWaveCarry=0;
                 const combatRadius=__brScope.session?.isRespawnMode()?g.mapRadius:g.worldRadius;
                 g.teamCrateQueue=[];g.teamCrateCap=count+P.respawnExtra;g.teamXpCrateCap=count;
                 for(let i=0;i<count;i++){const starter=solo&&i<players.length,outer=solo&&!starter&&i%3===0;const sideWanted=__brScope.brSurvivalFarmSlot(g),side=sideWanted?__brScope.brSurvivalFarmPoint(g,combatRadius-140,BOUND,players):null;let used=false;for(let tries=0;tries<140;tries++) {
@@ -254,7 +255,7 @@ export const initializers=[
                 if(changed)dirty(g);
                 if(g.frame>=g.nextXpCrateFrame) {
                     // Skip missed waves instead of flooding the map after a stall or a restored frame.
-                    g.nextXpCrateFrame=g.frame+XP_INTERVAL;spawnXpWave(g);
+                    g.nextXpCrateFrame=g.frame+g.crateInterval;spawnXpWave(g);
                 }
             }
             function updateHealthCrates(g) {
@@ -262,7 +263,7 @@ export const initializers=[
                 // Expiry/out-of-zone cleanup is presentation-paced; combat hits remain 60 Hz.
                 if(g.frame%30===0)for(const box of g.farmBoxes.slice())if(box.kind==='heal'&&(g.frame-box.born>=HEAL_LIFETIME||(g.capture?!__brScope.brArenaContains(g,box.pos,70):box.pos.dist(g.center)>g.mapRadius-70))){removeBox(g,box);changed=true;}
                 if(changed)dirty(g);
-                if(g.frame>=g.nextHealCrateFrame){while(g.nextHealCrateFrame<=g.frame)g.nextHealCrateFrame+=HEAL_INTERVAL;spawnHealthWave(g);}
+                if(g.frame>=g.nextHealCrateFrame){while(g.nextHealCrateFrame<=g.frame)g.nextHealCrateFrame+=g.crateInterval;spawnHealthWave(g);}
             }
             function death(g,p) {
                 if(!real(p)||p._farmDropDeathSeq===p.eliminationSeq)return;
@@ -397,7 +398,8 @@ export const initializers=[
                 const snapshot={r:g.farmRevision||0,b:(g.farmBoxes||[]).map(b=>[b.id,b.pos.x,b.pos.y,Math.round(b.hp/Math.max(.01,b.maxHp||1)*100),b.kind||'xp',__brScope.brCrateHalf(b)]),x:(g.xpBundles||[]).map(d=>[d.id,Math.round(d.pos.x),Math.round(d.pos.y),d.amount,d.source]),s:supply?[Math.round(supply.pos.x),Math.round(supply.pos.y),supply.landed?1:0]:null};
                 const combat = g.combatSupply;
                 if (combat) snapshot.c = [Math.round(combat.pos.x), Math.round(combat.pos.y), combat.landed ? 1 : 0, combat.kind];
-                if (combat && combat.kind !== 'haste') snapshot.c.push(combat.landAt, combat.expires);
+                if (combat) snapshot.c.push(combat.landAt, combat.expires);
+                if (combat?.final) snapshot.c.push(1);
                 return g._farmSnapshot = snapshot;
             }
             

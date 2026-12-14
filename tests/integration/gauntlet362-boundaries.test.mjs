@@ -64,8 +64,8 @@ test('last charge accepted on tick 419 resolves exactly once after expiry',t=>{
  const hp=q.hp,others=g.participants.slice(2).map(a=>a.hp);
  assert.ok(fire(3).accepted);tick(1);assert.equal(p.legendary.charges,0);
  assert.equal(p.legendary.shield,0);tick(36);
- assert.equal(hp-q.hp,111);assert.equal(p.legendary,null);assert.equal(p.firedLegendarySeq,3);
- assert.equal(fire(4).reason,'STALE_ITEM');tick(80);assert.equal(hp-q.hp,111);
+ assert.equal(hp-q.hp,140);assert.equal(p.legendary,null);assert.equal(p.firedLegendarySeq,3);
+ assert.equal(fire(4).reason,'STALE_ITEM');tick(80);assert.equal(hp-q.hp,140);
  assert.deepEqual(g.participants.slice(2).map(a=>a.hp),others);
 });
 test('normal shot and skill execute again after natural 420-tick expiry',t=>{

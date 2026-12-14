@@ -2,7 +2,6 @@ import {drawGlove} from './field-art.js';
 import {LEGENDARY,LEGENDARY_KINDS} from '../../../../packages/content/src/legendary-config.js';
 
 export const supplyTypes = {
-    haste: {icon: '🌪️', name: '질풍', color: '#67e8f9', duration: 600},
     gauntlet: {icon:'✊', name:'인피니티 건틀렛', color:'#ffcf63', duration:LEGENDARY.gauntlet.ticks},
     hourglass: {icon:'⏳', name:'존야의 모래시계', color:'#ffcf63', duration:LEGENDARY.hourglass.ticks},
     shinra: {icon:'🪐', name:'신라천정', color:'#ffcf63', duration:LEGENDARY.shinra.ticks},
@@ -95,7 +94,7 @@ export function drawSupply(renderer, painter, row, zoom, solo, tick) {
         painter.circle(x,y,43,'#30281e',landed ? .9 : .45);
         painter[landed ? 'circle' : 'dashedCircle'](x,y,43,color,1,Math.max(4,1.6/zoom));
         renderer.image(legendarySource(renderer,kind),x,y,size,key);
-        renderer.text(type.name + (landed ? ' · ' : ' 접근 · ') + seconds + '초',
+        renderer.text((row[6] ? '최후 · ' : '') + type.name + (landed ? ' · ' : ' 접근 · ') + seconds + '초',
             x,y+Math.max(48,size)+labelSize,labelSize,color,key+'-label',true);
         return;
     }

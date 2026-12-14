@@ -7,7 +7,7 @@ import {snapshotEncoder} from '../../apps/server/src/ws/snapshot.js';
 import {readConfig} from '../../apps/server/src/config.js';
 import {Room,RoomManager} from '../../apps/server/src/rooms/room.js';
 
-function fixture(t,{count=4,drawRule='normal',abilityId='emoji-056',...options}={}){
+function fixture(t,{count=6,drawRule='normal',abilityId='emoji-056',...options}={}){
     const w=createWorld(undefined,{mode:'solo',mapIndex:0,matchId:'test:1',drawRule,...options},'supply-test',
         Array.from({length:count},(_,i)=>({id:'p'+i,name:'P'+i,abilityId})));
     t.after(()=>destroyWorld(w));
@@ -28,7 +28,7 @@ function update(w,tick){
 }
 function second(w){
     const first=wave(w,1500);
-    assert.equal(first.landAt,1680);
+    assert.ok(!first);
     update(w,2400);
     assert.equal(w.game.combatSupply,null);
     return wave(w,3000);
@@ -44,39 +44,38 @@ test('room locks its supply flag at creation; old and new rooms cannot change ea
     assert.equal(readConfig({}).gauntletEnabled,true);
 });
 
-test('25/50/55/67/75 s, XP and ordinary random stream, no additional special waves',t=>{
+test('25/50/55/73/75 s, XP and ordinary random stream, no additional special waves',t=>{
     for(let mapIndex=0;mapIndex<5;mapIndex++){
         const a=fixture(t,{mapIndex}),b=fixture(t,{mapIndex,legendaryEnabled:false});
         for(const w of [a,b])w.game.supplyDropSpawnFrame=3000;
         sameDrop(wave(a,1500),wave(b,1500));
         for(const w of [a,b])update(w,2400);
         const d=wave(a,3000),old=wave(b,3000);
-        assert.ok(old.kind==='haste');
-        assert.equal(old.landAt,3180);
+        assert.ok(!old);
         assert.equal(d.kind,'gauntlet');
         assert.equal(d.landAt,3300);
-        assert.equal(d.expires,4020);
+        assert.equal(d.expires,4380);
         sameDrop(a.game.supplyDrop.pos,b.game.supplyDrop.pos);
         assert.ok(a.game.supplyDrop.pos.dist(d.pos)>=160);
         assert.ok(!a.game.escapeBlocks(d.pos,75)&&!a.game.checkWallCollision(d.pos,75)&&!a.game.blocksCoverEntry(d.pos,75));
         assert.ok(a.game.participants.every(p=>p.pos.dist(d.pos)>=75+p.radius));
-        assert.deepEqual(getTeacherState(a).farm.c.slice(2),[0,'gauntlet',3300,4020]);
+        assert.deepEqual(getTeacherState(a).farm.c.slice(2),[0,'gauntlet',3300,4380]);
         a.game.participants.at(-1).alive=false;
         update(a,3299);assert.ok(!d.landed);update(a,3300);assert.ok(d.landed);
         assert.equal(getTeacherState(a).farm.c[2],1);
-        update(a,4019);assert.equal(a.game.combatSupply,d);
-        update(a,4020);assert.equal(a.game.combatSupply,null);
+        update(a,4379);assert.equal(a.game.combatSupply,d);
+        update(a,4380);assert.equal(a.game.combatSupply,null);
         a.game.participants.at(-1).alive=true;
-        update(b,4020);
+        update(b,4380);
         for(let tick=4500;tick<=10500;tick+=1500){
             const next=wave(a,tick);sameDrop(next,wave(b,tick));
-            assert.equal(next.landAt,tick+180);
+            assert.ok(!next);
             for(const w of [a,b])update(w,tick+900);
         }
     }
 });
 
-test('3 survivors, clones, restricted draws and failed special search use the original 3s wave',t=>{
+test('real survivors trigger final, restricted draws and blocked ordinary slots stay empty',t=>{
     for(const options of [{count:3},{drawRule:'f-only'},{drawRule:'s-only',abilityId:'emoji-003'},{count:4},{}]){
         const w=fixture(t,options);
         if(options.count===4)w.game.participants[3].isClone=true;
@@ -85,9 +84,10 @@ test('3 survivors, clones, restricted draws and failed special search use the or
             w.game.soloSupplies.location=()=>0;
             w.game.participants[0].pos=new w.Vec2(0,0);
         }
-        const d=second(w);
-        assert.equal(d.landAt,3180);
-        assert.ok(d.kind==='haste');
+        if(options.count){
+            const d=wave(w,1500);
+            assert.ok(d.final);assert.equal(d.landAt,1680);assert.equal(d.kind,'gauntlet');
+        }else assert.ok(!second(w));
     }
     for(const at of [3030,3300,3330]){
         const w=fixture(t),d=second(w);
@@ -114,7 +114,7 @@ test('strict pickup radius, wall, tie, visibility on the wire, no theft and end 
     assert.equal(g.combatSupply,null);
     const mine=getVisibleState(w,p.remoteId).self;
     assert.equal(mine.legendary.phase,'held');assert.equal(mine.legendary.end,4023);
-    assert.equal(mine.gauntlet,undefined);assert.equal(mine.supplyEnd,3900);
+    assert.equal(mine.gauntlet,undefined);assert.equal(mine.supplyEnd,undefined);
     g.smokes=[{x:p.pos.x,y:p.pos.y,radius:100}];set(q,300);
     const teacher=getTeacherState(w),encode=snapshotEncoder(teacher,42,0);
     const view=getVisibleState(w,q.remoteId,undefined,teacher);

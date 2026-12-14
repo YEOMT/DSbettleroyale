@@ -54,7 +54,7 @@ try{
   let arena;
   if(process.env.CLASSROOM_EXPECT_ARENA==='1' && process.env.CLASSROOM_MODE==='solo'){
    arena=await h.rpc('classroom-arena');assert.equal(arena.map,Number(process.env.CLASSROOM_MAP||0));
-   assert.equal(arena.radius,3860);assert.equal(arena.pads,4);assert.equal(arena.portal,true);
+   assert.equal(arena.radius,3860);assert.equal(arena.pads,6);assert.equal(arena.portal,true);
    assert.equal(arena.startTick,1200);assert.ok(arena.xp>=37,'actual starting XP boxes '+arena.xp);
   }
   for(const p of pages){await p.waitForFunction(()=>m.ui.room.phase==='BATTLE'&&m.timeline.predicted?.alive||m.ui.room.self.role==='host'&&m.renderer.enabled);await p.evaluate(()=>{measure.draw=[];measure.gap=[];measure.raf=[];measure.lag=[];measure.last=0;measure.windowStart=performance.now();});}

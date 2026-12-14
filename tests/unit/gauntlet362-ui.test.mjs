@@ -106,7 +106,7 @@ test('single cached glove source, drop clocks and privacy-safe announcements are
  const a=self();a.statusTick=510;drawGauntlet(r,p,a,{},1);
  assert.equal(images.length,4);assert.ok(images.every(source=>source===r.gloveSource));
  assert.equal(arcs.length,2);assert.equal(arcs[0][4]-arcs[0][3],Math.PI);
- assert.equal(supplyTypes.haste.duration,600);
+ assert.equal(supplyTypes.haste,undefined);
  const event={kind:'supply-claimed',supply:'gauntlet'},players=[{id:'a',name:'교실'}];
  assert.equal(announcementText(event,players),'인피니티 건틀렛 획득!');
  assert.match(announcementText({...event,playerId:'a'},players),/교실.*인피니티 건틀렛/);

@@ -27,7 +27,7 @@ function fixture(t,n=6,config={}) {
  return {w,g,p,q,z,v,tick,give,use,action,wave,events};
 }
 
-test('25s schedule, exact thresholds, 4 announcements including cancellations, unlimited consecutive haste',t=>{
+test('25s schedule, exact thresholds, 3 ordinary announcements including cancellations and one reserved final',t=>{
  const {g,w,wave}=fixture(t);
  for(const [i,chance] of [.1,.25,.4,.55,.7,.85,.85].entries()){
   assert.equal(legendaryChance((i+1)*1500-1),[0,.1,.25,.4,.55,.7,.85][i]);
@@ -35,21 +35,19 @@ test('25s schedule, exact thresholds, 4 announcements including cancellations, u
  }
  const s=g.soloSupplies;
  s.roll=()=>legendaryChance(g.frame);
- assert.equal(wave().kind,'haste');assert.equal(s.count,0);
+ assert.ok(!wave());assert.equal(s.count,0);
  s.roll=()=>0;
- const first=g.combatSupply;
- assert.equal(wave(),first);assert.equal(s.count,0);
- g.combatSupply=null;
  for(const [i,kind] of LEGENDARY_KINDS.entries()){
+   if(i===3){g.participants.at(-1).alive=false;g.refreshAliveCache();}
    s.type=()=>i*.25;
-   const d=wave();assert.equal(d.kind,kind);assert.equal(d.landAt,g.frame+300);assert.equal(d.expires,g.frame+1020);
+   const d=wave();assert.equal(d.kind,kind);assert.equal(d.landAt,g.frame+(i===3?180:300));assert.equal(d.expires,d.landAt+1080);
+   scheduleSoloSupplies(w,g);assert.equal(g.combatSupply,d);
    assert.equal(s.count,i+1);
    g.walls=[new w.Wall(d.pos.x,d.pos.y,50,300,0)];
    updateSoloSupplies(w,g);assert.equal(g.combatSupply,null);g.walls=[];
  }
  for(let i=0;i<3;i++){
-   const d=wave();assert.equal(d.kind,'haste');assert.equal(d.landAt,g.frame+180);
-   g.frame=d.expires;updateSoloSupplies(w,g);
+   assert.ok(!wave());updateSoloSupplies(w,g);
  }
  assert.equal(s.count,4);
 });
@@ -57,11 +55,11 @@ test('restricted modes, disabled slots and failed ground do not spend the budget
  for(const n of [3,4]){
    const {g,wave}=fixture(t,n,{gauntletEnabled:false});
    const s=g.soloSupplies;s.type=()=>0;s.roll=()=>0;
-   assert.equal(wave().kind,n===3?'haste':'hourglass');
+   const d=wave();assert.equal(d.kind,'hourglass');assert.equal(d.final,true);
  }
  const {g,wave,p,v}=fixture(t);p.pos=v();
  const s=g.soloSupplies;s.roll=()=>0;s.location=()=>0;
- assert.equal(wave().kind,'haste');assert.equal(s.count,0);
+ assert.ok(!wave());assert.equal(s.count,0);
 });
 test('occupied slot skipped, no theft, exact hold expiry and stale instance fence',t=>{
  const {w,g,p,q,z,v,give,tick,use}=fixture(t);give('shinra');
@@ -71,7 +69,7 @@ test('occupied slot skipped, no theft, exact hold expiry and stale instance fenc
  updateSoloSupplies(w,g);
  assert.equal(p.legendary.kind,'shinra');assert.equal(z.legendary.kind,'giant');assert.ok(!q.legendary);
  p.combatBuff={life:p.lifeSeq,kind:'haste',end:600};
- assert.equal(getVisibleState(w,p.remoteId).self.supply,'haste');
+ assert.equal(getVisibleState(w,p.remoteId).self.supply,undefined);
  g.frame=719;tick();assert.equal(p.legendary,null);
  give('hourglass');assert.equal(use(p,1,0,{instanceId:old}).reason,'STALE_ITEM');
  assert.equal(use(p,1).reason,'OLD_ACTION');assert.equal(use(p,2,0,{lifeSeq:1}).reason,'LIFE_MISMATCH');
@@ -82,7 +80,7 @@ test('ordinary actions while held or between punches, conflict in either order, 
  give('gauntlet');assert.ok(action('attack').accepted);tick();assert.equal(p.firedAttackSeq,1);
  tick(60);assert.ok(action('skill').accepted);assert.ok(use(p).accepted);assert.equal(action('attack',2).reason,'LOCKED');
  assert.equal(p.legendary.charges,2);assert.equal(p.firedSkillSeq||0,0);
- p.combatBuff={kind:'haste',life:p.lifeSeq,end:600};assert.equal(w.brHumanMoveSpeed(p),base*1.45);
+ p.combatBuff={kind:'haste',life:p.lifeSeq,end:600};assert.equal(w.brHumanMoveSpeed(p),base*1.30);
  tick(36);assert.ok(action('skill',2).accepted);tick();assert.equal(p.firedSkillSeq,2);
  assert.equal(g.frame,98);assert.ok(p.legendary.ready>g.frame);
 });

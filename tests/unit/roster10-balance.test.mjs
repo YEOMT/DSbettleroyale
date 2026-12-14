@@ -47,11 +47,11 @@ test('all active B/C actors receive exactly one final pre-mode +6%; other stats/
  }
 });
 
-test('solo initial XP uses 1.27 times the v34 capped initial count; farm RNG stays separate',()=>{
+test('solo initial XP adds 10% to 1.27 times the v34 capped initial count; farm RNG stays separate',()=>{
  for(const count of [5,8,20,30,40]){
   const {r,g}=fixture(count),before=Math.min(42,Math.max(8,Math.round(count*1.28)));
-  assert.equal(g.farmBoxes.length,Math.round(1.27*Math.min(46,Math.round(before*1.10))));
-  assert.equal(g.teamCrateCap,Math.round(1.27*Math.min(46,Math.round(before*1.10)))+4);
+  assert.equal(g.farmBoxes.length,Math.min(58,Math.round(1.10*Math.round(1.27*Math.min(46,Math.round(before*1.10))))));
+  assert.equal(g.teamCrateCap,Math.min(58,Math.round(1.10*Math.round(1.27*Math.min(46,Math.round(before*1.10)))))+4);
   evidence.initialCrates.push({players:count,before,after:g.farmBoxes.length,totalRespawnCap:g.teamCrateCap});
   r.seedRandom('untouched-combat');const expected=r.rand();r.seedRandom('untouched-combat');r.brFarm.init(g);assert.equal(r.rand(),expected);
   for(const box of g.farmBoxes){assert.equal(box.hp,1);assert.equal(box.maxHp,1);assert.equal(box.kind,'xp');}
@@ -60,15 +60,15 @@ test('solo initial XP uses 1.27 times the v34 capped initial count; farm RNG sta
 
 test('independent deterministic wave carry yields +10% XP / +15% heal without missed-wave bursts',()=>{
  const {r,g}=fixture(8);clearCrates(g);
- advanceFarm(r,g,1199);assert.equal(g.farmBoxes.length,0);
+ advanceFarm(r,g,1019);assert.equal(g.farmBoxes.length,0);
  let xp=0,heal=0;
  for(let wave=1;wave<=10;wave++){
-  clearCrates(g);advanceFarm(r,g,wave*1200);
+  clearCrates(g);advanceFarm(r,g,wave*1020);
   xp+=g.farmBoxes.filter(x=>x.kind==='xp').length;heal+=g.farmBoxes.filter(x=>x.kind==='heal').length;
   assert.ok(g.xpWaveCarry>=0&&g.xpWaveCarry<1);assert.ok(g.healWaveCarry>=0&&g.healWaveCarry<1);
  }
  assert.equal(xp,22);assert.equal(heal,23);close(g.xpWaveCarry,0);close(g.healWaveCarry,0);
- evidence.waves={players:8,waves:10,intervalTicks:1200,xp:{before:20,after:xp,carry:g.xpWaveCarry},heal:{before:20,after:heal,carry:g.healWaveCarry},xpWaveCap:9,xpCap:53,healCap:7,adaptiveXpCap:'min(53,max(12,ceil(alive*1.6*1.10)))'};
+ evidence.waves={players:8,waves:10,intervalTicks:1020,xp:{before:20,after:xp,carry:g.xpWaveCarry},heal:{before:20,after:heal,carry:g.healWaveCarry},xpWaveCap:9,xpCap:53,healCap:7,adaptiveXpCap:'min(53,max(12,ceil(alive*1.6*1.10)))'};
  clearCrates(g);advanceFarm(r,g,120000);assert.ok(g.farmBoxes.filter(x=>x.kind==='xp').length<=3);
  assert.ok(g.farmBoxes.filter(x=>x.kind==='heal').length<=3);
  // Failed placement never stores a backlog; only the fractional part survives.

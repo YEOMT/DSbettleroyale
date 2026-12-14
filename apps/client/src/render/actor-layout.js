@@ -59,16 +59,10 @@ function avoidGuide(guide,self,x,y,half,z){
 }
 
 function reserveEquipment(r,a,l,z,tick,grid,own){
- const rad=l.radius,haste=a.supply==='haste'&&a.supplyEnd>tick?Math.max(8/z,Math.min(14/z,rad*.34)):0;
- const item=a.legendary;
- if(haste){
-  const d=(rad+haste*.5)*z,w=2*haste*z+8;
-  l.hasteX=a.x+(grid.hits(a.x*z+d,a.y*z,w,w)?-d:d)/z;
-  grid.reserve(l.hasteX*z,a.y*z,w,w);
- }
+ const rad=l.radius,item=a.legendary;
  if(!item||item.life!==a.lifeSeq||tick<item.start||tick>=item.end)return;
  const punch=a.gauntlet,guide=punch&&punch.phase!=='idle'?{...punch,range:LEGENDARY.gauntlet.range}:own?r.aimGuide:null;
- const b=l.badge=badgeLayout(a,rad,z,r.teacher,haste,guide),w=2*b.size*z+8;
+ const b=l.badge=badgeLayout(a,rad,z,r.teacher,0,guide),w=2*b.size*z+8;
  // Try the opposite side or a neighbouring shoulder, never detach a seal.
  const x=a.x*z,y=a.y*z,dx=b.x*z-x,dy=b.y*z-y;
  const nearName=!r.teacher&&Math.abs(dx)<(l.nameSource?._labelW??156)/2+w/2&&Math.abs(y+dy-l.name.y*z)<14+w/2+1;

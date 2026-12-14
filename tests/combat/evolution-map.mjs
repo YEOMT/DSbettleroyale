@@ -13,7 +13,7 @@ for(let map=0;map<5;map++)for(const n of [15,20,25,30]){
  try{
   const boxes=g.farmBoxes.filter(b=>b.kind==='xp'),points=[g.escapeMap.portal.a,g.escapeMap.portal.b,...g.escapeMap.pads];
   const nearest=g.participants.map(p=>Math.min(...boxes.filter(b=>!w.combatTraceWalls(p.pos,b.pos,p.radius,g.walls)).map(b=>distance(p.pos,b.pos))));
-  assert.equal(g.worldRadius,current?3860:3360);assert.equal(w.BR_RING_RULES.startTick,1200);assert.equal(points.length,6);
+  assert.equal(g.worldRadius,current?3860:3360);assert.equal(w.BR_RING_RULES.startTick,1200);assert.equal(points.length,current?8:6);
   for(const box of boxes){assert.ok(!g.walls.some(wall=>w.combatWallContact(box.pos.x,box.pos.y,box.radius,wall)));assert.ok(points.every(q=>distance(q,box.pos)>box.radius+64));}
   for(const p of g.participants){
    assert.ok(!g.checkWallCollision(p.pos,p.radius));

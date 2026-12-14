@@ -53,18 +53,18 @@ for (const [tier,guard] of [[0,false],[3,false],[3,true]]) {
     assert.equal(gauntletState(p,g.frame).phase,'dash');
     tick(5);
     near(p.pos.x,300-p.radius-q.radius);
-    near(hp-q.hp,guard?66.6:111);
-    assert.equal(q.stunned,18);
-    near(q.rw.impulse.x,30);
+    near(hp-q.hp,guard?84:140);
+    assert.equal(q.stunned,36);
+    near(q.rw.impulse.x,42);
     tick();
-    near(q.pos.x,330);
-    assert.equal(q.stunned,17);
+    near(q.pos.x,342);
+    assert.equal(q.stunned,35);
     tick(38);
-    near(q.pos.x-300,167,1.5);
+    near(q.pos.x-300,233.8,1.5);
     assert.equal(fx('gauntlet-punch').length,1);
     assert.equal(fx('gauntlet-punch')[0].data.geometry.confirmed,true);
     assert.equal(g.projectiles.length,0);
-    near(hp-q.hp,guard?66.6:111);
+    near(hp-q.hp,guard?84:140);
     assert.equal(p.firedLegendarySeq,1);
     assert.equal(p.legendary.charges,2);
   });
@@ -147,7 +147,7 @@ test('419 accepted, 420 expiry strips speed and shield while preserving one pend
   near(w.brHumanMoveSpeed(p),base);
   assert.equal(hasGauntlet(p,g.frame),true);
   tick(20);
-  near(hp-q.hp,111);
+  near(hp-q.hp,140);
   assert.equal(p.legendary,null);
   assert.equal(p.basicCooldown,0);
   assert.equal(fire(3).reason,'STALE_ITEM');
@@ -258,7 +258,7 @@ test('simultaneous moving targets, smaller ID wins exactly once even when concea
   equip();fire();tick(17);
   q.vel=v(0,-22);z.vel=v(0,22);
   tick(2);
-  near(q.hp,hp-111);
+  near(q.hp,hp-140);
   near(z.hp,hp);
   assert.equal(fx('gauntlet-punch').length,1);
   assert.equal(fx('gauntlet-punch')[0].data.targetId,q.remoteId);
@@ -272,11 +272,11 @@ test('target impulse hits wall once without added damage, stun refresh or a seco
   q.stunned=100;
   q.knockbackResist=.5;
   equip();fire();tick(20);
-  near(q.rw.impulse.x,15);tick();
+  near(q.rw.impulse.x,21);tick();
   assert.equal(q.stunned,79);
   tick(35);
   assert.equal(q.stunned,44);
-  near(q.hp,hp-111);
+  near(q.hp,hp-140);
   assert.equal(fx('gauntlet-wall').length,1);
   assert.equal(fx('gauntlet-wall')[0].data.targetId,q.remoteId);
   assert.equal(p.legendary.charges,2);
@@ -292,8 +292,8 @@ for (const defense of ['shield','immune','counter','lethal']) {
     const hp=q.hp, self=p.hp;
     equip();fire();tick(25);
     if(defense==='counter'){
-      near(self-p.hp,55.5);
-      near(hp-q.hp,111);
+      near(self-p.hp,70);
+      near(hp-q.hp,140);
       assert.ok(q.stunned>0);
     }else{
       near(q.hp,defense==='lethal'?0:hp);

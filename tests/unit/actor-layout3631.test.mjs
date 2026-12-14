@@ -51,7 +51,7 @@ test('v36.3.1 a reused slot never borrows the previous life or another bucket oc
  self.supply='haste';self.supplyEnd=180;
  view.actors=[self];place();
  const row=r.actorLayouts.get(self.id);
- assert.ok(row.nameSource&&row.badge&&row.hasteX);
+ assert.ok(row.nameSource&&row.badge&&row.hasteX===undefined);
  const other={id:'replacement',name:'next',alive:true,lifeSeq:2,x:4096,y:0,radius:22};
  view.actors=[other];place();
  assert.equal(r.actorLayouts.has(self.id),false);
