@@ -4,6 +4,7 @@ import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legen
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply} from './supplies.js';
 import {punchPose} from './gauntlet.js';
+import {CrateCache} from './crate-cache.js';
 import {prepareActorLayout} from './actor-layout.js';
 import {drawEquipment,releaseLegendaryArt} from './legendary.js';
 import {drawSphere,drawSandBurst} from './shinra.js';
@@ -79,7 +80,7 @@ export class Renderer{
   }finally{this.startingPixi=false;this.onBackendChange?.();}
  }
  useCanvas(error){
-  this.crateRows=null;this.transientSprites?.clear();clearPortalArt(this);clearRoster10Scene(this);this.staticFloor.reset();const old=this.canvas,fresh=old.cloneNode(false);old.replaceWith(fresh);this.canvas=fresh;this.pixi=false;
+  this.crateCache?.clear();this.crateRows=null;this.transientSprites?.clear();clearPortalArt(this);clearRoster10Scene(this);this.staticFloor.reset();const old=this.canvas,fresh=old.cloneNode(false);old.replaceWith(fresh);this.canvas=fresh;this.pixi=false;
   this.poses.clear();this.hpTrails?.clear();this.legendMotions.clear();this.studentCamera.reset();this.camera.reset();this.cameraPose=null;this.controls?.neutral();if(error){this.contextFailed=true;this.lastRenderError=String(error?.message||error);}this.ctx=fresh.getContext('2d');
   try{this.app?.destroy(false,{children:true});}catch{/* Init may have failed before creating a renderer. */}
   this.app=null;this.world=this.base=this.grid=this.mapOutline=this.smoke=this.danger=this.crateLayer=this.g=this.fg=this.screen=this.worldMask=this.smokeMap=this.maskBoundary=null;for(const t of this.textures.values())if(!t.destroyed)t.destroy(true);this.sprites.clear();this.labels.clear();this.textures.clear();this.onBackendChange?.();
@@ -146,7 +147,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){this.crateCache?.clear();this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -207,7 +208,10 @@ export class Renderer{
   document.dispatchEvent(new Event('dsbr-render-fault'));
  }
  drawCrates(p,rows){
-  if(!this.pixi){for(const b of rows||[])this.paint.brPaintCrate(p,b);return;}
+  if(!this.pixi){
+   if(rows?.length)(this.crateCache??=new CrateCache()).draw(this,p,rows);
+   return;
+  }
   if(rows===this.crateRows)return;
   const last=this.crateRows;
   this.crateRows=rows;
