@@ -10,7 +10,7 @@ test('v36.0.1 preserves all91 mechanics, actual actor profiles and global balanc
  assert.equal(manifest.roster.length,91);assert.equal(new Set(manifest.roster.map(a=>a.id)).size,91);
  assert.equal(hash(mechanics(previousManifest361(manifest,{required:true}))),base.mechanics);assert.equal(hash(runtimeProfiles(createRuleContext())),base.runtime);
 });
-test('v36.1 authority remains exact except the enumerated v36.2 and v36.3 supply integration',()=>{
+test('v36.1 authority remains exact except the enumerated v36.2–4 supply and classroom changes',()=>{
  const git=args=>execFileSync('git',args,{encoding:'utf8',windowsHide:true,maxBuffer:8e6});
  const release='2d55aafba81cda39a935af72e8ce279b14e55ec3';
  const protectedPaths=['apps/server','packages/protocol','packages/engine/src/movement'];
@@ -38,14 +38,29 @@ __brScope.combatDashCircleTime = function combatDashCircleTime(x,y,dx,dy,r) {
 
 `],
   'packages/engine/src/movement/prediction.js':["||state.legendary?.kind==='shinra'&&state.legendary.phase==='active'","||state.gauntlet?.phase==='windup'||state.gauntlet?.phase==='dash'&&!dash"],
-  'packages/protocol/src/index.js':[['v36.3-authority-legendary','v36.0-authority-1-legends'],
+  'packages/protocol/src/index.js':[['v36.4-authority-classroom','v36.0-authority-1-legends'],
    `p.kind==='legendary'
   ? Object.keys(p).every(k=>['kind','seq','instanceId','aim','aimPower','distance'].includes(k))&&int(p.seq,1)&&str(p.instanceId,64)&&vec(p.aim)&&num(p.aimPower??1,0,1)&&(p.distance===undefined||num(p.distance,0,1e6))
   : p.instanceId===undefined&&p.distance===undefined&&(p.gauntlet===undefined||p.kind==='attack'&&p.gauntlet===false)&&`,",'gauntlet','instanceId','distance'"]
  };
- assert.deepEqual(git(['diff','--name-only',release,'--',...protectedPaths]).trim().split('\n'),Object.keys(additions));
+ // Pin the exact approved quiz, room lifecycle, scene and pad schema deltas.
+ // Keep the original byte comparison through the merge base for those files too.
+ const base364='6a3ef817a618eb0ab4d5100f7a34428c17f139d6';
+ const changed={
+  'apps/server/src/rooms/room.js':'b21091ce040de893fb20d270b31cad3243f2e0ec1e5f584c56e2141db6876785',
+  'apps/server/src/rooms/quiz.js':'75ef959557c5945159e0725bb852e0d4057adbc4e2ea46dcb44d0954f3b54ddb',
+  'apps/server/src/rooms/final-scene.js':'38cadf02272631fe551f5a61a0ceb204eaef8bee7a99d7bddbb4871e745df05a',
+  'packages/protocol/src/participation.js':'a6b24f7cdae963b5a022326d62329208a4f68ce578ecd22b6f97ecb4778cc9cb',
+  'packages/protocol/src/escape.js':'dbd934d42be5a53ff52729b443668ae97f7d342321f9c8e503f8ddf289c2944a'
+ };
+ for(const [path,digest] of Object.entries(changed)){
+  assert.equal(createHash('sha256').update(fs.readFileSync(path,'utf8').replaceAll('\r\n','\n')).digest('hex'),digest,path);
+ }
+ const expected=Object.keys({...changed,...additions}).sort();
+ assert.deepEqual(git(['diff','--name-only',release,'--',...protectedPaths]).trim().split('\n').sort(),expected);
+ assert.deepEqual(git(['diff','--name-only',release,base364,'--',...protectedPaths]).trim().split('\n'),Object.keys(additions));
  for(const [path,changes] of Object.entries(additions)){
-  let current=fs.readFileSync(path,'utf8').replaceAll('\r\n','\n');
+  let current=path in changed?git(['show',base364+':'+path]):fs.readFileSync(path,'utf8').replaceAll('\r\n','\n');
   for(const edit of changes){
    const [added,original='']=Array.isArray(edit)?edit:[edit];
    assert.ok(current.includes(added),path);

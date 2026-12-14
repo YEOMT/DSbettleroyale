@@ -97,7 +97,7 @@ try{
   use(p,'shinra',{x:1,y:0},700);advance(179);h.publish();
   assert.equal(p.kills,0);room.fixtureFrozen=false;
   await all(page=>page.locator('#br-results').waitFor());
-  assert.equal(room.resultPresentation?.durationMs,3500);
+  assert.equal(room.resultPresentation?.durationMs,3000);
   const result=room.result;
   assert.equal(result.winnerId,p.remoteId);assert.equal(result.players.length,4);
   assert.equal(result.players[0].kills,3);assert.equal(result.players[0].damage,240);
