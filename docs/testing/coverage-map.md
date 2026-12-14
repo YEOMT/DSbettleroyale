@@ -4,10 +4,10 @@
 
 | 이전 검사와 고유 검증 | 현행 검사 | 실행 조건 | 담당 경로 |
 |---|---|---|---|
-| signature359 identity 3개 장면군, 시전자·상대·교사의 확정 접촉과 복귀 | signature-canvas / signature-pixi의 전체 장면과 impact364-live 저사양 표시 | 공유 렌더·전투·시야·관련 fixture | 공격 모션·필수 효과 |
+| signature359 identity 3개 장면군, 시전자·상대·교사의 확정 접촉과 복귀 | signature-canvas 전체, signature-pixi 접촉, signature-pixi-first/second/third 각 5장면과 impact364-live 표시 | 공유 렌더·전투·시야·관련 fixture | 공격 모션·필수 효과 |
 | signature359-performance 두 비교군, 프레임·전송·리매치 자원 | replay와 classroom, Release에서 classroom364 고정 장면과 같은 방·새 방 비교 | 렌더·입력·연결·생명주기, Release는 후보 선택 시 | 학생 성능 |
 | recovery356 identity, 비행 중 새로고침 | recovery-canvas / recovery-pixi, controls의 grapple | 공유 렌더·전투, 입력·복구 | 몸체·생명주기 |
-| recovery356의 overdrive357 identity 10경로 실제 증강 선택·표시·서버 결과 | tiers-canvas / tiers-pixi의 all | 증강·공통 판정·공유 렌더·관련 fixture | 증강 |
+| recovery356의 overdrive357 identity 10경로 실제 증강 선택·표시·서버 결과 | tiers-canvas 전체, tiers-pixi와 tiers-pixi-second의 합집합 | 증강·공통 판정·공유 렌더·관련 fixture | 증강 |
 | recovery356 paired의 권위 행동·탈락자 무전송·승리와 재접속 | recovery-live의 OVERDRIVE357 성장 판정과 combat/recovery, classroom 20인 3회 | 성장·방·전송·입력·복구 | 연결·결과 |
 | overdrive355 balance, 반사·색별 상태·발사 identity | drive-canvas / drive-pixi | 전투·증강·공유 렌더·관련 fixture | 스킬·판정 |
 | overdrive355 continuous의 성장 FX·연속 전투 | drive-live, classroom | 해당 증강·성장·fixture | 성장 이벤트 |
@@ -18,7 +18,7 @@
 | 캐릭터별 권위 판정·대표 화면 | Quick, characters 또는 targeted의 개별 ID, roster10 | 실제 diff와 manifest 역학 비교 | 콘텐츠 |
 | ReleaseOps 격리 검증·실패 주입 | 기존 isolated-release와 Quick 선택·집계 계약 | 빌드·의존성·workflow·배포 | 빌드·복구 |
 
-각 버전의 전체 품질 조합과 옛 비교군은 원래 workflow의 수동 실행으로 남긴다. 현재 성능 판단에는 [classroom364](../../.github/workflows/classroom364.yml)의 같은 조건 쌍을 사용한다. PR의 짧은 검사로 후보의 10회 시험이나 실물 기기 결과를 대신하지 않는다. 릴리스와 복구는 별도 승인 절차를 유지한다.
+분할된 Pixi 장면은 Quick에서 원래 all과 목록 및 순서가 같은지 검사한다. 각 버전의 전체 품질 조합과 옛 비교군은 원래 workflow의 수동 실행으로 남긴다. 현재 성능 판단에는 [classroom364](../../.github/workflows/classroom364.yml)의 같은 조건 쌍을 사용한다. PR의 짧은 검사로 후보의 10회 시험이나 실물 기기 결과를 대신하지 않는다. 릴리스와 복구는 별도 승인 절차를 유지한다.
 
 ## 결과 읽기
 
