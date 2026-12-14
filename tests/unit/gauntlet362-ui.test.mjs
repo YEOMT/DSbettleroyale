@@ -132,8 +132,8 @@ test('actual server windup, dash and HP loss drive axial poses and confirmed wal
  poses.accept({...hit,data:{...hit.data,amount:0}},actors,0);assert.equal(poses.hurts.size,0);
  poses.accept(hit,actors,0);assert.equal(poses.contacts.size,0);
  poses.sample(b,1,hit.serverTick,0,false,false);
- const ms=[0,80,105,135,160][poses.hurts.get('b').level];
- assert.equal(poses.sample(b,1,hit.serverTick,ms*.18,false,false).squash,.18);
+ const ms=[0,95,105,145,160][poses.hurts.get('b').level];
+ assert.equal(poses.sample(b,1,hit.serverTick,ms*.18,false,false).squash,.21);
  const wall={...hit,serverTick:hit.serverTick+6,data:{...hit.data,kind:'impact',style:'gauntlet-wall',geometry:{...hit.data.geometry,stage:'wall'}}};
  poses.accept(wall,actors,100);poses.sample(b,1,wall.serverTick,100,false,false);
  assert.equal(poses.sample(b,1,wall.serverTick,120,false,false).squash,.09);

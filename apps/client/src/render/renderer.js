@@ -150,7 +150,7 @@ export class Renderer{
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
-    const feedbackLevel=f.style==='gauntlet-punch'?Math.min(3,f.impactLevel||3):f.impactLevel;
+    const feedbackLevel=f.style==='gauntlet-punch'?(f.amount>0&&f.geometry?.confirmed?3:1):f.impactLevel;
     this.paint.brRegisterHitFeedback(f.targetId,f.amount,f.x,f.y,f.sourceId,f.style,true,feedbackLevel,f.geometry||{});
     // A 50ms snapshot interval can consume the contact silhouette's entire
     // life. Match the loss on its own clock, without replaying that contact.
@@ -319,10 +319,23 @@ export class Renderer{
    if(label?.drawStamp===this.drawStamp&&this.world.getChildIndex(label)<this.world.children.length-2)this.world.setChildIndex(label,this.world.children.length-1);
   }
   drawLegends(this,foreground,view,zoom);
-  let accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
+  let gold=3,accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
   for(const fx of view.effects){
    // The existing damage rim and life-scoped poses own these contacts. Do
    // not play the original character's signature or fallback particles too.
+   if(fx.style==='gauntlet-punch'&&gold>0&&fx.geometry?.confirmed&&fx.amount>0&&!fx.preview&&!this.session.reducedMotion){
+    const source=this.timeline.frameActors.get(fx.sourceId),target=this.timeline.frameActors.get(fx.targetId);
+    if(source?.alive&&target?.alive&&source.lifeSeq===fx.geometry.lifeSeq&&target.lifeSeq===fx.geometry.targetLife&&
+       this.poses.impactLevel(fx,now,view.renderTick,FLASH_MS)){
+     const angle=Math.atan2(fx.dy||0,fx.dx||0),scale=Math.max(6/zoom,Math.min(28,target.radius*.36));
+     for(let i=-1;i<=1;i++){
+      const dx=Math.cos(angle+i*.73),dy=Math.sin(angle+i*.73);
+      foreground.line(fx.x+dx*scale*.35,fx.y+dy*scale*.35,fx.x+dx*scale*1.6,fx.y+dy*scale*1.6,
+       i?'#ffc039':'#fff5ba',.95,2.5/zoom,'round');
+     }
+     gold--;
+    }
+   }
    if(fx.style==='gauntlet-wall'||fx.style==='gauntlet-punch'||fx.style==='shinra-burst')continue;
    const age=view.renderTick-(fx.displayTick??fx.tick),alpha=Math.max(0,1-age/Math.max(6,effectLife(fx)*.06));if(fx.style==='sniper-critical'&&age>=0&&age<=16)this.text('CRITICAL!',fx.x,fx.y-35,20,'#fde047','sniper-critical',true);const row=['',fx.kind,fx.x,fx.y,fx.dx,fx.dy,fx.size,fx.color,fx.amount,0,fx.style,0,fx.impactLevel,fx.geometry];
    // Reuse Timeline's current-life actor index; no per-frame map or actor scan.
