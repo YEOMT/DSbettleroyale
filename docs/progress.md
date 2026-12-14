@@ -2,6 +2,7 @@
 
 ## v36.4.1 PLAYER PERFORMANCE · 2026-12-14
 
+- [최종 런타임 2589295 측정표](v36-4-1/final-classroom.md) · [최종 결과](v36-4-1/report.md). 같은 화질 draw 비용 중앙값 21.37% 감소. 20인 10회 전투 1,398.45초(자연 종료 2회)와 30인 92.38초 기능·정리 PASS. 2→10회 A p99와 B 입력 회귀, 30인 CPU 상승, 실기기 미검증으로 성능 PARTIAL. 취소된 Pixi 재시도 결과가 잘못 선택된 집계기를 수정하고 부정 사례 포함 6건을 확인했다. 최종 CI는 PR 본문에 기록한다.
 - 아래는 648a256의 런타임 기록이다. 971da93에서 Targeted 통과 후 별도 WebKit 재경기·로비 실패와 Pixi 취소가 남았다. 교사 HUD 관찰 수명과 로비 자산 검사를 수정했고 최종 조합의 성능 및 CI 결과는 [PR #40](https://github.com/YEOMT/DSbettleroyale/pull/40)에서 별도로 관리한다.
 - [PR #40](https://github.com/YEOMT/DSbettleroyale/pull/40) · [결과와 실패 이력](v36-4-1/report.md) · [학생별 측정표](v36-4-1/classroom.md) · [검사 선택](testing/coverage-map.md).
 - 22ad2f3 기준, 648a256 런타임으로 저사양 상자 재사용과 Canvas 상태 변경을 줄였다. 90초 교차 3쌍에서 전체 draw 비용 중앙값 15.27% 감소로 목표 20% 미달, PARTIAL이다. 서버·콘텐츠·전투·입력 주기 변경은 없다.
