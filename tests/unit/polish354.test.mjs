@@ -99,11 +99,12 @@ test('V03/V04: recovered deadline never restarts; duplicate/hidden/late winner d
  globalThis.sessionStorage={getItem:k=>stored.get(k),setItem:(k,v)=>stored.set(k,v)};
  try{let sounded=0,shown='',rendered=0;const ui={net:{},audio:{victory(){sounded++;}},screen(id){shown=id;},results(){rendered++;}},f=new ResultFlow(ui),now=Date.now(),p={id:'m:result',startedAt:now,showResultsAt:now+3000,emoji:'🏆',winnerName:'<img onerror=x>'},room={matchId:'m',phase:'RESULTS',resultPresentation:p,serverTime:now,self:{role:'host'},config:{drawRule:'normal'},result:{resultId:p.id}};ui.room=room;
  f.accept(room);f.accept(room);assert.equal(sounded,1);assert.equal(shown,'br-victory');assert.ok(f.clock.remaining()<=3000);
+ // The winner string is assigned as text; it is never parsed as markup.
+ assert.ok(elements.get('br-victory').children.some(e=>e.textContent==='<img onerror=x>'));
  const recovery=new ResultFlow(ui);recovery.accept({...room,serverTime:now+2300});assert.ok(recovery.clock.remaining()<=700);assert.equal(sounded,1);
  recovery.accept({...room,serverTime:now+3000});assert.equal(shown,'br-results');assert.equal(rendered,1);
  document.hidden=true;const hidden={...room,matchId:'h',resultPresentation:{...p,id:'h:result'}};f.accept(hidden);assert.equal(sounded,1);
  document.hidden=false;f.accept({...hidden,serverTime:now+4000});assert.equal(shown,'br-results');assert.equal(sounded,1);
- // The winner string is assigned as text; it is never parsed as markup.
- assert.ok(elements.get('br-victory').children.some(e=>e.textContent==='<img onerror=x>'));
+ assert.equal(elements.get('br-victory').children.length,0,'expired field released');
  }finally{globalThis.document=originals.document;globalThis.sessionStorage=originals.sessionStorage;}
 });

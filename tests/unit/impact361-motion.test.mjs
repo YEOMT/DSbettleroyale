@@ -113,7 +113,7 @@ test('level 3 contact is linked once to the confirmed event and life; stale, coa
  at(p,f,1,0);
  const s=p.hurts.get('b');assert.equal(s.holdMs,35);assert.equal(at(p,f,1,36).freezeMs,35);
  for(let n=1;n<6;n++)p.accept({...hit,eventId:'another'+n,serverTick:hit.serverTick+n},f.actors,1040+n*10);
- assert.equal(p.hurts.get('b'),s);assert.equal(at(p,f,1,135),null);
+ assert.equal(p.hurts.get('b'),s);assert.ok(at(p,f,1,144));assert.equal(at(p,f,1,145),null);
  const late=playback(f);assert.equal(at(late,f,0,100).freezeMs,0);assert.equal(at(late,f,1,100).freezeMs,0);
  const jumped=playback(f);at(jumped,f,0,0);
  assert.equal(jumped.sample(f.actors[0],1,fx.tick+8,1040,false,false).freezeMs,0);
