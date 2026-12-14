@@ -94,9 +94,11 @@ async function run(round){
  for(const p of pages.slice(1)){await p.locator('#br-reroll-btn').click();await p.waitForFunction(()=>m.ui.room.self.draft?.spent===1);}
  await h.rpc('classroom-prepare');axes.clear();await h.command('START_BATTLE');await h.rpc('classroom-place',{round});
  for(const p of pages)await p.waitForFunction(()=>m.renderer.enabled&&!!m.timeline.samples.length);
+ row.legends=await h.rpc('classroom-evolution',{stage:'overlap'});
+ assert.deepEqual(row.legends,[true,true,true]);
  await h.rpc('classroom-run');await delay(650);
  const mark=async stage=>row.stages.push({stage,...await h.rpc('classroom-evolution'),screens:await all(summary)});
- await mark('start');
+ await mark('start');await delay(1100);await mark('legend');await delay(2500);
  if(group==='loss'){
   const epoch=await h.student.evaluate(()=>m.net.scope.connectionEpoch);
   await h.rpc('classroom-disconnect');await h.student.waitForFunction(e=>m.net.scope.connectionEpoch>e&&m.controls.enabled&&m.timeline.predicted?.alive,epoch);
@@ -110,8 +112,7 @@ async function run(round){
  }));
  await delay(900);await mark('dense');
  row.crate=await h.rpc('classroom-evolution',{stage:'crate'});
- row.legends=await h.rpc('classroom-evolution',{stage:'overlap'});
- await delay(3600);await mark('legend');
+ await delay(3600);
  await delay(10300);
  const state=await h.rpc('classroom-state');
  row.actions=state.actions;row.live=await all(active);row.metrics=state.metrics;delete row.metrics.lastClose;

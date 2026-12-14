@@ -12,9 +12,19 @@ export function classroomFixture(app,m){
   if(m.stage==='overlap'){
    return roster.slice(2,5).map((p,i)=>{
     const kind=i?'shinra':'giant';
+    // Reserve a clear launch site before the first tick, never override a lock
+    // or a rejection in live combat. Use the actual ability validation below.
+    const origin=p.pos;
+    for(let j=0;j<120;j++){
+     const a=j*2.4,radius=66*Math.sqrt(j);
+     const pos=new w.Vec2(origin.x+radius*Math.cos(a),origin.y+radius*Math.sin(a));
+     if(g.checkWallCollision(pos,210)||w.brHostBodyWalls(g).some(wall=>wall.kind==='farm'&&Math.hypot(pos.x-wall.x,pos.y-wall.y)<310))continue;
+     p.pos=pos;break;
+    }
+    g.rebuildSpatialGrid();
     if(!giveLegendary(w,g,p,kind))return 'unavailable';
-    return engine.applyCommand(w,{type:'ACTION',kind:'legendary',playerId:p.remoteId,lifeSeq:p.lifeSeq,
-     instanceId:p.legendary.id,seq:1,aim:{x:1,y:0},distance:195}).accepted;
+    const response=engine.applyCommand(w,{type:'ACTION',kind:'legendary',playerId:p.remoteId,lifeSeq:p.lifeSeq,
+     instanceId:p.legendary.id,seq:1,aim:{x:1,y:0},distance:120});return response.accepted||response.reason;
    });
   }
   if(m.stage==='crate'){
