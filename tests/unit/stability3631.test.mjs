@@ -1,3 +1,4 @@
+import {classroomContract} from '../combat/classroom-contracts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorld,applyCommand,stepWorld,destroyWorld,exportResult,getPrivateSelfState} from '../../packages/engine/src/index.js';
@@ -74,7 +75,7 @@ for(const lethal of [true,false])test('v36.3.1 gauntlet direct hit receipt / let
  const {w,p,q,g,v,use,tick}=fixture(t);
  q.pos=v(300);q.hp=lethal?80:200;g.rebuildSpatialGrid();
  use('gauntlet');tick(25);
- assert.equal(q.hp,lethal?0:89);assert.equal(p.kills,lethal?1:0);
+ assert.equal(q.hp,lethal?0:200-classroomContract().damage);assert.equal(p.kills,lethal?1:0);
  if(!lethal){assert.ok(!q.lastDeathCause);return;}
  const r=q.lastDeathCause;
  assert.equal(r.skill,'인피니티 건틀렛');assert.equal(r.damage,80);assert.equal(r.source,p.remoteId);

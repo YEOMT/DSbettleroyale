@@ -62,6 +62,8 @@ test('legacy matrices stay available, current suites invoke the real fixtures on
  assert.ok(ci.jobs.focused.steps.some(step=>step.run?.includes('tools/ci/focused.mjs')));
  assert.ok(ci.jobs['required-checks'].steps.some(step=>step.run==='node tools/ci/gate.mjs'));
  for(const group of Object.values(focused))for(const {args} of group)assert.ok(fs.existsSync(args[0]),args[0]);
+ expected(classify(['packages/engine/src/progression/growth.js']),'recovery-live','drive-live','tiers-canvas','tiers-pixi');
+ assert.equal(focused['recovery-live'][0].env.OVERDRIVE357,'1');
  assert.deepEqual(focused.classroom[0].args.slice(1),['canvas','low','20','3','same']);
  assert.deepEqual(focused.replay[0].args.slice(1),['60','canvas','low']);
  for(const renderer of ['canvas','pixi']){
@@ -77,7 +79,7 @@ test('required-checks never accepts a missing, stale, unselected or partial rece
   ['targeted','combat','focused','characters','roster10','isolated-release'].map((n,i)=>[n,{result:i<3?'success':'skipped'}]))};
  const proof={revision:plan.revision,hash:'digest'};
  const receipts=Object.fromEntries(Object.keys(plan.focused).map(id=>[id,{id,status:'PASS',sha:'test',buildHash:'digest',
-  steps:focused[id].map(s=>({args:s.args,status:'PASS'}))}]));
+  steps:focused[id].map(s=>({...s,status:'PASS'}))}]));
  const check=(jobs=needs,rows=receipts)=>gate(plan,plan,jobs,rows,proof);
  assert.equal(check().status,'PASS');assert.equal(check().results.roster10.status,'NOT_APPLICABLE');
  assert.throws(()=>gate(null,plan,needs,receipts,proof));assert.throws(()=>gate(plan,{...plan,revision:{}},needs,receipts,proof));

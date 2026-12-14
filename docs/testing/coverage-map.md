@@ -8,7 +8,7 @@
 | signature359-performance 두 비교군, 프레임·전송·리매치 자원 | replay와 classroom, Release에서 classroom364 고정 장면과 같은 방·새 방 비교 | 렌더·입력·연결·생명주기, Release는 후보 선택 시 | 학생 성능 |
 | recovery356 identity, 비행 중 새로고침 | recovery-canvas / recovery-pixi, controls의 grapple | 공유 렌더·전투, 입력·복구 | 몸체·생명주기 |
 | recovery356의 overdrive357 identity 10경로 실제 증강 선택·표시·서버 결과 | tiers-canvas / tiers-pixi의 all | 증강·공통 판정·공유 렌더·관련 fixture | 증강 |
-| recovery356 paired의 권위 행동·탈락자 무전송·승리와 재접속 | recovery-live와 combat/recovery, classroom 20인 3회 | 방·전송·입력·복구 | 연결·결과 |
+| recovery356 paired의 권위 행동·탈락자 무전송·승리와 재접속 | recovery-live의 OVERDRIVE357 성장 판정과 combat/recovery, classroom 20인 3회 | 성장·방·전송·입력·복구 | 연결·결과 |
 | overdrive355 balance, 반사·색별 상태·발사 identity | drive-canvas / drive-pixi | 전투·증강·공유 렌더·관련 fixture | 스킬·판정 |
 | overdrive355 continuous의 성장 FX·연속 전투 | drive-live, classroom | 해당 증강·성장·fixture | 성장 이벤트 |
 | polish354 feedback의 비용·보유 만료와 기절 HUD | controls의 양쪽 renderer | 입력·전투·복구 | 입력 상태 |

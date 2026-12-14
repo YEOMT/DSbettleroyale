@@ -45,11 +45,14 @@ test('confirmed victim reactions use incoming attack type, not victim identity, 
  for(const id of ['emoji-006','emoji-025','emoji-023','emoji-000','emoji-003','emoji-022']){
   const source=actor(id),p=new AttackPoses();p.accept(hit(source,victim),[source,victim],1000);const entry=p.hurts.get(victim.id);
   assert.equal(entry.signature.id,id);assert.notEqual(entry.signature.id,victim.abilityId);sample(p,victim,0);const pose=sample(p,victim,25);assert.ok(pose.hurt);assert.equal(pose.wall,false);
-  values.push([pose.x,pose.rotation,pose.squash].map(x=>x.toFixed(5)).join(','));assert.equal(sample(p,victim,135),null);
+  values.push([pose.x,pose.rotation,pose.squash].map(x=>x.toFixed(5)).join(','));assert.ok(sample(p,victim,135)?.hurt);
+  assert.ok(sample(p,victim,144)?.hurt);assert.equal(sample(p,victim,145),null);
  }
  assert.equal(new Set(values).size,6);
  const source=actor('emoji-025');const amplitude=[];
- for(const level of [1,4]){const p=new AttackPoses();p.accept(hit(source,victim,level),[source,victim],1000);sample(p,victim,0);const duration=level===1?80:160;amplitude.push(Math.abs(sample(p,victim,duration*.2).squash));assert.equal(sample(p,victim,duration),null);}
+ for(const level of [1,4]){const p=new AttackPoses();p.accept(hit(source,victim,level),[source,victim],1000);sample(p,victim,0);const duration=level===1?95:160;amplitude.push(Math.abs(sample(p,victim,duration*.2).squash));
+  if(level===1)assert.ok(sample(p,victim,80)?.hurt);
+  assert.ok(sample(p,victim,duration-1)?.hurt);assert.equal(sample(p,victim,duration),null);}
  assert.ok(amplitude[1]>amplitude[0]);
 });
 

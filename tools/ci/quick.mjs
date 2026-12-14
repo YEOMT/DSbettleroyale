@@ -3,7 +3,11 @@ import {spawnSync} from 'node:child_process';
 import {checkStatic} from './static.mjs';
 const started=Date.now(),limit=process.env.CI?540000:300000,results=[];
 const plan=fs.existsSync('artifacts/check-plan.json')||process.env.GITHUB_ACTIONS?JSON.parse(fs.readFileSync('artifacts/check-plan.json')):{common:true,areas:[]};
-function run(args){const start=Date.now(),r=spawnSync(process.execPath,args,{encoding:'utf8',maxBuffer:32e6,windowsHide:true,timeout:Math.max(1,limit-(start-started))});process.stdout.write(r.stdout||'');process.stderr.write(r.stderr||'');results.push({command:args.join(' '),ms:Date.now()-start,status:r.error?.code==='ETIMEDOUT'?'TIMEOUT':r.error||/connect EACCES|spawn EPERM/.test((r.stdout||'')+(r.stderr||''))?'INFRA_FAILURE':r.status===0?'PASS':'FAIL'});if(r.status!==0)throw Error(results.at(-1).status);}
+function run(args){const start=Date.now(),r=spawnSync(process.execPath,args,{encoding:'utf8',maxBuffer:32e6,windowsHide:true,timeout:Math.max(1,limit-(start-started))});// A subsequent throw can truncate pending pipe writes on Actions, losing
+ // the last failing subtest and its stack. Persist both streams before exit.
+ if(r.stdout)fs.writeFileSync(1,r.stdout);
+ if(r.stderr)fs.writeFileSync(2,r.stderr);
+ results.push({command:args.join(' '),ms:Date.now()-start,status:r.error?.code==='ETIMEDOUT'?'TIMEOUT':r.error||/connect EACCES|spawn EPERM/.test((r.stdout||'')+(r.stderr||''))?'INFRA_FAILURE':r.status===0?'PASS':'FAIL'});if(r.status!==0)throw Error(results.at(-1).status);}
 try{
  checkStatic(plan);
  run(['--test','tests/unit/releaseops.test.mjs']);

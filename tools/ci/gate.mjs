@@ -31,7 +31,7 @@ export function gate(plan,expected,needs,receipts,proof){
   let status='NOT_RUN';
   if(receipt){
    const valid=receipt.id===id&&receipt.sha===plan.revision.tested&&receipt.buildHash===proof?.hash;
-   const complete=isDeepStrictEqual(receipt.steps?.map(s=>s.args),commands.map(c=>c.args));
+   const complete=isDeepStrictEqual(receipt.steps?.map(({args,env})=>({args,env})),commands);
    if(valid&&complete&&receipt.status==='PASS'&&receipt.steps.every(s=>s.status==='PASS'))status='PASS';
    else status=['TIMEOUT','INFRA_FAILURE','CANCELLED','NOT_RUN'].includes(receipt.status)?receipt.status:'FAIL';
   }

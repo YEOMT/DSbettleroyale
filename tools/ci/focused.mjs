@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {directoryHash,verifyBuild} from './proof.mjs';
 
 const scene=(name,args=[],env={})=>({args:['tests/combat/'+name+'.mjs',...args],env});
-const live=(name,mode='solo')=>scene(name,['candidate','canvas','low'],{POLISH_MODE:mode,POLISH_PLAYERS:'20',POLISH_ROUNDS:'1'});
+const live=(name,mode='solo',extra={})=>scene(name,['candidate','canvas','low'],{POLISH_MODE:mode,POLISH_PLAYERS:'20',POLISH_ROUNDS:'1',...extra});
 // Commands are owned here, never interpolated from diff text, PR metadata or artifact contents.
 export const focused={
  lobby:[scene('lobby364')],
@@ -12,7 +12,7 @@ export const focused={
  replay:[scene('replay3641',['60','canvas','low'])],
  controls:[scene('recovery356-grapple'),...['canvas','pixi'].map(r=>scene('polish354-feedback',[r]))],
  transport:[scene('polish354-server',['ci','30','1'],{LOAD_BUILT:'0',CLASSROOM_BUNDLE:'0'})],
- 'recovery-live':[live('recovery356-live')],
+ 'recovery-live':[live('recovery356-live','solo',{OVERDRIVE357:'1',POLISH_ACTION_TRACE:'1'})],
  'drive-live':[live('overdrive355-live')],
  'polish-live':[live('polish354','team-capture')]
 };
@@ -40,7 +40,7 @@ export function focusedSelection(areas){
  include(['classroom','replay'],'render','network','room','shared','dependencies','classroom');
  include(['controls'],'network','room','rules','shared','recovery','polish','dependencies');
  include(['transport'],'server','room','polish','dependencies');
- include(['recovery-live'],'network','room','recovery','dependencies');
+ include(['recovery-live'],'growth','network','room','recovery','dependencies');
  include(['drive-live'],'growth','drive','dependencies');
  include(['polish-live'],'room','polish','dependencies');
  for(const r of ['canvas','pixi']){
@@ -62,7 +62,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  try{
   report.buildHash=verifyBuild(plan).hash;
   for(const {args,env} of focused[id]){
-   const row={args,status:'NOT_RUN'};
+   const row={args,env,status:'NOT_RUN'};
    report.steps.push(row);save();
    const t=Date.now(),r=spawnSync(process.execPath,args,{stdio:'inherit',windowsHide:true,
     timeout:Math.max(1,450000-(t-start)),env:{...process.env,CLASSROOM_BUNDLE:'1',LOAD_BUILT:'1',
