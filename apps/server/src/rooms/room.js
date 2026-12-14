@@ -53,7 +53,7 @@ export class Room{
    if(!this.rules.EMOJI_DB[index]?.id)fail('DRAFT_ASSIGNMENT_FAILED');
    p.draft={abilityId:this.rules.EMOJI_DB[index].id,revision:1,spent:0,rerolls:Math.min(['team-capture','team-respawn'].includes(this.config.mode)?2:1000,Math.floor((p.quiz?.score||0)/this.config.rerollEvery)),ready:false};
   }
-  this.phase='DRAFT';this.revision++;
+  this.deck=null;this.phase='DRAFT';this.revision++;
  }
  drawIndex(member,exclude,spent){return this.rules.brAbilityIndex(this.config.mode,exclude,null,this.rules.brHashRandom(this.matchId+'|'+member.id+'|'+(spent?'reroll|'+spent:'initial')),this.config.drawRule);}
  validAssignment(id){return abilityAllowed(this.rules.EMOJI_DB.find(a=>a.id===id),this.config.mode,this.config.drawRule);}
