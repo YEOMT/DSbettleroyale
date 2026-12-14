@@ -120,6 +120,10 @@ export class Renderer{
    sprite.rotation=rotation;sprite.alpha=alpha;
   // A diagonal scale is identical in drawImage's destination rectangle. Avoid
   // submitting an extra Canvas transform for neutral/axis-aligned glyphs.
+  }else if(!rotation&&!b&&alpha===1&&this.ctx.globalAlpha===1){
+   // No per-sprite state mutation for the common upright body. Keep the
+   // same destination rectangle, including the axial pose, under the world CTM.
+   this.ctx.drawImage(source,x-r*a,y-r*d,r*2*a,r*2*d);
   }else{const c=this.ctx;c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(rotation);if(b){c.transform(a,b,b,d,0,0);c.drawImage(source,-r,-r,r*2,r*2);}else c.drawImage(source,-r*a,-r*d,r*2*a,r*2*d);c.restore();}
  }
  glyph(emoji,x,y,r,key,squash=0,alpha=1){this.image(this.paint.brGetEmojiSprite(emoji),x,y,r,key,0,alpha,squash);}
@@ -300,8 +304,11 @@ export class Renderer{
    }
    if(rim){
      if(own&&a.alive&&!a.team)rim.dashedCircle(x,y,Math.max(rad*1.4,26/zoom),'#fde047',.7,2/zoom);
-    rim.circle(x,y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
-    if(!a.team)rim.circle(x,y,rad-1.5,own?'#fde047':color,death,own?6:3);
+    if(!a.team&&rim.disc)rim.disc(x,y,rad-1.5,'#060c18',.78*death,own?'#fde047':color,death,own?6:3);
+    else{
+     rim.circle(x,y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
+     if(!a.team)rim.circle(x,y,rad-1.5,own?'#fde047':color,death,own?6:3);
+    }
     if(this.session.roomMeta?.graphicsPreset!=='low'&&!a.team)rim.circle(x,y,rad*1.04,'#fff',own?.42:.24,Math.max(.7/zoom,1.1));
    }
    if(a.alive&&a.flags&64)p.circle(a.x,a.y,rad*(1.42+.05*Math.sin(now*.01)),'#ff8a32',.84,Math.max(3,5/zoom));

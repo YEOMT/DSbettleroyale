@@ -8,6 +8,22 @@ __visualScope.brCombatPainter = function brCombatPainter(target,pixi) {
             const cached=target._brCombatPainter;if(cached)return cached;
             function style(color,alpha,width){return {color:color||'#ffffff',alpha:Math.max(0,Math.min(1,alpha)),width,cap:'butt',join:'round'};}
             const painter={pixi:!!pixi,
+                // Canvas can fill and stroke the exact same path. Neither
+                // call consumes the current path; keep the two alpha values.
+                disc:pixi?null:function(x,y,r,fill,opacity,stroke,alpha,width){
+                    if(!(r>0))return;
+                    target.save();target.beginPath();target.arc(x,y,r,0,Math.PI*2);
+                    target.fillStyle=fill;target.globalAlpha=opacity;target.fill();
+                    target.strokeStyle=stroke;target.globalAlpha=alpha;target.lineWidth=width;target.stroke();target.restore();
+                },
+                // Preserve all three layers (also at fractional edge pixels)
+                // under one save instead of three nested state transactions.
+                healthBar:pixi?null:function(x,y,w,h,trail,current,color){
+                    target.save();target.globalAlpha=1;
+                    target.fillStyle='#1f2937';target.fillRect(x,y,w,h);
+                    target.fillStyle='#ef4444';target.fillRect(x,y,trail,h);
+                    target.fillStyle=color;target.fillRect(x,y,current,h);target.restore();
+                },
                 rect(x,y,w,h,color,alpha,width=0){
                     if(pixi){target.rect(x,y,w,h);width?target.stroke(style(color,alpha,width)):target.fill({color,alpha});return;}
                     target.save();target.globalAlpha=alpha;
@@ -540,7 +556,9 @@ __visualScope.brDrawProjectileGlyph = function brDrawProjectileGlyph(cc,x,y,vx,v
                 var glyphRadius=Math.max(r,3.5/zoom)*1.33;cc.translate(x,y);if(rotation)cc.rotate(rotation);
                 cc.drawImage(__visualScope.brGetEmojiSprite(emoji),-glyphRadius,-glyphRadius,glyphRadius*2,glyphRadius*2);
             } else {
-                cc.save();cc.translate(x,y);cc.rotate(Math.atan2(vy,vx));const source=__visualScope.brBulletCanvas(style,color),extent=r*32/30;cc.drawImage(source,-extent,-extent,extent*2,extent*2);cc.restore();
+                const source=__visualScope.brBulletCanvas(style,color),extent=r*32/30;
+                // Both projectile variants already share the outer save.
+                cc.translate(x,y);cc.rotate(Math.atan2(vy,vx));cc.drawImage(source,-extent,-extent,extent*2,extent*2);
             }
             cc.restore();
         };
