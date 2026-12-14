@@ -1,17 +1,6 @@
 name: v35.7 focused comparison
 on:
-  pull_request:
-    paths:
-      - 'apps/client/**'
-      - 'packages/**'
-      - 'tests/combat/recovery356*.mjs'
-      - 'tests/unit/recovery356*.test.mjs'
-      - 'tests/v35-6/**'
-      - 'tests/v35-7/**'
-      - 'tests/combat/overdrive357*.mjs'
-      - 'tests/unit/overdrive357.test.mjs'
-      - 'tools/ci/recovery356-pair.mjs'
-      - '.github/workflows/recovery356.yml'
+  # See docs/testing/coverage-map.md. CI owns current feature assertions.
   workflow_dispatch: null
 permissions:
   contents: read

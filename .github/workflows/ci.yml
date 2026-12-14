@@ -19,6 +19,7 @@ jobs:
       roster10: ${{ steps.plan.outputs.roster10 }}
       characterShards: ${{ steps.plan.outputs.characterShards }}
       releaseops: ${{ steps.plan.outputs.releaseops }}
+      focused: ${{ steps.plan.outputs.focused }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,11 +33,14 @@ jobs:
         run: node tools/ci/plan.mjs "$BASE"
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
       - run: npm run quick
       - run: npm run build
         if: steps.plan.outputs.docs != 'true'
         env:
           BUILD_ID: ${{ github.sha }}
+      - run: node tools/ci/proof.mjs issue
+        if: steps.plan.outputs.docs != 'true'
       - run: |
           python3 -m unittest discover -s tests/releaseops -p "test_*.py"
           python3 -m py_compile tools/deploy/host.py tools/deploy/bootstrap.py
@@ -48,6 +52,7 @@ jobs:
           path: |-
             artifacts/check-plan.json
             artifacts/quick-results.json
+            artifacts/build-proof.json
             dist/
           retention-days: 30
   characters:
@@ -92,6 +97,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: quick-${{ github.sha }}
+      - run: node tools/ci/proof.mjs check
       - if: needs.quick.outputs.characterShards != '[]'
         uses: actions/download-artifact@v4
         with:
@@ -108,6 +114,41 @@ jobs:
             artifacts/
             playwright-report/
             test-results/
+          retention-days: 30
+  focused:
+    needs: quick
+    if: needs.quick.outputs.focused != '[]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: ${{ fromJSON(needs.quick.outputs.focused) }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: quick-${{ github.sha }}
+      - run: node tools/ci/focused.mjs "$SUITE"
+        env:
+          SUITE: ${{ matrix.suite }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: receipt-${{ github.sha }}-${{ matrix.suite }}
+          path: artifacts/receipts/
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: focused-${{ github.sha }}-${{ matrix.suite }}
+          path: artifacts/
           retention-days: 30
   isolated-release:
     needs: quick
@@ -236,7 +277,9 @@ jobs:
     if: always()
     needs:
       - quick
+      - characters
       - targeted
+      - focused
       - combat
       - roster10
       - isolated-release
@@ -254,3 +297,25 @@ jobs:
           ISOLATED: ${{ needs.isolated-release.result }}
           OPS_SELECTED: ${{ needs.quick.outputs.releaseops }}
         run: node -e 'if(process.env.ISOLATED!==(process.env.OPS_SELECTED==="true"?"success":"skipped")||process.env.ROSTER10!==(process.env.NEW_SELECTED==="true"?"success":"skipped")||process.env.COMBAT!==(process.env.SELECTED==="true"?"success":"skipped")||process.env.QUICK!=="success"||(process.env.DOCS==="true"?process.env.TARGET!=="skipped":process.env.TARGET!=="success"))process.exit(1)'
+      - uses: actions/checkout@v4
+        if: always()
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-node@v4
+        if: always()
+        with: {node-version-file: .nvmrc}
+      - uses: actions/download-artifact@v4
+        if: always()
+        with:
+          name: quick-${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        if: always() && needs.quick.outputs.focused != '[]'
+        with:
+          pattern: receipt-${{ github.sha }}-*
+          path: artifacts/receipts
+          merge-multiple: true
+      - run: node tools/ci/gate.mjs
+        if: always()
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          CI_NEEDS: ${{ toJSON(needs) }}

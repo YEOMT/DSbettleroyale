@@ -1,12 +1,6 @@
 name: v35.9 signature identity
 on:
-  pull_request:
-    paths:
-      - 'apps/client/**'
-      - 'tests/combat/signature359*.mjs'
-      - 'tests/unit/signature359*.test.mjs'
-      - 'tools/ci/signature359-identity.mjs'
-      - '.github/workflows/signature359.yml'
+  # See docs/testing/coverage-map.md. CI owns current feature assertions.
   workflow_dispatch: null
 permissions:
   contents: read

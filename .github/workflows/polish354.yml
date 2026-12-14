@@ -1,11 +1,6 @@
 name: v35.4 focused regression
 on:
-  pull_request:
-    paths:
-      - 'tests/combat/polish354*.mjs'
-      - 'tests/unit/polish354.test.mjs'
-      - 'tests/integration/polish354.test.mjs'
-      - '.github/workflows/polish354.yml'
+  # See docs/testing/coverage-map.md. CI owns current feature assertions.
   workflow_dispatch: null
 permissions:
   contents: read
