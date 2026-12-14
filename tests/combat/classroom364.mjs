@@ -125,7 +125,16 @@ async function run(round){
  if(!row.natural){await h.rpc('classroom-population',{alive:3});await delay(2300);}
  await mark('late');
  if(!row.natural)await h.rpc('classroom-finish');
- await Promise.all(pages.map(p=>p.waitForFunction(()=>m.ui.room.phase==='RESULTS',null,{timeout:360000})));
+ let fight;
+ try{
+  if(row.natural)fight=setInterval(async()=>{
+   try{
+    const status=await h.rpc('classroom-evolution',{stage:'fight'});
+    row.lastFight=status;
+   }catch{clearInterval(fight);}
+  },900);
+  await Promise.all(pages.map(p=>p.waitForFunction(()=>m.ui.room.phase==='RESULTS',null,{timeout:360000})));
+ }finally{clearInterval(fight);}
  row.results=await all(()=>({tick:m.ui.room.result.finalizedTick,duration:m.ui.room.resultPresentation?.durationMs}));
  row.screens=await all(summary);
  await Promise.all(pages.map(p=>p.locator('#br-results').waitFor()));
@@ -148,5 +157,10 @@ try{
   if(group==='fresh'&&i<rounds){clearInterval(timer);timer=null;await h.close();h=null;}
  }
  report.status='PASS';
-}catch(e){report.status='FAIL';report.line=e.stack.split('\n').find(x=>x.includes('classroom364.mjs'))?.split('classroom364.mjs').pop();console.error(e);process.exitCode=1;}
+}catch(e){report.status='FAIL';
+ try{
+  const {phase,paused,connected,metrics}=await h.rpc('classroom-state');
+  report.failure={phase,paused,connected,overloads:metrics.overloads,screens:await all(summary)};
+ }catch{}
+ report.line=e.stack.split('\n').find(x=>x.includes('classroom364.mjs'))?.split('classroom364.mjs').pop();console.error(e);process.exitCode=1;}
 finally{save();clearInterval(timer);timer=null;await h?.close();await browser?.close();}

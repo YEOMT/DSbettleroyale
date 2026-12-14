@@ -27,6 +27,16 @@ export function classroomFixture(app,m){
      instanceId:p.legendary.id,seq:1,aim:{x:1,y:0},distance:120});return response.accepted||response.reason;
    });
   }
+  if(m.stage==='fight'){
+   // Aim at the nearest living opponent through the same ability and cooldown checks.
+   for(const p of roster)if(p.alive){
+    let other,dist=Infinity;
+    for(const q of roster)if(p!==q&&q.alive&&p.pos.dist(q.pos)<dist){dist=p.pos.dist(q.pos);other=q;}
+    if(!other||!dist)continue;
+    engine.applyCommand(w,{type:'ACTION',playerId:p.remoteId,lifeSeq:p.lifeSeq,kind:'attack',
+     seq:g.frame,aim:{x:(other.pos.x-p.pos.x)/dist,y:(other.pos.y-p.pos.y)/dist},aimPower:1});
+   }
+  }
   if(m.stage==='crate'){
    const box=g.farmBoxes.find(b=>b.kind==='xp'),p=roster[0];
    if(box){p.pos=new w.Vec2(box.pos.x,box.pos.y);return w.brFarm.damage(g,box,p,box.hp,'classroom');}
