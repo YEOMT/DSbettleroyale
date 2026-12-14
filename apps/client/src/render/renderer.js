@@ -62,7 +62,7 @@ export class Renderer{
   this.startingPixi=true;
   const app=new Application(),fresh=this.canvas.cloneNode(false);
   try{
-   await app.init({canvas:fresh,width:innerWidth,height:innerHeight,background:'#07101d',antialias:this.paint.brGraphicsProfile().antialias,resolution:this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr),autoDensity:true,autoStart:false});
+   await app.init({canvas:fresh,width:innerWidth,height:innerHeight,background:'#07101d',antialias:initial||this.paint.brGraphicsProfile().antialias,resolution:this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr),autoDensity:true,autoStart:false});
    // A fast START or a second selection may beat WebGL initialization.
    if(!initial&&(this.enabled||this.requestedBackend!=='pixi')){app.destroy();return;}
    this.canvas.replaceWith(fresh);this.canvas=fresh;this.ctx=null;this.app=app;

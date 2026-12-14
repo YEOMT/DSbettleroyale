@@ -1,35 +1,30 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="br-build" content=""><title>이모지 클래스 배틀 · %GAME_VERSION%</title></head><body>    <section id="game-screen" class="br-hidden"><div class="canvas-container" id="canvas-wrapper"><div id="hud-overlay"><div class="hud-box ws-host-summary"><span id="hud-mode-title">🏆 Battle Royale</span><span>생존: <b id="alive-count">0</b> / <span id="total-count">0</span></span><span id="game-time">00:00</span></div><div class="hud-box"><button id="br-host-exit" type="button">종료</button></div></div><div id="br-host-overlay"><div id="br-host-headline"></div><div id="br-host-feed" class="br-host-kill-feed"></div></div></div></section>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="br-build" content=""><title>DS BATTLE ROYALE · %GAME_VERSION%</title></head><body>    <section id="game-screen" class="br-hidden"><div class="canvas-container" id="canvas-wrapper"><div id="hud-overlay"><div class="hud-box ws-host-summary"><span id="hud-mode-title">🏆 Battle Royale</span><span>생존: <b id="alive-count">0</b> / <span id="total-count">0</span></span><span id="game-time">00:00</span></div><div class="hud-box"><button id="br-host-exit" type="button">종료</button></div></div><div id="br-host-overlay"><div id="br-host-headline"></div><div id="br-host-feed" class="br-host-kill-feed"></div></div></div></section>
     <div id="br-app">
         <!-- 시작 화면 -->
         <section id="br-home" class="br-screen">
             <div class="br-shell">
-                <div class="br-topline">
-                    <div class="br-brand">
-                        <div class="br-logo">🔥</div>
-                        <div><h1 class="br-title">이모지 클래스 배틀</h1><p class="br-sub">퀴즈를 풀고, 마지막까지 살아남아라!</p></div>
-                    </div>
-                    <span class="br-pill">CLASSROOM EDITION</span>
-                </div>
+                <header class="arena-heading">
+                    <div class="arena-season">★ &nbsp; CLASSROOM EVOLUTION &nbsp; ★</div>
+                    <h1 class="br-title" aria-label="DS BATTLE ROYALE"><span>DS BATTLE</span> <b>ROYALE</b></h1>
+                    <div class="arena-tag">Quiz · Grow · Survive</div>
+                    <p>퀴즈를 풀고, 마지막까지 살아남아라!</p>
+                </header>
                 <div class="br-home-layout">
                     <div class="br-card br-role-card br-student-main">
-                        <div class="br-role-icon">🎮</div>
-                        <h2>학생 바로 참가</h2>
-                        <p class="br-small">방 번호와 이름을 입력하세요.</p>
+                        <h2><span aria-hidden="true">🎮</span> 학생 입장</h2>
                         <div id="br-invite-room" class="br-invite-room">ROOM 000000 · 초대받은 방</div>
                         <div class="br-field br-room-field"><label class="br-label" for="br-join-code">방 번호</label><input id="br-join-code" class="br-input" inputmode="numeric" maxlength="6" placeholder="예: 482913"></div>
                         <div class="br-field"><label class="br-label" for="br-player-name">이름</label><input id="br-player-name" class="br-input" maxlength="12" autocomplete="off" placeholder="실명을 입력하세요"></div>
                         <div class="br-grow"></div>
-                        <button id="br-join-btn" class="br-btn br-btn-primary">방에 참가하기</button>
+                        <button id="br-join-btn" class="br-btn br-btn-primary">학생 입장 <span aria-hidden="true">➜</span></button>
                     </div>
                     <aside class="br-card br-role-card br-host-side">
-                        <div class="br-role-icon">🧑‍🏫</div>
-                        <h2>선생님용</h2>
-                        <p class="br-small">방을 만들고 수업을 시작하세요.</p>
+                        <h2><span aria-hidden="true">🎓</span> 교사</h2>
                         <div class="br-grow"></div>
                         <button id="br-create-btn" class="br-btn br-btn-fire">방 만들기</button>
                     </aside>
                 </div>
-                <div class="br-home-flow"><span>① 퀴즈</span><span>② 이모지 선택</span><span>③ 배틀</span></div>
+                <footer class="arena-footer">DS BATTLE ROYALE &nbsp; · &nbsp; %GAME_VERSION% &nbsp; / &nbsp; YEOMT</footer>
             </div>
         </section>
 
@@ -54,6 +49,11 @@
                 <div class="br-host-layout">
                     <div class="br-card">
                         <div class="br-scoreline"><div><h2 id="br-host-phase-title">학생 입장 대기</h2><p id="br-host-phase-desc" class="br-small">설정을 확인하고 학생들이 모두 들어오면 퀴즈를 시작하세요.</p></div><span id="br-host-clock" class="br-pill br-hidden">60초</span></div>
+                        <div class="br-actions" style="margin:12px 0 16px">
+                            <button id="br-start-quiz" class="br-btn br-btn-primary">60초 퀴즈 시작</button>
+                            <button id="br-skip-to-draft" class="br-btn br-btn-primary br-hidden">퀴즈 종료 · 뽑기 시작</button>
+                            <button id="br-start-battle" class="br-btn br-btn-fire br-hidden">전투 시작</button>
+                        </div>
                         <div id="br-host-settings">
                             <div class="br-grid2">
                                 <div class="br-field"><label class="br-label">경기 모드</label><select id="br-mode" class="br-select"><option value="solo">👑 최후의 1인</option><option value="team-elim">🛡️ 팀 생존전</option><option value="team-capture">🚩 팀 점령전</option></select></div>
@@ -76,12 +76,6 @@
                             </div>
                         </div>
                         <div id="br-host-roster" class="br-list"></div>
-                        <div class="br-actions" style="margin-top:16px">
-                            <span class="br-grow"></span>
-                            <button id="br-start-quiz" class="br-btn br-btn-primary">60초 퀴즈 시작</button>
-                            <button id="br-skip-to-draft" class="br-btn br-btn-primary br-hidden">퀴즈 종료 · 뽑기 시작</button>
-                            <button id="br-start-battle" class="br-btn br-btn-fire br-hidden">전투 시작</button>
-                        </div>
                     </div>
                     <aside>
                         <div class="br-card">
@@ -90,7 +84,7 @@
                             <input id="br-join-link" class="br-input" readonly style="font-size:11px;margin-top:10px">
                         </div>
                         <div class="br-card" style="margin-top:14px">
-                            <h3>진행 체크</h3>
+                            <h3>참가 현황</h3>
                             <div id="br-host-summary" class="br-small" style="line-height:1.8">참가자 0명<br>준비 완료 0명</div>
                         </div>
                     </aside>
@@ -104,7 +98,7 @@
                 <div id="br-wait-icon" class="br-big-emoji">🙌</div>
                 <span id="br-student-room-pill" class="br-pill">ROOM 000000</span>
                 <h1 id="br-wait-title" style="font-size:32px;margin:18px 0 7px">참가 완료!</h1>
-                <p id="br-wait-desc" class="br-sub">선생님이 퀴즈를 시작할 때까지 기다려 주세요.</p>
+                <p id="br-wait-desc" class="br-sub">선생님이 퀴즈를 시작하면 문제를 풀고 이모지를 뽑아요.</p>
                 <div class="br-local-graphics">
                     <label>내 그래픽<select id="br-local-quality" class="br-select"><option value="room">방 설정 따르기</option><option value="low">저사양 유지</option></select></label>
                     <label>화면 방식<select id="br-local-backend" class="br-select"><option value="auto">자동</option><option value="canvas">Canvas</option><option value="pixi">Pixi</option></select></label>
