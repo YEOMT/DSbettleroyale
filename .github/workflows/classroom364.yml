@@ -1,0 +1,67 @@
+name: Classroom 36.4 paired evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/v36-4-classroom-evolution]
+    paths:
+      - '.github/workflows/classroom364.yml'
+      - 'tests/combat/classroom364.mjs'
+      - 'tests/combat/classroom-authority.mjs'
+      - 'apps/**'
+      - 'packages/**'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [canvas-low-20-same, pixi-low-20-same, canvas-low-20-loss, canvas-low-30-same, pixi-balanced-30-same]
+    env:
+      CASE: ${{ matrix.scenario }}
+      BASE_SHA: 6a3ef817a618eb0ab4d5100f7a34428c17f139d6
+      CLASSROOM_UPGRADE: '1'
+      CLASSROOM_BUNDLE: '1'
+      LOAD_BUILT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: candidate, persist-credentials: false}
+      - uses: actions/checkout@v4
+        with: {path: control, ref: '${{ env.BASE_SHA }}', persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with: {node-version-file: candidate/.nvmrc, cache: npm, cache-dependency-path: candidate/package-lock.json}
+      - name: Build each paired version and run the same private fixture on this runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp candidate/tests/combat/classroom{364,-authority}.mjs control/tests/combat/
+          cp candidate/tests/fidelity-v33-2/harness.mjs control/tests/fidelity-v33-2/
+          IFS=- read -r backend quality size group <<< "$CASE"
+          rounds=1
+          if [[ "$size" == 20 ]]; then rounds=2; fi
+          if [[ "$CASE" == canvas-low-20-same ]]; then rounds=10; fi
+          failed=0
+          for arm in control candidate; do
+            cd "$GITHUB_WORKSPACE/$arm"
+            export BUILD_ID="$GITHUB_SHA"
+            if [[ "$arm" == control ]]; then export BUILD_ID="$BASE_SHA"; fi
+            npm ci
+            npm run build
+            node tests/combat/classroom364.mjs "$backend" "$quality" "$size" "$rounds" "$group" || failed=1
+            if [[ "$CASE" == canvas-low-20-same ]]; then
+              node tests/combat/classroom364.mjs canvas low 20 2 fresh || failed=1
+            fi
+          done
+          exit "$failed"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: classroom-${{ matrix.scenario }}-${{ github.sha }}
+          path: |
+            control/artifacts/classroom/*.json
+            candidate/artifacts/classroom/*.json
+          if-no-files-found: error
+          retention-days: 30

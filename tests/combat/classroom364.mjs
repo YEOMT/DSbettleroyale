@@ -2,6 +2,8 @@
 // node tests/combat/classroom364.mjs [canvas|pixi] [low|balanced] [20|30] [rounds] [same|fresh|loss]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import {chromium} from 'playwright';
 import {auditHarness,delay} from '../fidelity-v33-2/harness.mjs';
 import {lifetimeProbe} from './lifetime-probe.mjs';
 import {manifest} from '../../packages/content/src/manifest.js';
@@ -9,6 +11,8 @@ const [backend='canvas',quality='low',count='20',n='10',group='same']=process.ar
 const players=Number(count),rounds=Number(n),rows=[],viewport={width:1024,height:768};
 assert.ok([20,30].includes(players)&&rounds>=1&&rounds<=10&&process.env.CLASSROOM_UPGRADE==='1');
 const report={backend,quality,players,rounds,group,viewport,rows,build:JSON.parse(fs.readFileSync('dist/release.json')).buildId};
+report.version=JSON.parse(fs.readFileSync('package.json')).version;
+report.environment={os:os.platform(),cpu:os.cpus()[0].model,cores:os.availableParallelism(),ram:os.totalmem(),ws:players+1,browsers:3};
 const path='artifacts/classroom/'+[backend,quality,count,group].join('-')+'.json';
 fs.mkdirSync('artifacts/classroom',{recursive:true});
 const save=()=>fs.writeFileSync(path,JSON.stringify(report));
@@ -23,12 +27,20 @@ const active=()=>({
 function observe(){
  window.m=window.auditApp;
  const r=m.renderer,draw=r.draw.bind(r);
- const a=window.samples={draw:[],frame:[],behind:[],long:[],close:[],lost:0,hidden:0,restores:[],received:0};
+ const a=window.samples={winner:[],draw:[],frame:[],behind:[],long:[],close:[],lost:0,hidden:0,restores:[],received:0};
  const add=(list,n)=>{if(list.length>=4096)list.splice(0,128);list.push(n);};
  window.restart=()=>{for(const v of Object.values(a))if(Array.isArray(v))v.length=0;a.last=0;a.received=a.lost=a.hidden=0;};
  r.draw=(v,t)=>{const start=performance.now();draw(v,t);add(a.draw,performance.now()-start);
   if(a.last)add(a.frame,t-a.last);a.last=t;
   if(m.timeline.samples.length)add(a.behind,m.timeline.samples.at(-1).state.serverTick-v.renderTick);
+ };
+ const show=m.ui.screen.bind(m.ui);
+ m.ui.screen=id=>{
+  show(id);
+  if(id==='br-victory'){
+   const c=document.querySelector('#br-victory canvas');
+   add(a.winner,{field:c?Number(c.dataset.tick):null,tick:m.ui.room.result.finalizedTick,visible:!!document.querySelector('#br-victory').offsetWidth});
+  }
  };
  let down;
  const listen=()=>m.net.ws.addEventListener('close',e=>{down=performance.now();add(a.close,[e.code,e.reason==='TEST_TRANSITION_RESUME'?'fixture':e.reason?'other':'empty']);},{once:true});
@@ -51,8 +63,17 @@ function summary(){
 let browser,h,pages,identity,timer,axes,unexpected=0;
 const all=fn=>Promise.all(pages.map(p=>p.evaluate(fn)));
 async function setup(){
+ // The harness owns its browser unless supplied by the caller. Keep the
+ // process alive while replacing the room, connections and contexts.
+ if(group==='fresh'&&!browser)browser=await chromium.launch({headless:true,
+  ...(process.env.PLAYWRIGHT_CHANNEL?{channel:process.env.PLAYWRIGHT_CHANNEL}:{}),
+  args:process.env.BROWSER_SOFTWARE_GL==='1'?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]});
  h=await auditHarness({sharedBrowser:browser,players,renderer:backend,viewport,quality,serverProcess:true,initScript:lifetimeProbe});
  browser=h.browser;report.browser=browser.version();
+ report.gl=await h.student.evaluate(()=>{
+  const gl=auditApp.renderer.app?.renderer.gl;
+  return gl?gl.getParameter(gl.RENDERER):null;
+ });
  const bot=h.clients.pop(),ctx=await browser.newContext({viewport});h.contexts.push(ctx);
  await ctx.addInitScript(lifetimeProbe);await ctx.addInitScript(t=>sessionStorage.setItem('dsbr-resume',t),bot.session.token);
  await ctx.route(/dropbox/,r=>r.abort());const p=await ctx.newPage();p.on('pageerror',e=>h.errors.push(e.name));
@@ -137,6 +158,13 @@ async function run(round){
  }finally{clearInterval(fight);}
  row.results=await all(()=>({tick:m.ui.room.result.finalizedTick,duration:m.ui.room.resultPresentation?.durationMs}));
  row.screens=await all(summary);
+ assert.ok(row.results.every(x=>x.tick===row.results[0].tick&&x.duration===row.results[0].duration));
+ if(row.results[0].duration){
+  const next=report.version==='36.4.0';
+  assert.equal(row.results[0].duration,next?3000:3500);
+  for(const s of row.screens)assert.ok(s.winner.some(w=>w.visible&&w.tick===row.results[0].tick&&(!next||w.field===w.tick)),'winner field receipt');
+ }
+ if(row.natural)assert.ok(row.results[0].duration,'natural single winner');
  await Promise.all(pages.map(p=>p.locator('#br-results').waitFor()));
  await h.command('REMATCH');await Promise.all(pages.map(p=>p.waitForFunction(()=>m.ui.room.phase==='LOBBY'&&m.net.ws.readyState===1&&!m.net.restoring)));
  await delay(250);row.clean=await all(active);const final=await h.rpc('classroom-state');row.disposed=final.disposed;
@@ -160,7 +188,7 @@ try{
 }catch(e){report.status='FAIL';
  try{
   const {phase,paused,connected,metrics}=await h.rpc('classroom-state');
-  report.failure={phase,paused,connected,overloads:metrics.overloads,screens:await all(summary)};
+  report.failure={phase,paused,connected,overloads:metrics.overloads,step:metrics.stepCpu,gap:metrics.snapshotGap,debt:metrics.debtMs,screens:await all(summary)};
  }catch{}
  report.line=e.stack.split('\n').find(x=>x.includes('classroom364.mjs'))?.split('classroom364.mjs').pop();console.error(e);process.exitCode=1;}
 finally{save();clearInterval(timer);timer=null;await h?.close();await browser?.close();}
