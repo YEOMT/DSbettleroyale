@@ -1,31 +1,74 @@
-name: Classroom 36.4 paired evidence
+name: Classroom 36.4.1 release evidence
 on:
   workflow_dispatch:
+    inputs:
+      scenario:
+        description: One independent job, or all for a new runtime candidate
+        type: choice
+        options: [all, fixed, same10, fresh, live, stress, reconnect]
+        default: all
   push:
-    branches: [codex/v36-4-classroom-evolution]
+    branches: [codex/v36-4-1-player-performance]
     paths:
       - '.github/workflows/classroom364.yml'
-      - 'tests/combat/classroom364.mjs'
-      - 'tests/combat/classroom-authority.mjs'
+      - 'tests/combat/classroom*.mjs'
+      - 'tests/combat/replay3641.mjs'
+      - 'tests/fidelity-v33-2/harness.mjs'
       - 'apps/**'
       - 'packages/**'
 permissions:
   contents: read
+concurrency:
+  group: classroom-release-${{ github.sha }}-${{ github.run_id }}
+  cancel-in-progress: false
+env:
+  BASE_SHA: 22ad2f3d3a7071438929e0726de3da32628c10ee
 jobs:
-  compare:
+  build:
     runs-on: ubuntu-24.04
-    container: mcr.microsoft.com/playwright:v1.56.1-noble
-    timeout-minutes: 45
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        scenario: [canvas-low-20-same, pixi-low-20-same, canvas-low-20-loss, canvas-low-30-same, pixi-balanced-30-same]
+        arm: [control, candidate]
+    env:
+      BUILD_ID: ${{ matrix.arm == 'control' && '22ad2f3d3a7071438929e0726de3da32628c10ee' || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.BUILD_ID }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with: {node-version-file: .nvmrc, cache: npm}
+      - run: |
+          test "$(git rev-parse HEAD)" = "$BUILD_ID"
+          npm ci
+          npm run build
+          (cd dist && find . -type f -print0 | sort -z | xargs -0 sha256sum) > sums
+          mv sums dist/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-dist-${{ matrix.arm }}-${{ github.sha }}
+          path: dist/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+  compare:
+    needs: build
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ fromJSON(inputs.scenario && inputs.scenario != 'all' && format('["{0}"]',inputs.scenario) || '["fixed","same10","fresh","live","stress","reconnect"]') }}
     env:
       CASE: ${{ matrix.scenario }}
-      BASE_SHA: 6a3ef817a618eb0ab4d5100f7a34428c17f139d6
       CLASSROOM_UPGRADE: '1'
       CLASSROOM_BUNDLE: '1'
       LOAD_BUILT: '1'
+      CLASSROOM_CONTRACT: current
+      BROWSER_SOFTWARE_GL: '1'
     steps:
       - uses: actions/checkout@v4
         with: {path: candidate, persist-credentials: false}
@@ -33,35 +76,90 @@ jobs:
         with: {path: control, ref: '${{ env.BASE_SHA }}', persist-credentials: false}
       - uses: actions/setup-node@v4
         with: {node-version-file: candidate/.nvmrc, cache: npm, cache-dependency-path: candidate/package-lock.json}
-      - name: Build each paired version and run the same private fixture on this runner
+      - uses: actions/download-artifact@v4
+        with:
+          name: private-dist-candidate-${{ github.sha }}
+          path: candidate/dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: private-dist-control-${{ github.sha }}
+          path: control/dist
+      - name: Verify both pairs and pin the observer to the same fixture
         shell: bash
         run: |
           set -euo pipefail
-          cp candidate/tests/combat/classroom{364,-authority}.mjs control/tests/combat/
-          cp candidate/tests/fidelity-v33-2/harness.mjs control/tests/fidelity-v33-2/
-          IFS=- read -r backend quality size group <<< "$CASE"
-          rounds=1
-          if [[ "$size" == 20 ]]; then rounds=2; fi
-          if [[ "$CASE" == canvas-low-20-same ]]; then rounds=10; fi
-          failed=0
-          for arm in control candidate; do
+          cp -R candidate/tests/. control/tests/
+          for arm in candidate control; do
             cd "$GITHUB_WORKSPACE/$arm"
-            export BUILD_ID="$GITHUB_SHA"
-            if [[ "$arm" == control ]]; then export BUILD_ID="$BASE_SHA"; fi
-            npm ci
-            npm run build
-            node tests/combat/classroom364.mjs "$backend" "$quality" "$size" "$rounds" "$group" || failed=1
-            if [[ "$CASE" == canvas-low-20-same ]]; then
-              node tests/combat/classroom364.mjs canvas low 20 2 fresh || failed=1
-            fi
+            git config --global --add safe.directory "$PWD"
+            expected=$GITHUB_SHA
+            if [[ $arm == control ]]; then expected=$BASE_SHA; fi
+            test "$(git rev-parse HEAD)" = "$expected"
+            (cd dist && sha256sum -c --quiet SHA256SUMS)
+            node --input-type=module - "$expected" <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {sourceHash} from './tools/build-id.mjs';
+          const json=f=>JSON.parse(fs.readFileSync(f)),pair=json('dist/release.json');
+          assert.equal(pair.buildId,process.argv[2]);
+          assert.equal(pair.sourceHash,sourceHash());
+          assert.deepEqual(pair,json('dist/client/version.json'));
+          JS
+            mkdir -p artifacts/performance
+            { echo "base=$BASE_SHA head=$GITHUB_SHA build=$expected variant=minified-observer"
+              git rev-parse 'HEAD^{tree}'; git ls-tree HEAD apps packages package-lock.json
+              git -C "$GITHUB_WORKSPACE/candidate" ls-tree HEAD tests tools .github/workflows
+              sha256sum dist/SHA256SUMS; cat dist/release.json; } > artifacts/performance/build.txt
+            if [[ $arm == candidate || $CASE == fixed || $CASE == live || $CASE == stress ]]; then npm ci; fi
           done
+      - name: Independent classroom sessions with bounded cleanup
+        shell: bash
+        run: |
+          set -euo pipefail
+          failed=0
+          run() {
+            local arm="$1" seconds="$2"; shift 2
+            cd "$GITHUB_WORKSPACE/$arm"
+            export CLASSROOM_ARM="$arm"
+            export BUILD_ID="$GITHUB_SHA"
+            if [[ $arm == control ]]; then export BUILD_ID="$BASE_SHA"; fi
+            echo "::group::$arm $*"
+            local code=0
+            timeout --kill-after=15s "$seconds" node "$@" || code=$?
+            echo "$arm $* exit=$code" >> artifacts/performance/exits.txt
+            if [[ $code != 0 ]]; then failed=1; fi
+            echo "::endgroup::"
+          }
+          testfile=tests/combat/classroom364.mjs
+          case "$CASE" in
+            same10) run candidate 2220 "$testfile" canvas low 20 10 same ;;
+            fresh) run candidate 600 "$testfile" canvas low 20 2 fresh ;;
+            reconnect)
+              run candidate 300 "$testfile" canvas low 20 2 loss
+              run candidate 180 "$testfile" canvas low 20 1 delay ;;
+            live|stress)
+              for arm in control candidate; do
+                if [[ $CASE == live ]]; then run "$arm" 500 "$testfile" canvas low 20 3 same
+                else run "$arm" 240 "$testfile" canvas low 30 1 same; fi
+              done ;;
+            fixed)
+              for pair in 1 2 3; do
+                order="control candidate"
+                if [[ $pair == 2 ]]; then order="candidate control"; fi
+                for arm in $order; do run "$arm" 180 tests/combat/replay3641.mjs 90 canvas low "pair$pair"; done
+              done
+              cd "$GITHUB_WORKSPACE"
+              node candidate/tools/performance/compare3641.mjs control/artifacts/performance candidate/artifacts/performance ;;
+            *) exit 2 ;;
+          esac
           exit "$failed"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: classroom-${{ matrix.scenario }}-${{ github.sha }}
-          path: |
-            control/artifacts/classroom/*.json
-            candidate/artifacts/classroom/*.json
+          name: player641-${{ matrix.scenario }}-${{ github.sha }}-${{ github.run_attempt }}
           if-no-files-found: error
-          retention-days: 30
+          path: |
+            candidate/artifacts/classroom/*.json
+            candidate/artifacts/performance/
+            control/artifacts/classroom/*.json
+            control/artifacts/performance/
