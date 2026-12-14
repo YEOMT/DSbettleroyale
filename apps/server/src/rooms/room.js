@@ -11,7 +11,7 @@ export class Room{
   this.legendaryEnabled=manager.config.legendaryEnabled!==false;
   this.gauntletEnabled=manager.config.gauntletEnabled!==false;
   this.manager=manager;this.code=code;this.id=randomUUID();this.round=1;this.matchId=randomUUID();this.phase='LOBBY';this.revision=1;this.safePaused=false;this.lastFault=null;
-  this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'balanced'};
+  this.config={mode:'solo',drawRule:'normal',teamCount:2,matchSeconds:360,quizSeconds:60,rerollEvery:3,mapIndex:-1,graphicsPreset:'low'};
   this.rules=createRuleContext({matchId:this.matchId});this.quizBank=manifest.questions;this.members=new Map();this.world=null;this.lastOccupied=manager.now();
   this.host=this.addMember(hostName||'선생님','host');
  }

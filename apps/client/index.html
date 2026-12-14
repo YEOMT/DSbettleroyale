@@ -60,7 +60,7 @@
                                 <div class="br-field"><label class="br-label">팀 수</label><select id="br-team-count" class="br-select"><option value="2">2팀</option><option value="3">3팀</option><option value="4">4팀</option></select></div>
                                 <div class="br-field"><label class="br-label" for="br-map">전장</label><select id="br-map" class="br-select"><option value="random">🎲 무작위</option><option value="0">🌪️ 유동 폐허</option><option value="1">➕ 십자로</option><option value="2">🌫️ 연막 폐허</option><option value="3">🏟️ 네 갈래 광장</option><option value="4">📦 화물 기지</option></select></div>
                                 <div class="br-field"><label class="br-label">퀴즈 시간</label><select id="br-quiz-seconds" class="br-select"><option value="45">45초</option><option value="60" selected>60초</option><option value="90">90초</option></select></div>
-                                <div class="br-field"><label class="br-label" for="br-graphics-preset">그래픽 품질</label><select id="br-graphics-preset" class="br-select"><option value="low">저사양</option><option value="balanced" selected>균형 · 추천</option><option value="high">고품질</option></select><p class="br-small" style="margin:5px 0 0">방 참가자 모두에게 적용됩니다.</p></div>
+                                <div class="br-field"><label class="br-label" for="br-graphics-preset">그래픽 품질</label><select id="br-graphics-preset" class="br-select"><option value="low" selected>저사양 · 추천</option><option value="balanced">균형</option><option value="high">고품질</option></select><p class="br-small" style="margin:5px 0 0">방 설정 · <span id="br-host-status"></span></p></div>
                                 <div class="br-field"><label class="br-label">점령전 제한시간</label><select id="br-match-seconds" class="br-select"><option value="300">5분</option><option value="360" selected>6분</option></select></div>
                             </div>
                             <div id="br-tk-lobby-rules" class="br-notice br-hidden" style="margin-top:12px;line-height:1.8">가로형 전용 맵 · A/B/C 거점<br>거점 안에서 가장 많은 팀이 점수를 얻습니다.<br>여러 거점을 지키면 더 빨리 오릅니다.<br>100% 선취 또는 종료 시 최고 점수 팀 승리 · 최고 동률은 무승부<br>사망 → 퀴즈 정답 3개 → 유지 / 리롤 후 부활<br><span class="br-small">정답 3개마다 리롤권 1개(최대 2개) · 매번 레벨 1에서 시작</span></div>
@@ -105,6 +105,11 @@
                 <span id="br-student-room-pill" class="br-pill">ROOM 000000</span>
                 <h1 id="br-wait-title" style="font-size:32px;margin:18px 0 7px">참가 완료!</h1>
                 <p id="br-wait-desc" class="br-sub">선생님이 퀴즈를 시작할 때까지 기다려 주세요.</p>
+                <div class="br-local-graphics">
+                    <label>내 그래픽<select id="br-local-quality" class="br-select"><option value="room">방 설정 따르기</option><option value="low">저사양 유지</option></select></label>
+                    <label>화면 방식<select id="br-local-backend" class="br-select"><option value="auto">자동</option><option value="canvas">Canvas</option><option value="pixi">Pixi</option></select></label>
+                    <output id="br-local-status"></output>
+                </div>
                 <div id="br-self-summary" class="br-notice" style="margin-top:20px;text-align:left"></div>
                 <div class="br-actions" style="justify-content:center;margin-top:15px"><button id="br-open-encyclopedia" class="br-btn br-btn-primary" type="button">📖 이모지 도감</button></div>
             </div></div>

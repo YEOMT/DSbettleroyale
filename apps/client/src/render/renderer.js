@@ -31,6 +31,7 @@ import {drawProjectile} from './projectile.js';
 import {aimGuide,paintGuide} from './aim-guide.js';
 import {Application,Container,Graphics,Sprite,Texture,Text} from 'pixi.js';
 import {createPainters} from './original-painters.js';
+const actorPrefixes=['actor-','name-','level-','glow-','host-info-name-'];
 export class Renderer{
  get enabled(){return !!this._enabled;}
  set enabled(value){this._enabled=!!value;if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
@@ -43,15 +44,45 @@ export class Renderer{
   }
   document.addEventListener('dsbr-hud-layout',()=>{this.hudInsets=null;});
   window.visualViewport?.addEventListener('scroll',()=>{this.hudInsets=null;});
-  if(new URLSearchParams(location.search).get('renderer')!=='canvas')try{this.app=new Application();await this.app.init({canvas:this.canvas,width:innerWidth,height:innerHeight,background:'#07101d',antialias:this.paint.brGraphicsProfile().antialias,resolution:this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr),autoDensity:true,autoStart:false});this.world=new Container();this.base=new Graphics();this.grid=new Graphics();this.smoke=new Graphics();this.danger=new Graphics();this.crateLayer=new Graphics();this.g=new Graphics();this.world.addChild(this.base,this.grid,this.smoke,this.danger,this.crateLayer,this.g);this.fg=new Graphics();this.mapOutline=new Graphics();this.fg.addChild(this.mapOutline);this.world.addChild(this.fg);this.app.stage.addChild(this.world);this.screen=new Graphics();this.app.stage.addChild(this.screen);this.pixi=true;}catch(error){console.warn('Canvas fallback:',error.message);this.useCanvas(error);}
-  if(this.pixi)this.canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();this.useCanvas(new Error('WEBGL_CONTEXT_LOST'));this.resize();},{once:true});
-  if(!this.pixi)this.ctx=this.canvas.getContext('2d');this.resize();addEventListener('resize',()=>this.resize());visualViewport?.addEventListener('resize',()=>this.resize());this.renderReady=true;this.enabled=this.enabled;
+  const requested=new URLSearchParams(location.search).get('renderer');
+  this.ctx=this.canvas.getContext('2d');
+  if(requested==='pixi')await this.enablePixi(true);
+  this.resize();addEventListener('resize',()=>this.resize());visualViewport?.addEventListener('resize',()=>this.resize());
+  this.renderReady=true;this.enabled=this.enabled;
+  if(this.requestedBackend&&!this.enabled)this.selectBackend(this.requestedBackend);
+ }
+ selectBackend(target){
+  this.requestedBackend=target;
+  if(!this.renderReady||this.enabled)return;
+  if(target==='canvas'){
+   if(this.pixi){this.useCanvas();this.resize();}
+  }else if(!this.pixi&&!this.startingPixi&&!this.contextFailed)this.enablePixi(false);
+ }
+ async enablePixi(initial){
+  this.startingPixi=true;
+  const app=new Application(),fresh=this.canvas.cloneNode(false);
+  try{
+   await app.init({canvas:fresh,width:innerWidth,height:innerHeight,background:'#07101d',antialias:this.paint.brGraphicsProfile().antialias,resolution:this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr),autoDensity:true,autoStart:false});
+   // A fast START or a second selection may beat WebGL initialization.
+   if(!initial&&(this.enabled||this.requestedBackend!=='pixi')){app.destroy();return;}
+   this.canvas.replaceWith(fresh);this.canvas=fresh;this.ctx=null;this.app=app;
+   this.world=new Container();this.base=new Graphics();this.grid=new Graphics();this.smoke=new Graphics();this.danger=new Graphics();this.crateLayer=new Graphics();this.g=new Graphics();this.world.addChild(this.base,this.grid,this.smoke,this.danger,this.crateLayer,this.g);this.fg=new Graphics();this.mapOutline=new Graphics();this.fg.addChild(this.mapOutline);this.world.addChild(this.fg);this.app.stage.addChild(this.world);this.screen=new Graphics();this.app.stage.addChild(this.screen);this.pixi=true;
+   fresh.addEventListener('webglcontextlost',event=>{
+    if(this.canvas!==fresh)return;
+    event.preventDefault();this.useCanvas(new Error('WEBGL_CONTEXT_LOST'));this.resize();
+   },{once:true});
+   this.resize();
+  }catch(error){
+   if(this.app===app)this.useCanvas(error);
+   else{this.contextFailed=true;try{app.destroy();}catch{}}
+   console.warn('Canvas fallback',error.message);
+  }finally{this.startingPixi=false;this.onBackendChange?.();}
  }
  useCanvas(error){
   this.crateRows=null;this.transientSprites?.clear();clearPortalArt(this);clearRoster10Scene(this);this.staticFloor.reset();const old=this.canvas,fresh=old.cloneNode(false);old.replaceWith(fresh);this.canvas=fresh;this.pixi=false;
-  this.poses.clear();this.hpTrails?.clear();this.legendMotions.clear();this.studentCamera.reset();this.camera.reset();this.cameraPose=null;this.controls?.neutral();this.lastRenderError=String(error?.message||error);this.ctx=fresh.getContext('2d');
+  this.poses.clear();this.hpTrails?.clear();this.legendMotions.clear();this.studentCamera.reset();this.camera.reset();this.cameraPose=null;this.controls?.neutral();if(error){this.contextFailed=true;this.lastRenderError=String(error?.message||error);}this.ctx=fresh.getContext('2d');
   try{this.app?.destroy(false,{children:true});}catch{/* Init may have failed before creating a renderer. */}
-  this.app=null;this.world=this.base=this.grid=this.mapOutline=this.smoke=this.danger=this.crateLayer=this.g=this.fg=this.screen=this.worldMask=this.smokeMap=this.maskBoundary=null;for(const t of this.textures.values())if(!t.destroyed)t.destroy(true);this.sprites.clear();this.labels.clear();this.textures.clear();
+  this.app=null;this.world=this.base=this.grid=this.mapOutline=this.smoke=this.danger=this.crateLayer=this.g=this.fg=this.screen=this.worldMask=this.smokeMap=this.maskBoundary=null;for(const t of this.textures.values())if(!t.destroyed)t.destroy(true);this.sprites.clear();this.labels.clear();this.textures.clear();this.onBackendChange?.();
  }
  resize(){this.hudInsets=null;if(!this.ctx&&!this.pixi)return;const dpr=this.scene.resolution(innerWidth,innerHeight,this.paint.brGraphicsProfile().dpr);if(this.app)this.app.renderer.resize(innerWidth,innerHeight,dpr);else{this.canvas.width=innerWidth*dpr;this.canvas.height=innerHeight*dpr;this.dpr=dpr;}}
  // Keep world-space circles as vectors. Only their transforms change while
@@ -115,7 +146,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -316,7 +347,7 @@ export class Renderer{
   for(const map of [this.tracks,this.deaths,this.hostTracks,this.legendMotions])for(const id of map.keys())if(!ids.has(id))map.delete(id);
   if(this.pixi){for(const [key,s]of this.sprites){
    if(s.drawStamp!==this.drawStamp)s.visible=false;
-   const prefix=['actor-','name-','level-','glow-','host-info-name-'].find(p=>key.startsWith(p));
+   let prefix;for(const p of actorPrefixes)if(key.startsWith(p)){prefix=p;break;}
    const label=prefix==='name-'||prefix==='host-info-name-'||prefix==='level-';
    if(prefix&&!(label?this.actorLayouts:ids).has(key.slice(prefix.length))||!s.visible&&(key.startsWith('rim-')||key==='combat-supply'||key.startsWith('legendary-')||key.startsWith('glove-')||key.startsWith('sand-')||key.startsWith('supply-buff-'))){
     s.destroy();this.sprites.delete(key);

@@ -9,7 +9,7 @@ import {AppUI} from './ui/app.js';
 import {fingerprint} from '../../../packages/protocol/src/index.js';
 document.querySelector('meta[name="br-build"]').content=fingerprint.buildId;
 const wsUrl=import.meta.env.VITE_PUBLIC_WSS_URL||`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}/ws`;
-const net=new Connection(wsUrl),timeline=new Timeline(),session={roomMeta:{graphicsPreset:'balanced'},reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
+const net=new Connection(wsUrl),timeline=new Timeline(),session={roomMeta:{graphicsPreset:'low'},reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches};
 const renderer=new Renderer(document.getElementById('br-student-canvas'),timeline,session),controls=new Controls(net,timeline),audio=new GameAudio(session);
 controls.renderer=renderer;renderer.controls=controls;controls.audio=audio;renderer.paint.brPlaySfx=(...args)=>audio.controller.sfx(...args);
 const ui=new AppUI(net,timeline,renderer,controls,audio);
