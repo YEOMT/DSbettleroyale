@@ -21,9 +21,9 @@
 - 기준판과 후보판의 dist는 각각 한 번 생성해 release.json, client/version.json, 소스 해시, 전체 파일 체크섬과 SHA를 대조한다. 관찰을 위한 minified 번들은 로컬 WS 주소와 전용 진입점을 삽입하므로 실제 게시 번들과 구분한다. Actions 아티팩트의 build.txt, observer-sha256.txt, exits.txt와 JSON을 함께 확인한다. 기준판의 tools는 기준판 트리, tests는 양쪽 모두 후보판 트리다.
 
 
-## 최종 런타임과 재현 방법
+## 648a256 런타임과 재현 방법
 
-[Release 계측 실행 49278804806](https://github.com/YEOMT/DSbettleroyale/actions/runs/49278804806)의 기준 buildId는 `22ad2f3d3a7071438929e0726de3da32628c10ee`, 후보와 관찰자 SHA는 `648a256e177965f27b07d6b000f88f033e6d815d`다. sourceHash는 각각 `936f81913ea114b3a8f73e40d67c8bcba40edc108da897bf836393e9b5dcbaf1`, `c9e1ac6addb5c1eeaa02ba11298b81a0cee0b84ffae59baa909707da6ed0446a`다. 이후 검사 선택·기록 수정은 해당 런타임이나 장기 시험 경로에 포함되지 않는다. 최종 PR의 merge SHA와 빌드는 required-checks가 다시 확인한다.
+[Release 계측 실행 49278804806](https://github.com/YEOMT/DSbettleroyale/actions/runs/49278804806)의 기준 buildId는 `22ad2f3d3a7071438929e0726de3da32628c10ee`, 후보와 관찰자 SHA는 `648a256e177965f27b07d6b000f88f033e6d815d`다. sourceHash는 각각 `936f81913ea114b3a8f73e40d67c8bcba40edc108da897bf836393e9b5dcbaf1`, `c9e1ac6addb5c1eeaa02ba11298b81a0cee0b84ffae59baa909707da6ed0446a`다. 아래 수치는 971da93까지 동일한 런타임의 이력이다. 이후 교사 HUD의 관찰 수명이 변경되어 별도 최종 후보를 재측정한다. 새 실행과 최종 CI 결과·판정은 [PR #40](https://github.com/YEOMT/DSbettleroyale/pull/40) 본문에서 구분한다.
 
 - Node 24.22.1, Linux 4 vCPU, Chromium 141.0.7390.37, 1024×768, DPR 1, Canvas low, 시드 `upgrade-fixed-{round}`. 실시간 default20은 Chromium 기본 설정, 나머지 실시간은 소프트웨어 GL 인자 강제다. Canvas의 실제 가속 하드웨어는 확인할 수 없다.
 - 기본과 30인·복구는 Xeon 6975P-C, 20인 강제는 EPYC 7763, 새 방은 EPYC 9V45다. 서로 다른 러너끼리의 차이를 설정 하나의 효과로 간주하지 않는다. 실제 동시 전투에서는 동일한 시나리오라도 스케줄링과 전투 결과가 다르다.
@@ -104,6 +104,14 @@ Xeon 6975P-C의 강제 소프트웨어 GL 시험이다. 탭·방·세션을 교�
 - [Canvas 공격자](canvas-attacker.png) · [Pixi 저사양 피격자](pixi-victim.png) · [교사](canvas-host.png). 나머지 화면과 contact.json은 실행의 signature-canvas, signature-pixi 산출물에 있다. 전투 화면 출력 검사에서 관측한 표시 누락은 0건이다. 검사하지 않은 모든 프레임에 대한 보증은 아니다.
 - 위 실행의 Targeted는 자원 검사 직후 `HARNESS_CLEANUP_TIMEOUT pages`로 실패했다. 결과 JSON이 정리 전 PASS를 먼저 기록하는 문제도 있었다. 101개의 Pixi 제출을 한 JS 작업에 몰아넣는 시험이었다. 로컬 강제 GL에서도 동일하게 자원 0 이후 페이지·브라우저 정리 TIMEOUT을 재현했다. 각 고유 드롭 100개와 제거 1회, 논리 시간·판정·6.5초 종료 기한을 그대로 두고 각 제출 사이에 rAF 기회를 주었다. 수정 후 로컬에서 그리기 20.11초, 종료 포함 21.02초, 잔존 객체와 해제 실패 0건이다. 이제 정리 실패 시 결과 파일도 FAIL 또는 TIMEOUT이다.
 
+## 971da93 검증에서 추가로 확인한 문제
+
+[CI 49284254666](https://github.com/YEOMT/DSbettleroyale/actions/runs/49284254666)의 Targeted는 Pixi 수명 검사와 정리를 통과했다. 다음 세 항목은 통과하지 않았다.
+
+- 로비 FAIL. WebP가 화면 캡처에 보이고 CSS URL과 디코딩이 정상이었지만 Resource Timing에 타이틀만 있었다. 현재 문서가 실제 사용한 이미지 목록을 독립 디코딩 전에 조회하고 원본 파일과 바이트 단위로 대조한다. 타이틀 단일 요청 및 기존 화면·입력 검사는 유지한다. 로컬에 남은 다른 빌드의 dist와 개발 서버를 함께 사용한 시도는 방 생성 TIMEOUT이었다. 별도 개발 모드 실행에서 브라우저 정리 TIMEOUT도 관측했다.
+- Canvas/WebKit 터치 FAIL. 학생은 오류가 없었고 교사 전투→결과→로비에서 ResizeObserver 오류가 검출됐다. 실패 시각 직전 13,531ms에 점령 카드와 교사 음악 버튼이 사라졌고 13,599ms에 음악 버튼만 155×40으로 돌아왔다. 카드 하단 값은 166px로 같았다. 교사 카메라 인셋만을 위한 관찰을 교사 전투 중으로 제한하고 로비에서 해제한다. 학생·교사·재경기 관찰 상태를 검사한다. 점령 카드의 동기 배치와 오류 탐지는 유지한다.
+- Pixi 공격자 연속 검사 CANCELLED. 10분 중 컨테이너 초기화가 7분 3초였고 시험은 2분 44초 후 취소됐다. 단언 실패로 분류하거나 기한을 늘리지 않았다.
+
 ## PR 실행 비용과 판정 기준
 
 | 실제 실행 | 상태 | 동작 job | 경과 분 | runner 분 | 직접 실행한 npm run build 성공 |
@@ -113,5 +121,5 @@ Xeon 6975P-C의 강제 소프트웨어 GL 시험이다. 탭·방·세션을 교�
 
 - #39 집계는 [Signature](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803537), [전송](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803403), [Signature 성능](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803491), [연속 경기](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803394), [복구](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803434), [CI](https://github.com/YEOMT/DSbettleroyale/actions/runs/49259803393)의 자동 PR 실행이다. 양쪽 모두 첫 job 시작부터 마지막 종료까지 재고 실제 시작·종료 시간의 차를 합산했다. 미선택과 별도 Release 실행은 제외한다. runner 분은 결제액을 의미하지 않는다.
 - #40은 기존 광범위 5개 역사 workflow의 자동 실행이 0개다. 별도의 성능 비교용 두 빌드와 화면별 로컬 주소를 넣은 관찰자 번들은 공통 배포 빌드 수에서 제외한다. 같은 Canvas 복구 검사가 담당하는 오디오는 중복 실행하지 않는다. 모든 하위 assertion의 의미상 중복 개수는 미산정이다. 업무 범위와 성공 여부가 달라 시간 차이를 전부 구조 개선에 귀속할 수 없다.
-- 648a256 이후 변경은 Quick의 독립 lifecycle 검사 등록, 자원 시험 스케줄·정리 결과, 검토 문서와 증거다. 장기 실행 입력은 동일하다. 추적된 apps·packages 155개 파일로 소스 해시를 재확인했다. 로컬 개발 트리에는 무시된 Vite 캐시가 포함될 수 있어 깨끗한 Actions checkout의 빌드를 근거로 쓴다. 이 보고서가 포함된 최종 검토 조합의 SHA, CI 판정·소요 시간은 [PR 본문](https://github.com/YEOMT/DSbettleroyale/pull/40)에 기록한다.
+- 648a256부터 971da93 사이의 변경은 Quick의 독립 lifecycle 검사 등록, 자원 시험 스케줄·정리 결과, 검토 문서와 증거다. 장기 실행 입력은 동일하다. 추적된 apps·packages 155개 파일로 소스 해시를 재확인했다. 로컬 개발 트리에는 무시된 Vite 캐시가 포함될 수 있어 깨끗한 Actions checkout의 빌드를 근거로 쓴다. 이 보고서가 포함된 최종 검토 조합의 SHA, CI 판정·소요 시간은 [PR 본문](https://github.com/YEOMT/DSbettleroyale/pull/40)에 기록한다.
 - 실물 저사양 Android 태블릿의 터치·표시·열·메모리와 학교망 20대 동시 접속은 NOT_RUN이다. 이 문서의 숫자는 자동 환경의 증거다. 동일 기기의 기본 설정에서 분리된 서버로 회차별 화면·입력·메모리를 먼저 확인할 필요가 있다. AWS 부하 시험, main 병합, Paired candidate·정식 게시, Firebase 변경은 수행하지 않았다.

@@ -35,14 +35,24 @@ import {createPainters} from './original-painters.js';
 const actorPrefixes=['actor-','name-','level-','glow-','host-info-name-'];
 export class Renderer{
  get enabled(){return !!this._enabled;}
- set enabled(value){this._enabled=!!value;if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
+ set enabled(value){this._enabled=!!value;this.syncHostHudObserver();if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
  constructor(canvas,timeline,session){this.transientSprites=new TransientSprites();this.staticFloor=new StaticFloor();this.camera=new HostCamera();this.studentCamera=new StudentCamera();this.poses=new AttackPoses();this.objectives=new ObjectiveArrows();this.canvas=canvas;this.timeline=timeline;this.session=session;this.paint=createPainters(session);this.scene=createScene(session);this.hostTracks=new Map();this.legendMotions=new Map();this.hostCanvas=createHostCanvas(this);this.canvasFx=createFx(session);this.wallImages=new Map();this.deaths=new Map();this.textures=new Map();this.sprites=new Map();this.labels=new Map();this.tracks=new Map();this.frameTimes=[];this.enabled=false;this.teacher=false;this.cam={x:0,y:0};this.last=performance.now();this.ready=this.init();}
- async init(){
-  await hostAssetsReady;
-  this.hostHudObserver=new ResizeObserver(()=>{this.hudInsets=null;});
+ // Insets only affect the active teacher camera. In particular do not
+ // observe music controls disappearing at Results and returning in the lobby.
+ syncHostHudObserver(){
+  const active=this.enabled&&this.teacher;
+  if(!this.hostHudObserver||active===!!this.observingHostHud)return;
+  this.observingHostHud=active;
+  this.hudInsets=null;
+  if(!active){this.hostHudObserver.disconnect();return;}
   for(const element of document.querySelectorAll('#hud-overlay .hud-box,#br-tk-host-bar,#br-music-controls,#br-host-live')){
    this.hostHudObserver.observe(element);
   }
+ }
+ async init(){
+  await hostAssetsReady;
+  this.hostHudObserver=new ResizeObserver(()=>{this.hudInsets=null;});
+  this.syncHostHudObserver();
   document.addEventListener('dsbr-hud-layout',()=>{this.hudInsets=null;});
   window.visualViewport?.addEventListener('scroll',()=>{this.hudInsets=null;});
   const requested=new URLSearchParams(location.search).get('renderer');

@@ -19,7 +19,10 @@ try{
  await page.evaluate(async()=>{window.m=await import('/src/main.js');});
  const lobby=await page.evaluate(()=>({touch:getComputedStyle(document.querySelector('#br-student-wait')).touchAction,meta:document.querySelector('meta[name=viewport]').content}));
  assert.notEqual(lobby.touch,'none');assert.doesNotMatch(lobby.meta,/user-scalable\s*=\s*no|maximum-scale/);
- await h.battle();const w=h.room.world,p=w.byId.get(h.room.students()[0].id),other=w.byId.get(h.room.students()[1].id);
+ await h.battle();
+ assert.equal(await h.host.evaluate(()=>auditApp.renderer.observingHostHud),true,'host camera measures battle HUD');
+ assert.equal(await page.evaluate(()=>!!auditApp.renderer.observingHostHud),false,'student never observes host music controls');
+ const w=h.room.world,p=w.byId.get(h.room.students()[0].id),other=w.byId.get(h.room.students()[1].id);
  w.brFarm.dispose(w.game);w.game.walls=[];w.game.smokes=[];other.pos=new w.Vec2(-600,-300);
  const ability=w.EMOJI_DB.find(a=>a.id==='emoji-001'),id=p.remoteId,life=p.lifeSeq+1,team=p.team;
  Object.assign(p,new w.Participant(1,'Touch',ability,new w.Vec2(0,0),team),{remoteId:id,sessionId:id,lifeSeq:life,abilityId:ability.id,team,humanControlled:true,connected:true,applyPlayerInput:w.brApplyPlayerInput,aimProfileKey:null,rw:null,spawnProtectionUntilFrame:0});w.brInitRun(p);h.staticState();h.publish();
@@ -88,6 +91,8 @@ try{
   checks.push({viewport,policy,scale:after,nativeMultiTouch:!!native,motion});console.log('viewport PASS',viewport,motion);
  }
  await h.command('END');await page.locator('#br-results').waitFor();await h.command('REMATCH');await page.locator('#br-student-wait').waitFor();
+ await h.host.locator('#br-host-room').waitFor();
+ assert.equal(await h.host.evaluate(()=>auditApp.renderer.observingHostHud),false,'rematch lobby has no battle HUD observer');
  const restored=await page.evaluate(()=>{const root=document.getElementById('br-student-battle'),e=new Event('gesturestart',{bubbles:true,cancelable:true});root.dispatchEvent(e);return {blocked:e.defaultPrevented,body:getComputedStyle(document.body).overflow,touch:getComputedStyle(document.getElementById('br-student-wait')).touchAction};});
  assert.equal(restored.blocked,false);assert.notEqual(restored.touch,'none');assert.equal(restored.body,'auto');
  await page.evaluate(()=>m.ui.encyclopedia());const body=page.locator('.br-encyclopedia-body');await body.waitFor();

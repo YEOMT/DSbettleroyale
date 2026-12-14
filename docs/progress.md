@@ -2,6 +2,7 @@
 
 ## v36.4.1 PLAYER PERFORMANCE · 2026-12-14
 
+- 아래는 648a256의 런타임 기록이다. 971da93에서 Targeted 통과 후 별도 WebKit 재경기·로비 실패와 Pixi 취소가 남았다. 교사 HUD 관찰 수명과 로비 자산 검사를 수정했고 최종 조합의 성능 및 CI 결과는 [PR #40](https://github.com/YEOMT/DSbettleroyale/pull/40)에서 별도로 관리한다.
 - [PR #40](https://github.com/YEOMT/DSbettleroyale/pull/40) · [결과와 실패 이력](v36-4-1/report.md) · [학생별 측정표](v36-4-1/classroom.md) · [검사 선택](testing/coverage-map.md).
 - 22ad2f3 기준, 648a256 런타임으로 저사양 상자 재사용과 Canvas 상태 변경을 줄였다. 90초 교차 3쌍에서 전체 draw 비용 중앙값 15.27% 감소로 목표 20% 미달, PARTIAL이다. 서버·콘텐츠·전투·입력 주기 변경은 없다.
 - Release 계측 9개 job 성공. 같은 방 20인 10회(자연 2, 전투 1,390.68초), 새 방 2회, 복구·지연, 기본 및 강제 GL 3회씩, 30인 90초와 접촉 표시를 확인했다. 강제 GL 멈춤·30인 CPU 증가·메모리 추세와 실기기 검증은 미해결이다.
