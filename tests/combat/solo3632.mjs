@@ -59,6 +59,12 @@ try{
  room.fixtureFrozen=true;await h.command('START_BATTLE');
  const w=room.world,g=w.game,[a,b,c]=room.students().map(m=>w.byId.get(m.id));
  w.brFarm.dispose(g);g.walls=[];g.smokes=[];g.finalPhaseTriggered=true;
+ // This three-player fixture grants each legendary explicitly. Start after
+ // the final drop was resolved: otherwise an automatic pickup can occupy
+ // one of the three slots before the overlap at tick 483. The independent
+ // broadcast and natural classroom tests run the real drop scheduler.
+ assert.equal(g.soloSupplies.final.state,'waiting');
+ g.soloSupplies.final.state='resolved';g.soloSupplies.final.reason='EXPIRED';
  const step=n=>{for(let i=0;i<n;i++)batchFixture(room,()=>stepWorld(w));};
  const place=(p,x,y=0)=>{p.pos=new w.Vec2(x,y);p.vel=new w.Vec2(0,0);p.spawnProtectionUntilFrame=0;p.warpSeq=(p.warpSeq||0)+1;};
  for(const p of [a,b,c])p.hp=p.maxHp=3000;
@@ -92,6 +98,7 @@ try{
  }
  step(90);place(a,0);place(b,-470);place(c,470);g.rebuildSpatialGrid();
  for(const [p,kind,x] of [[a,'giant',1],[b,'shinra',1],[c,'shinra',-1]]){
+  assert.ok(p.alive&&!p.legendary,'overlap requires three live, empty slots');
   assert.ok(giveLegendary(w,g,p,kind));
   assert.ok(applyCommand(w,{type:'ACTION',kind:'legendary',playerId:p.remoteId,seq:(p.receivedLegendarySeq||0)+1,
    instanceId:p.legendary.id,aim:{x,y:0},distance:410,lifeSeq:p.lifeSeq}).accepted);

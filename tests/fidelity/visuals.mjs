@@ -57,9 +57,32 @@ try{
   const ref=await openBaseline();try{
    // Identical actual WS native projectile, pixel size, quality, angle and camera scale.
    const q=comparison.shots.find(q=>q.native&&!q.preview),input={...q,x:180,y:120};
-   const legacy=await ref.page.evaluate(q=>{const c=document.createElement('canvas');c.width=360;c.height=240;const p=__baseline;const ctx=c.getContext('2d');p.brDrawProjectileGlyph(ctx,q.x,q.y,q.dx,q.dy,p.brStudentProjectileVisualSize(q.radius),q.emoji,q.trailColor||q.color,q.style,1,1,q.rotation||0,true,q.actionKind==='skill');return c.toDataURL();},input);
-   const current=await h.pages[0].evaluate(async q=>{const {drawProjectile}=await import('/src/render/projectile.js');const c=document.createElement('canvas');c.width=360;c.height=240;const r=fidelity.app.renderer;drawProjectile({paint:r.paint,session:r.session,pixi:false,ctx:c.getContext('2d')},null,q,1);return c.toDataURL();},input);
-   assert.equal(current,legacy,'actual WS native glyph equals offline v32.1 pixel raster');fs.writeFileSync('artifacts/fidelity/legacy-native.png',Buffer.from(legacy.split(',')[1],'base64'));fs.writeFileSync('artifacts/fidelity/ws-native.png',Buffer.from(current.split(',')[1],'base64'));report.matchedNativePixels=true;
+   const preset=await h.pages[0].evaluate(()=>fidelity.app.renderer.session.roomMeta.graphicsPreset);
+   assert.ok(['low','balanced','high'].includes(preset));
+   // 36.4 defaults to low. Keep the detailed baseline comparison and also
+   // check the student's actual quality using its own WS renderer session.
+   for(const quality of new Set([preset,'low','balanced','high'])){
+    const legacy=await ref.page.evaluate(({q,quality})=>{
+     const c=document.createElement('canvas');c.width=360;c.height=240;
+     const p=__baseline,ctx=c.getContext('2d');
+     p.brDrawProjectileGlyph(ctx,q.x,q.y,q.dx,q.dy,p.brStudentProjectileVisualSize(q.radius),q.emoji,
+      q.trailColor||q.color,q.style,1,1,q.rotation||0,quality!=='low',q.actionKind==='skill');
+     return c.toDataURL();
+    },{q:input,quality});
+    const current=await h.pages[0].evaluate(async({q,quality})=>{
+     const {drawProjectile}=await import('/src/render/projectile.js'),c=document.createElement('canvas');
+     c.width=360;c.height=240;
+     const r=fidelity.app.renderer;
+     const session=quality===r.session.roomMeta.graphicsPreset?r.session:{roomMeta:{graphicsPreset:quality}};
+     drawProjectile({paint:r.paint,session,pixi:false,ctx:c.getContext('2d')},null,q,1);
+     return c.toDataURL();
+    },{q:input,quality});
+    const suffix=quality==='balanced'?'':'-'+quality;
+    for(const [name,png] of [['legacy',legacy],['ws',current]])
+     fs.writeFileSync('artifacts/fidelity/'+name+'-native'+suffix+'.png',Buffer.from(png.split(',')[1],'base64'));
+    assert.equal(current,legacy,'actual WS native glyph equals offline v32.1 pixel raster '+quality);
+   }
+   report.matchedNativePixels=true;report.studentPreset=preset;
   }finally{await ref.browser.close();}
  }
  fs.writeFileSync(`artifacts/fidelity/visuals-${report.renderer}.json`,JSON.stringify(report,null,2));

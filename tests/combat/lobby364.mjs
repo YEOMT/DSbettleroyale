@@ -3,14 +3,53 @@ import fs from 'node:fs';
 import {auditHarness} from '../fidelity-v33-2/harness.mjs';
 const dir='artifacts/lobby364';
 fs.mkdirSync(dir,{recursive:true});
-const h=await auditHarness({players:2,renderer:'auto',quality:'low'});
+// Collect image requests from navigation onwards. Other assets can fill
+// Chromium's default Resource Timing buffer before the waiting screen.
+function observeAssets(){
+ window.loadedArt=[];
+ const observer=new PerformanceObserver(list=>{
+  for(const e of list.getEntries())if(/\/(?:lobby|title)364[-.].*webp/.test(e.name)){
+   window.loadedArt.push([e.name.split('/').pop(),Math.round(e.duration),e.transferSize]);
+  }
+ });
+ observer.observe({type:'resource',buffered:true});
+}
+const h=await auditHarness({players:2,renderer:'auto',quality:'low',initScript:observeAssets});
 const {browser,host,student,errors}=h;
 const home=await browser.newPage({reducedMotion:'reduce',hasTouch:true});
 home.on('pageerror',e=>errors.push(e.message));
 const report={browser:browser.version(),views:[]};
-const assets=p=>p.evaluate(()=>performance.getEntriesByType('resource').filter(e=>/364[-.].*webp/.test(e.name)).map(e=>[e.name.split('/').pop(),Math.round(e.duration),e.transferSize]));
+async function assets(page,id,expected){
+ const {url,timing}=await page.evaluate(({id,expected})=>{
+  const bg=getComputedStyle(document.getElementById(id),'::before').backgroundImage;
+  const url=bg.match(/url\(["']?([^"')]+)["']?\)/)?.[1];
+  if(!url||!new URL(url).pathname.split('/').pop().startsWith(expected+'364'))throw Error('LOBBY_ART_MISMATCH '+id);
+  return {url,timing:window.loadedArt.slice()};
+ },{id,expected});
+ report[expected+'Timing']=timing;
+ // Chromium can paint a CSS background with no corresponding Resource
+ // Timing entry. Inspect the actual document *before* the decode probe
+ // can cause an additional request. A CSS URL alone is not evidence.
+ const session=await page.context().newCDPSession(page);
+ try{
+  await session.send('Page.enable');
+  const {frameTree}=await session.send('Page.getResourceTree');
+  const images=frameTree.resources.filter(r=>r.type==='Image'&&r.url===url&&!r.failed&&!r.canceled);
+  assert.equal(images.length,1,'missing/duplicate loaded '+expected+' image');
+  const {content,base64Encoded}=await session.send('Page.getResourceContent',{frameId:frameTree.frame.id,url});
+  assert.ok(base64Encoded);
+  const bytes=Buffer.from(content,'base64');
+  assert.ok(bytes.equals(fs.readFileSync('apps/client/src/art/'+expected+'364.webp')),expected+' bytes');
+  report[expected+'Bytes']=bytes.length;
+  await page.evaluate(async src=>{
+   const image=new Image();image.src=src;await image.decode();
+   if(!image.naturalWidth||!image.naturalHeight)throw Error('ART_DECODE_FAILED');
+  },url);
+  return images.map(r=>[r.url.split('/').pop(),r.mimeType,r.contentSize]);
+ }finally{await session.detach();}
+}
 try{
- await home.goto(h.url);
+ await home.addInitScript(observeAssets);await home.goto(h.url);
  await home.locator('#ws-host-secret').waitFor();
  assert.equal(await home.locator('#ws-host-secret').getAttribute('type'),'password');
  assert.match(await home.locator('.arena-footer').textContent(),/36\.4/);
@@ -39,7 +78,8 @@ try{
    await p.locator('#br-'+id).evaluate(el=>{el.scrollTop=0;el.parentElement.scrollTop=0;});
   }
  }
- report.title=await assets(home);report.lobby=await assets(student);
+ report.title=await assets(home,'br-home','title');report.lobby=await assets(student,'br-student-wait','lobby');
+ assert.equal(report.titleTiming.length,1);assert.ok(report.titleTiming[0][0].startsWith('title'));
  assert.equal(report.title.length,1);assert.ok(report.title[0][0].startsWith('title'));
  assert.ok(report.lobby.some(([name])=>name.startsWith('lobby')));
  await student.selectOption('#br-local-quality','low');
@@ -62,7 +102,12 @@ try{
  await home.locator('#br-student-wait').waitFor();
  await host.waitForFunction(()=>auditApp.ui.room.players.length===3);
  assert.deepEqual(errors,[]);report.status='PASS';
+}catch(error){
+ report.status='FAIL';console.error(error);throw error;
 }finally{
- fs.writeFileSync(dir+'/layouts.json',JSON.stringify(report,null,2));
- await home.close();await h.close();
+ try{await home.close();await h.close();report.cleanup='PASS';}
+ catch(error){
+  report.cleanup=String(error.message).includes('TIMEOUT')?'TIMEOUT':'FAIL';
+  report.status=report.cleanup;throw error;
+ }finally{fs.writeFileSync(dir+'/layouts.json',JSON.stringify(report,null,2));}
 }

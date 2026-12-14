@@ -93,7 +93,7 @@ test('G11: actual Renderer.image Canvas and Pixi use the same oriented affine co
  const source=fs.readFileSync('apps/client/src/render/renderer.js','utf8'),ast=parse(source,{ecmaVersion:'latest',sourceType:'module'});
  const renderer=ast.body.find(n=>n.type==='ExportNamedDeclaration'&&n.declaration?.id?.name==='Renderer').declaration;
  const method=renderer.body.body.find(n=>n.key.name==='image'),ImageMethod=new Function('Sprite','return class {'+source.slice(method.start,method.end)+'}')(Sprite);
- const canvas=Object.assign(new ImageMethod(),{pixi:false,ctx:{save(){this.matrix=[1,0,0,1,0,0];this.transforms=0;},restore(){},translate(){},rotate(a){this.rotation=a;},transform(...a){this.matrix=a;this.transforms++;},drawImage(source,x,y,w,h){this.destination={x,y,w,h};}}});
+ const canvas=Object.assign(new ImageMethod(),{pixi:false,ctx:{globalAlpha:1,saves:0,tx:0,ty:0,save(){this.saves++;this.matrix=[1,0,0,1,0,0];this.transforms=0;},restore(){this.tx=this.ty=0;},translate(x,y){this.tx=x;this.ty=y;},rotate(a){this.rotation=a;},transform(...a){this.matrix=a;this.transforms++;},drawImage(source,x,y,w,h){this.destination={x,y,w,h};this.screen={x:x+this.tx,y:y+this.ty,w,h};}}});
  const pixi=Object.assign(new ImageMethod(),{pixi:true,texture:()=>Texture.EMPTY,sprites:new Map(),world:{addChild(){}}});
  for(const axis of [{axisX:1,axisY:0},{axisX:0,axisY:1},{axisX:Math.SQRT1_2,axisY:Math.SQRT1_2}]){
   canvas.image({},4,9,32,'actor',.08,1,.18,axis);pixi.image({},4,9,32,'actor',.08,1,.18,axis);
@@ -101,7 +101,13 @@ test('G11: actual Renderer.image Canvas and Pixi use the same oriented affine co
   close(m.a/64,co*a-si*b);close(m.b/64,si*a+co*b);close(m.c/64,co*c-si*d);close(m.d/64,si*c+co*d);close(m.tx,4);close(m.ty,9);
   close(x,-w/2);close(y,-h/2);assert.equal(canvas.ctx.transforms,axis.axisX&&axis.axisY?1:0,'only oblique axes submit a Canvas transform');
  }
- canvas.image({},4,9,32,'actor');assert.equal(canvas.ctx.transforms,0);assert.deepEqual(canvas.ctx.destination,{x:-32,y:-32,w:64,h:64});
+ // The neutral path now uses a world-space rectangle without a local CTM.
+ const saves=canvas.ctx.saves;canvas.ctx.transforms=0;
+ canvas.image({},4,9,32,'actor');assert.equal(canvas.ctx.transforms,0);assert.equal(canvas.ctx.saves,saves);
+ assert.deepEqual(canvas.ctx.screen,{x:-28,y:-23,w:64,h:64});
+ canvas.image({},4,9,32,'actor',0,.5);
+ assert.equal(canvas.ctx.saves,saves+1);assert.deepEqual(canvas.ctx.destination,{x:-32,y:-32,w:64,h:64});
+ assert.deepEqual(canvas.ctx.screen,{x:-28,y:-23,w:64,h:64});
  pixi.image({},4,9,32,'actor');const s=pixi.sprites.get('actor');assert.equal(pixi.sprites.size,1);assert.equal(s.skew.x,0);assert.equal(s.skew.y,0);assert.equal(s.width,64);assert.equal(s.height,64);
  s.destroy();
 });

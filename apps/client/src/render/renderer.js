@@ -4,6 +4,7 @@ import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legen
 import {clearPortalArt,escapeScene} from './escape-scene.js';
 import {drawSupply} from './supplies.js';
 import {punchPose} from './gauntlet.js';
+import {CrateCache} from './crate-cache.js';
 import {prepareActorLayout} from './actor-layout.js';
 import {drawEquipment,releaseLegendaryArt} from './legendary.js';
 import {drawSphere,drawSandBurst} from './shinra.js';
@@ -34,14 +35,24 @@ import {createPainters} from './original-painters.js';
 const actorPrefixes=['actor-','name-','level-','glow-','host-info-name-'];
 export class Renderer{
  get enabled(){return !!this._enabled;}
- set enabled(value){this._enabled=!!value;if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
+ set enabled(value){this._enabled=!!value;this.syncHostHudObserver();if(!value){cancelCombatTurn(this);this.frameTurn?.cancel();if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;}else if(this.renderReady&&this.raf==null&&this.frameTurn?.pending==null){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.frame(t));}}
  constructor(canvas,timeline,session){this.transientSprites=new TransientSprites();this.staticFloor=new StaticFloor();this.camera=new HostCamera();this.studentCamera=new StudentCamera();this.poses=new AttackPoses();this.objectives=new ObjectiveArrows();this.canvas=canvas;this.timeline=timeline;this.session=session;this.paint=createPainters(session);this.scene=createScene(session);this.hostTracks=new Map();this.legendMotions=new Map();this.hostCanvas=createHostCanvas(this);this.canvasFx=createFx(session);this.wallImages=new Map();this.deaths=new Map();this.textures=new Map();this.sprites=new Map();this.labels=new Map();this.tracks=new Map();this.frameTimes=[];this.enabled=false;this.teacher=false;this.cam={x:0,y:0};this.last=performance.now();this.ready=this.init();}
- async init(){
-  await hostAssetsReady;
-  this.hostHudObserver=new ResizeObserver(()=>{this.hudInsets=null;});
+ // Insets only affect the active teacher camera. In particular do not
+ // observe music controls disappearing at Results and returning in the lobby.
+ syncHostHudObserver(){
+  const active=this.enabled&&this.teacher;
+  if(!this.hostHudObserver||active===!!this.observingHostHud)return;
+  this.observingHostHud=active;
+  this.hudInsets=null;
+  if(!active){this.hostHudObserver.disconnect();return;}
   for(const element of document.querySelectorAll('#hud-overlay .hud-box,#br-tk-host-bar,#br-music-controls,#br-host-live')){
    this.hostHudObserver.observe(element);
   }
+ }
+ async init(){
+  await hostAssetsReady;
+  this.hostHudObserver=new ResizeObserver(()=>{this.hudInsets=null;});
+  this.syncHostHudObserver();
   document.addEventListener('dsbr-hud-layout',()=>{this.hudInsets=null;});
   window.visualViewport?.addEventListener('scroll',()=>{this.hudInsets=null;});
   const requested=new URLSearchParams(location.search).get('renderer');
@@ -79,7 +90,7 @@ export class Renderer{
   }finally{this.startingPixi=false;this.onBackendChange?.();}
  }
  useCanvas(error){
-  this.crateRows=null;this.transientSprites?.clear();clearPortalArt(this);clearRoster10Scene(this);this.staticFloor.reset();const old=this.canvas,fresh=old.cloneNode(false);old.replaceWith(fresh);this.canvas=fresh;this.pixi=false;
+  this.crateCache?.clear();this.crateRows=null;this.transientSprites?.clear();clearPortalArt(this);clearRoster10Scene(this);this.staticFloor.reset();const old=this.canvas,fresh=old.cloneNode(false);old.replaceWith(fresh);this.canvas=fresh;this.pixi=false;
   this.poses.clear();this.hpTrails?.clear();this.legendMotions.clear();this.studentCamera.reset();this.camera.reset();this.cameraPose=null;this.controls?.neutral();if(error){this.contextFailed=true;this.lastRenderError=String(error?.message||error);}this.ctx=fresh.getContext('2d');
   try{this.app?.destroy(false,{children:true});}catch{/* Init may have failed before creating a renderer. */}
   this.app=null;this.world=this.base=this.grid=this.mapOutline=this.smoke=this.danger=this.crateLayer=this.g=this.fg=this.screen=this.worldMask=this.smokeMap=this.maskBoundary=null;for(const t of this.textures.values())if(!t.destroyed)t.destroy(true);this.sprites.clear();this.labels.clear();this.textures.clear();this.onBackendChange?.();
@@ -119,6 +130,10 @@ export class Renderer{
    sprite.rotation=rotation;sprite.alpha=alpha;
   // A diagonal scale is identical in drawImage's destination rectangle. Avoid
   // submitting an extra Canvas transform for neutral/axis-aligned glyphs.
+  }else if(!rotation&&!b&&alpha===1&&this.ctx.globalAlpha===1){
+   // No per-sprite state mutation for the common upright body. Keep the
+   // same destination rectangle, including the axial pose, under the world CTM.
+   this.ctx.drawImage(source,x-r*a,y-r*d,r*2*a,r*2*d);
   }else{const c=this.ctx;c.save();c.globalAlpha=alpha;c.translate(x,y);c.rotate(rotation);if(b){c.transform(a,b,b,d,0,0);c.drawImage(source,-r,-r,r*2,r*2);}else c.drawImage(source,-r*a,-r*d,r*2*a,r*2*d);c.restore();}
  }
  glyph(emoji,x,y,r,key,squash=0,alpha=1){this.image(this.paint.brGetEmojiSprite(emoji),x,y,r,key,0,alpha,squash);}
@@ -146,7 +161,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){this.crateCache?.clear();this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -207,7 +222,10 @@ export class Renderer{
   document.dispatchEvent(new Event('dsbr-render-fault'));
  }
  drawCrates(p,rows){
-  if(!this.pixi){for(const b of rows||[])this.paint.brPaintCrate(p,b);return;}
+  if(!this.pixi){
+   if(rows?.length)(this.crateCache??=new CrateCache()).draw(this,p,rows);
+   return;
+  }
   if(rows===this.crateRows)return;
   const last=this.crateRows;
   this.crateRows=rows;
@@ -296,8 +314,11 @@ export class Renderer{
    }
    if(rim){
      if(own&&a.alive&&!a.team)rim.dashedCircle(x,y,Math.max(rad*1.4,26/zoom),'#fde047',.7,2/zoom);
-    rim.circle(x,y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
-    if(!a.team)rim.circle(x,y,rad-1.5,own?'#fde047':color,death,own?6:3);
+    if(!a.team&&rim.disc)rim.disc(x,y,rad-1.5,'#060c18',.78*death,own?'#fde047':color,death,own?6:3);
+    else{
+     rim.circle(x,y,a.team?rad:rad-1.5,'#060c18',(a.team?.82:.78)*death);
+     if(!a.team)rim.circle(x,y,rad-1.5,own?'#fde047':color,death,own?6:3);
+    }
     if(this.session.roomMeta?.graphicsPreset!=='low'&&!a.team)rim.circle(x,y,rad*1.04,'#fff',own?.42:.24,Math.max(.7/zoom,1.1));
    }
    if(a.alive&&a.flags&64)p.circle(a.x,a.y,rad*(1.42+.05*Math.sin(now*.01)),'#ff8a32',.84,Math.max(3,5/zoom));

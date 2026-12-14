@@ -16,6 +16,7 @@ try{
   }
  }else if(plan.characters?.length)for(const renderer of ['canvas','pixi'])run(['tests/fidelity-v33-2/all77.mjs',renderer,'balanced'],{FIDELITY_CHARACTERS:plan.characters.join(',')});
  if(plan.layout){run(['tests/releaseops/layout.mjs']);run(['tests/combat/resource-lifetime.mjs']);}
- if(plan.audio)run(['tests/releaseops/audio.mjs']);
+ // The Canvas recovery partition already owns audio when combat is selected.
+ if(plan.audio&&!plan.combat)run(['tests/releaseops/audio.mjs']);
  if(plan.load)run(['tools/load/run.mjs','--players=26','--seconds=30']);
 }finally{fs.writeFileSync('artifacts/targeted-results.json',JSON.stringify({ms:Date.now()-start,results,notRun:plan.notRun},null,2));}

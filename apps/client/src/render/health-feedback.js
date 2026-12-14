@@ -82,9 +82,13 @@ export function drawStudentHealth(r,p,a,zoom,now){
  if(info?.hpVisible===false)return;
  const bar=info?.hp;
  const w=bar?.w??Math.max(a.radius*1.65,64/zoom),x=bar?.x??a.x-w/2,y=bar?.y??a.y+a.radius+15/zoom,h=8/zoom;
- p.rect(x,y,w,h,'#1f2937',1);
- p.rect(x,y,w*hp.value/a.maxHp,h,'#ef4444',1);
- p.rect(x,y,w*a.hp/a.maxHp,h,a.hp/a.maxHp>.35?'#34d399':'#fb4b63',1);
+ const trail=w*hp.value/a.maxHp,current=w*a.hp/a.maxHp,color=a.hp/a.maxHp>.35?'#34d399':'#fb4b63';
+ if(p.healthBar)p.healthBar(x,y,w,h,trail,current,color);
+ else{
+  p.rect(x,y,w,h,'#1f2937',1);
+  p.rect(x,y,trail,h,'#ef4444',1);
+  p.rect(x,y,current,h,color,1);
+ }
  drawFlash(r,p,hp,x,y,w,h,now);
 }
 
