@@ -3,9 +3,30 @@ import {createHash} from 'node:crypto';
 import * as engine from '../../packages/engine/src/index.js';
 import {snapshotEncoder} from '../../apps/server/src/ws/snapshot.js';
 import {classroomMeter} from './classroom-meter.mjs';
+import {giveLegendary} from '../../packages/engine/src/combat/legendary.js';
 let previousWorld,meter;
 export function classroomFixture(app,m){
  const room=[...app.manager.rooms.values()][0],w=room?.world;
+ if(m.type==='classroom-evolution'){
+  const g=w.game,roster=[...w.byId.values()];
+  if(m.stage==='overlap'){
+   return roster.slice(2,5).map((p,i)=>{
+    const kind=i?'shinra':'giant';
+    if(!giveLegendary(w,g,p,kind))return 'unavailable';
+    return engine.applyCommand(w,{type:'ACTION',kind:'legendary',playerId:p.remoteId,lifeSeq:p.lifeSeq,
+     instanceId:p.legendary.id,seq:1,aim:{x:1,y:0},distance:195}).accepted;
+   });
+  }
+  if(m.stage==='crate'){
+   const box=g.farmBoxes.find(b=>b.kind==='xp'),p=roster[0];
+   if(box){p.pos=new w.Vec2(box.pos.x,box.pos.y);return w.brFarm.damage(g,box,p,box.hp,'classroom');}
+   return false;
+  }
+  const peers=room.students().map(p=>p.peer);
+  return {tick:g.frame,alive:roster.filter(p=>p.alive).length,boxes:g.farmBoxes.length,rooms:app.manager.rooms.size,
+   tokens:app.manager.tokens.size,debt:room.debt,events:room.students().reduce((n,p)=>n+p.events.length,0),
+   buffered:Math.max(0,...peers.map(p=>p?.socket?.bufferedAmount||0)),queued:peers.filter(p=>p?.pendingSnapshot).length};
+ }
  if(m.type==='classroom-meter-start'){meter=classroomMeter(app);meter.attach();return true;}
  if(m.type==='classroom-meter-finish'){const result=meter.finish();meter=null;return result;}
  if(m.type==='classroom-benchmark'){room.matchId='upgrade-fixed-'+m.round;room.round++;room.revision++;room.config.mapIndex=Number(process.env.CLASSROOM_MAP||0);app.manager.changed(room);return room.matchId;}
