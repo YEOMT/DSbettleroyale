@@ -10,7 +10,7 @@ import {classify,changes,outputs} from '../../tools/ci/plan.mjs';
 import {selectedScenes} from '../combat/overdrive357-scenes.mjs';
 import {selectedSignatureScenes} from '../combat/signature359-scenes.mjs';
 import {focused} from '../../tools/ci/focused.mjs';
-import {gate} from '../../tools/ci/gate.mjs';
+import {gate,readReceipts} from '../../tools/ci/gate.mjs';
 import {buildProof} from '../../tools/ci/proof.mjs';
 import {sourceHash} from '../../tools/build-id.mjs';
 import {checkStatic} from '../../tools/ci/static.mjs';
@@ -96,6 +96,24 @@ test('required-checks never accepts a missing, stale, unselected or partial rece
   assert.equal(check(needs,{...receipts,replay:{...receipts.replay,...patch}}).status,'FAIL');
  assert.equal(check(needs,{}).results.replay.status,'NOT_RUN');
  assert.equal(check(needs,{...receipts,lobby:{}}).status,'FAIL');
+});
+test('retry receipts keep untouched suites and always take the latest numeric attempt, including failure',t=>{
+ const dir=tmp(t);
+ const put=(attempt,id,status,stamp=attempt)=>{
+  const path=dir+'/receipt-test-'+attempt+'-'+id;
+  fs.mkdirSync(path);
+  fs.writeFileSync(path+'/'+id+'.json',JSON.stringify({sha:'test',attempt:stamp,id,status}));
+ };
+ put(1,'replay','PASS');put(1,'tiers-pixi-second','NOT_RUN');
+ put(2,'tiers-pixi-second','PASS');
+ const retry=readReceipts(dir,'test',2);
+ assert.equal(retry.replay.attempt,1);
+ assert.equal(retry['tiers-pixi-second'].status,'PASS');
+ put(10,'tiers-pixi-second','FAIL');
+ assert.equal(readReceipts(dir,'test',10)['tiers-pixi-second'].status,'FAIL');
+ assert.throws(()=>readReceipts(dir,'test',2),/INVALID_RECEIPT_PATH/);
+ put(11,'replay','PASS',1);
+ assert.throws(()=>readReceipts(dir,'test',11),/RECEIPT_MISMATCH/);
 });
 test('artifact digest binds bytes and rejects a cross-version client even under one build ID',t=>{
  const root=tmp(t),pair={buildId:process.env.GITHUB_SHA||'test',sourceHash:sourceHash()};

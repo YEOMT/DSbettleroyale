@@ -140,14 +140,14 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: receipt-${{ github.sha }}-${{ matrix.suite }}
+          name: receipt-${{ github.sha }}-${{ github.run_attempt }}-${{ matrix.suite }}
           path: artifacts/receipts/
           if-no-files-found: error
           retention-days: 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: focused-${{ github.sha }}-${{ matrix.suite }}
+          name: focused-${{ github.sha }}-${{ matrix.suite }}-${{ github.run_attempt }}
           path: artifacts/
           retention-days: 30
   isolated-release:
@@ -311,8 +311,8 @@ jobs:
         if: always() && needs.quick.outputs.focused != '[]'
         with:
           pattern: receipt-${{ github.sha }}-*
-          path: artifacts/receipts
-          merge-multiple: true
+          path: artifacts/receipt-runs
+          merge-multiple: false
       - run: node tools/ci/gate.mjs
         if: always()
         env:

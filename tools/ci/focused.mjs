@@ -64,7 +64,7 @@ export function focusedSelection(areas){
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const id=process.argv[2],plan=JSON.parse(fs.readFileSync('artifacts/check-plan.json'));
  if(!Object.hasOwn(focused,id)||!Object.hasOwn(plan.focused,id))throw Error('UNKNOWN_OR_UNSELECTED_SUITE');
- const dir='artifacts/receipts',report={id,sha:process.env.GITHUB_SHA,status:'NOT_RUN',steps:[]};
+ const dir='artifacts/receipts',report={id,sha:process.env.GITHUB_SHA,attempt:Number(process.env.GITHUB_RUN_ATTEMPT||1),status:'NOT_RUN',steps:[]};
  fs.mkdirSync(dir,{recursive:true});
  const save=()=>fs.writeFileSync(dir+'/'+id+'.json',JSON.stringify(report,null,2));
  const start=Date.now();

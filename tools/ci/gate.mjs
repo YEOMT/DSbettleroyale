@@ -42,9 +42,27 @@ export function gate(plan,expected,needs,receipts,proof){
  return {status:ok?'PASS':'FAIL',revision:plan.revision,proof,results,releaseRecommended:plan.releaseRecommended};
 }
 
+// A job retry keeps earlier artifacts and unaffected jobs. Artifact IDs and
+// download order are not chronological. Select by attempt, never by status.
+export function readReceipts(dir,sha,current){
+ const rows={},prefix='receipt-'+sha+'-';
+ if(!fs.existsSync(dir))return rows;
+ if(!Number.isSafeInteger(current)||current<1)throw Error('INVALID_ATTEMPT');
+ for(const name of fs.readdirSync(dir)){
+  const match=name.startsWith(prefix)&&/^([1-9]\d*)-([a-z0-9-]+)$/.exec(name.slice(prefix.length));
+  if(!match||!Object.hasOwn(focused,match[2])||Number(match[1])>current)throw Error('INVALID_RECEIPT_PATH');
+  const id=match[2],attempt=Number(match[1]),path=dir+'/'+name;
+  if(!isDeepStrictEqual(fs.readdirSync(path),[id+'.json']))throw Error('INVALID_RECEIPT_FILES');
+  const receipt=read(path+'/'+id+'.json');
+  if(receipt.attempt!==attempt||receipt.id!==id||receipt.sha!==sha)throw Error('RECEIPT_MISMATCH');
+  if(!rows[id]||attempt>rows[id].attempt)rows[id]=receipt;
+ }
+ return rows;
+}
+
 if(process.argv[1]===fileURLToPath(import.meta.url)){
- const plan=read('artifacts/check-plan.json'),receipts={},dir='artifacts/receipts';
- if(fs.existsSync(dir))for(const name of fs.readdirSync(dir))receipts[name.replace(/\.json$/,'')]=read(dir+'/'+name);
+ const plan=read('artifacts/check-plan.json');
+ const receipts=readReceipts('artifacts/receipt-runs',plan.revision.tested,Number(process.env.GITHUB_RUN_ATTEMPT||1));
  const proof=plan.docsOnly?null:verifyBuild(plan);
  const report=gate(plan,makePlan(process.env.BASE),JSON.parse(process.env.CI_NEEDS),receipts,proof);
  console.log(JSON.stringify(report,null,2));
