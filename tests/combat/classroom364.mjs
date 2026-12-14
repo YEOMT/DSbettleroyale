@@ -86,8 +86,10 @@ async function input(p){
 }
 async function disconnect(row){
  const epoch=await h.student.evaluate(()=>m.net.scope.connectionEpoch);
+ const disconnectStart=performance.now();
  await h.rpc('classroom-disconnect');
  await h.student.waitForFunction(e=>m.net.scope.connectionEpoch>e&&m.controls.enabled&&m.timeline.predicted?.alive,epoch);
+ row.controlReadyMs=performance.now()-disconnectStart;
  row.stale=await h.student.evaluate(({epoch,protocolVersion})=>new Promise(resolve=>{
   const requestId='old-epoch-probe';
   function result(e){
@@ -273,6 +275,9 @@ async function run(row){
   assert.deepEqual(screen.close,group==='loss'&&i===1?[[1012,'fixture']]:[]);
   assert.equal(screen.lost,0);
   assert.ok(screen.frame.n>0&&v.connected);
+  assert.equal(v.field.bytes,0);assert.ok(!v.crates?.bytes&&!v.crates?.entries);
+  assert.ok(!v.gameRaf&&!v.turn&&!v.supplemental&&!v.history&&!v.pendingInputs&&!v.prediction);
+  assert.equal(v.backend,backend);assert.equal(v.quality,quality);
   assert.ok(!v.inputs&&!v.sprites&&!v.textures&&!v.labels&&!v.snapshots&&!v.profiles&&!v.pending);
   for(const k of ['intervals','listeners','raf'])assert.equal(v.raf[k],rows[0].clean[i].raf[k],k);
  }

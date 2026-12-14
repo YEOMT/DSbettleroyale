@@ -5,13 +5,20 @@ on:
       scenario:
         description: One independent job, or all for a new runtime candidate
         type: choice
-        options: [all, fixed, same10, fresh, live, stress, reconnect]
+        options: [all, fixed, same10, fresh, live, default20, stress, reconnect]
         default: all
   push:
     branches: [codex/v36-4-1-player-performance]
     paths:
       - '.github/workflows/classroom364.yml'
       - 'tests/combat/classroom*.mjs'
+      - 'tests/combat/bundled-harness.mjs'
+      - 'tests/combat/lifetime-probe.mjs'
+      - '.nvmrc'
+      - 'package*.json'
+      - 'tools/build*.mjs'
+      - 'tools/load/**'
+      - 'tools/performance/compare3641.mjs'
       - 'tests/combat/replay3641.mjs'
       - 'tests/fidelity-v33-2/harness.mjs'
       - 'apps/**'
@@ -61,14 +68,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.scenario && inputs.scenario != 'all' && format('["{0}"]',inputs.scenario) || '["fixed","same10","fresh","live","stress","reconnect"]') }}
+        scenario: ${{ fromJSON(inputs.scenario && inputs.scenario != 'all' && format('["{0}"]',inputs.scenario) || '["fixed","same10","fresh","live","default20","stress","reconnect"]') }}
     env:
       CASE: ${{ matrix.scenario }}
       CLASSROOM_UPGRADE: '1'
       CLASSROOM_BUNDLE: '1'
       LOAD_BUILT: '1'
       CLASSROOM_CONTRACT: current
-      BROWSER_SOFTWARE_GL: '1'
+      BROWSER_SOFTWARE_GL: ${{ matrix.scenario == 'default20' && '0' || '1' }}
     steps:
       - uses: actions/checkout@v4
         with: {path: candidate, persist-credentials: false}
@@ -107,10 +114,10 @@ jobs:
           JS
             mkdir -p artifacts/performance
             { echo "base=$BASE_SHA head=$GITHUB_SHA build=$expected variant=minified-observer"
-              git rev-parse 'HEAD^{tree}'; git ls-tree HEAD apps packages package-lock.json
-              git -C "$GITHUB_WORKSPACE/candidate" ls-tree HEAD tests tools .github/workflows
+              git rev-parse 'HEAD^{tree}'; git ls-tree HEAD apps packages tools package-lock.json
+              git -C "$GITHUB_WORKSPACE/candidate" ls-tree HEAD tests .github/workflows
               sha256sum dist/SHA256SUMS; cat dist/release.json; } > artifacts/performance/build.txt
-            if [[ $arm == candidate || $CASE == fixed || $CASE == live || $CASE == stress ]]; then npm ci; fi
+            if [[ $arm == candidate || $CASE == fixed || $CASE == live || $CASE == default20 || $CASE == stress ]]; then npm ci; fi
           done
       - name: Independent classroom sessions with bounded cleanup
         shell: bash
@@ -127,6 +134,9 @@ jobs:
             local code=0
             timeout --kill-after=15s "$seconds" node "$@" || code=$?
             echo "$arm $* exit=$code" >> artifacts/performance/exits.txt
+            if [[ -d artifacts/classroom-client ]]; then
+              (cd artifacts/classroom-client && find . -type f -print0 | sort -z | xargs -0 sha256sum | sha256sum) >> artifacts/performance/observer-sha256.txt
+            fi
             if [[ $code != 0 ]]; then failed=1; fi
             echo "::endgroup::"
           }
@@ -137,14 +147,15 @@ jobs:
             reconnect)
               run candidate 300 "$testfile" canvas low 20 2 loss
               run candidate 180 "$testfile" canvas low 20 1 delay ;;
-            live|stress)
+            live|default20|stress)
               for arm in control candidate; do
-                if [[ $CASE == live ]]; then run "$arm" 500 "$testfile" canvas low 20 3 same
+                if [[ $CASE == live || $CASE == default20 ]]; then run "$arm" 500 "$testfile" canvas low 20 3 same
                 else run "$arm" 240 "$testfile" canvas low 30 1 same; fi
               done ;;
             fixed)
               for pair in 1 2 3; do
                 order="control candidate"
+                if [[ $pair == 3 ]]; then export EXTRA_CAMERA=1; fi
                 if [[ $pair == 2 ]]; then order="candidate control"; fi
                 for arm in $order; do run "$arm" 180 tests/combat/replay3641.mjs 90 canvas low "pair$pair"; done
               done

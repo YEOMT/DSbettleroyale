@@ -12,6 +12,7 @@ export function active(){
   walls:r.poses.walls.size,contacts:r.poses.contacts.size,fired:r.poses.fired.size,
   history:t.history.length,prediction:!!t.predicted,previews:t.previews.size,fx:t.effects.length,seen:r.seenFx?.size??0,
   pendingInputs:t.pendingInputs.size,terminals:t.terminals.size,spawns:t.spawns.size,gestures:c.gestures.size,
+  crates:r.crateCache?{...r.crateCache.stats,entries:r.crateCache.entries.size}:null,
   socketBytes:net.ws.bufferedAmount,field:{...r.staticFloor.field.stats},dpr:devicePixelRatio,
   viewport:[innerWidth,innerHeight],pixels:[r.canvas.width,r.canvas.height]
  };
@@ -147,6 +148,7 @@ export function observe({test=false}={}){
   };
  }
  timed(t,'frame','timeline');
+ timed(r,'drawCrates','crate');timed(r.staticFloor.field,'bake','fieldBake');
  timed(ui,'battleHud','ui');timed(ui,'self','ui');
  // The capture handler is the queue boundary. Validate the local response
  // against the actual prediction, guide or command/button feedback at draw.

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {observe} from './classroom-metrics3641.mjs';
 import {auditHarness} from '../fidelity-v33-2/harness.mjs';
 import {stepWorld,applyCommand} from '../../packages/engine/src/index.js';
 import {batchFixture} from '../simulation-fixture.mjs';
@@ -39,9 +40,14 @@ try{
  h.staticState();h.publish();
  await student.waitForFunction(t=>auditApp.renderer.enabled&&auditApp.timeline.renderTick>=t,g.frame);
  await h.host.evaluate(()=>auditApp.renderer.enabled=false);
+ const profiler=process.env.DRAW_PROFILE?await student.context().newCDPSession(student):null;
+ if(profiler){
+  await profiler.send('Profiler.enable');await profiler.send('Profiler.setSamplingInterval',{interval:200});
+  await profiler.send('Profiler.start');
+ }
  const data=await student.evaluate(async ({seconds,quality})=>{
   const {renderer:r,timeline}=auditApp;r.enabled=false;
-  const view=timeline.frame(performance.now()),map=timeline.static,now=performance.now();
+  const view=timeline.frame(performance.now()),now=performance.now();
   const scene={actors:view.actors.map(a=>[a.x,a.y,a.hp,a.abilityId]),boxes:view.farm?.b.map(b=>b.slice(1)),shots:view.shots.map(s=>[s.x,s.y,s.dx,s.dy,s.radius,s.style])};
   const expected=view.shots.filter(q=>q.native).length;
   const after=()=>new Promise(requestAnimationFrame);
@@ -78,6 +84,8 @@ try{
    return {n:a.length,p50:q(.5),p95:q(.95),p99:q(.99),max:a.at(-1),slow:a.filter(v=>v>=250).length};
   };
   const elapsed=prev-start;
+  // Keep optional diagnostic movement and instrumentation outside the sample.
+  window.frozenStudent={view,now};
   const gl=document.createElement('canvas').getContext('webgl'),ext=gl?.getExtension('WEBGL_debug_renderer_info');
   const adapter=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):null;
   gl?.getExtension('WEBGL_lose_context')?.loseContext();
@@ -86,6 +94,15 @@ try{
    backend:r.pixi?'pixi':'canvas',preset:r.session.roomMeta.graphicsPreset,dpr:devicePixelRatio,buffer:[r.canvas.width,r.canvas.height],
    debug:!!document.querySelector('.ws-debug:not(#release-info)'),quality};
  },{seconds,quality});
+ if(profiler){
+  const {profile}=await profiler.send('Profiler.stop');
+  const workload={};
+  for(const {callFrame:f,hitCount:n} of profile.nodes){
+   const k=f.functionName+' '+f.url.split('/').at(-1).split('?')[0]+':'+(f.lineNumber+1);
+   workload[k]=(workload[k]||0)+n;
+  }
+  fs.writeFileSync(file+'-cpu.txt',Object.entries(workload).sort((a,b)=>b[1]-a[1]).slice(0,75).map(([k,n])=>n+' '+k).join('\n'));
+ }
  data.hash=createHash('sha256').update(JSON.stringify(data.scene)).digest('hex');
  data.counts=Object.fromEntries(Object.entries(data.scene).map(([k,a])=>[k,a.length]));delete data.scene;
  Object.assign(report,data);
@@ -95,6 +112,43 @@ try{
  assert.ok(data.elapsed>=seconds*1000&&data.draw.n>1);
  assert.equal(data.firstPaint.bullets,data.firstPaint.expected);
  await student.locator('#br-student-canvas').screenshot({path:file+'.png'});
+ if(process.env.EXTRA_CAMERA==='1'){
+  // Same data, no rebuild or page switch. The optional observer is installed
+  // exactly once, outside the formal 90s pair. Its timing includes wrapping.
+  const sample=async()=>student.evaluate(async()=>{
+   const r=auditApp.renderer,{view,now}=window.frozenStudent;
+   const start=performance.now();let n=0,total=0;
+   do{
+    await new Promise(requestAnimationFrame);const t=performance.now();
+    r.draw(view,now);total+=performance.now()-t;n++;
+   }while(performance.now()-start<5000);
+   return {n,mean:total/n};
+  });
+  report.off=await sample();await student.evaluate(observe);report.on=await sample();
+  report.camera=await student.evaluate(async()=>{
+   const {renderer:r}=auditApp,{view,now}=window.frozenStudent;
+   const field=r.staticFloor.field,original=r.studentCamera.update,pose={...r.cameraPose};
+   const traces=[];let last=performance.now();
+   r.studentCamera.update=()=>pose;
+   try{
+    field.reset();
+    for(let i=0;i<150;i++){
+     await new Promise(requestAnimationFrame);
+     const begin=performance.now(),before=field.stats.builds;
+     pose.x=Math.sin(i*Math.PI/30)*1750;
+     pose.zoom=i<60?.56:i<120?.30+.055*Math.cos(i*Math.PI/15):.56;
+     r.draw(view,now);
+     const duration=performance.now()-begin;
+     traces.push({x:pose.x,zoom:pose.zoom,draw:duration,gap:begin-last,
+      builds:field.stats.builds-before,bytes:field.stats.bytes,tiles:field.stats.tiles,stamps:field.stats.stamps});
+     last=begin;
+    }
+   }finally{r.studentCamera.update=original;}
+   return traces;
+  });
+  assert.ok(report.camera.some(f=>f.builds>0));
+  assert.ok(report.camera.every(f=>f.bytes<=20*1024*1024&&f.tiles<=48&&f.stamps<=96));
+ }
  assert.deepEqual(h.errors,[]);await h.close();h=null;report.status='PASS';
 } catch(e){report.status=e.name==='TimeoutError'?'TIMEOUT':'FAIL';throw e;}
 finally{fs.writeFileSync(file+'.json',JSON.stringify(report));await h?.close();}
