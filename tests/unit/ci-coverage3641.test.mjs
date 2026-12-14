@@ -7,6 +7,8 @@ import {execFileSync} from 'node:child_process';
 import {parse} from 'yaml';
 import {manifest} from '../../packages/content/src/manifest.js';
 import {classify,changes,outputs} from '../../tools/ci/plan.mjs';
+import {selectedScenes} from '../combat/overdrive357-scenes.mjs';
+import {selectedSignatureScenes} from '../combat/signature359-scenes.mjs';
 import {focused} from '../../tools/ci/focused.mjs';
 import {gate} from '../../tools/ci/gate.mjs';
 import {buildProof} from '../../tools/ci/proof.mjs';
@@ -69,8 +71,12 @@ test('legacy matrices stay available, current suites invoke the real fixtures on
  for(const renderer of ['canvas','pixi']){
   const commands=focused['signature-'+renderer].map(c=>c.args.join(' '));
   assert.ok(commands.includes('tests/combat/impact364-live.mjs '+renderer+' low'));
-  assert.ok(commands.some(c=>c.includes('signature359-identity.mjs '+renderer)&&c.endsWith(' all')));
-  assert.equal(focused['tiers-'+renderer][0].env.OVERDRIVE_GROUP,'all');
+  const selected=Object.keys(classify(['apps/client/src/render/renderer.js']).focused).flatMap(id=>focused[id])
+   .filter(s=>s.args[1]===renderer);
+  const identities=selected.filter(s=>s.args[0].endsWith('/signature359-identity.mjs'));
+  assert.deepEqual(identities.flatMap(s=>selectedSignatureScenes(s.args[3])),selectedSignatureScenes('all'));
+  const tiers=selected.filter(s=>s.args[0].endsWith('/overdrive357-identity.mjs'));
+  assert.deepEqual(tiers.flatMap(s=>selectedScenes(s.env.OVERDRIVE_GROUP)),selectedScenes('all'));
  }
 });
 test('required-checks never accepts a missing, stale, unselected or partial receipt',()=>{

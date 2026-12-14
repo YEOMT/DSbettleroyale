@@ -52,6 +52,7 @@ try{
      if(!window.capture&&receipt.gold&&receipt.hurt)window.capture=r.canvas.toDataURL('image/png');
     }
     receipt.hp=v.actors.find(a=>a.id===id)?.hp;
+    receipt.tick=v.renderTick;receipt.seq=m.timeline.lastSeq;
    };
   },s.q.remoteId);
  });
@@ -65,14 +66,22 @@ try{
  for(let i=0;i<20&&s.p.legendary.punch;i++)tick();
  const result=s.check();assert.equal(result.loss,140);h.publish();
  await delay(500);
+ // The reliable contact can be submitted before the 20 Hz HP snapshot,
+ // especially while the first PNG readback is blocking the compositor.
+ // Enforce the original contact checkpoint *before* awaiting the matching
+ // displayed snapshot; never replay the contact or renew its lifetime.
+ const contacts=await all(p=>p.evaluate(()=>receipt));
+ for(const r of contacts)assert.ok(r.hit>0&&r.hurt>0&&r.max>0&&r.gold>0&&r.gold<=r.hit,JSON.stringify(r));
+ await all(p=>p.waitForFunction(({tick,seq})=>receipt.tick>=tick&&receipt.seq>=seq,
+  {tick:g.frame,seq:room.snapshotSeq},{timeout:7000}));
  const screens=await all(p=>p.evaluate(()=>receipt));
  for(const [i,p] of pages.entries()){
   const png=await p.evaluate(()=>window.capture);
   assert.ok(png?.startsWith('data:image/png;base64,'));
   fs.writeFileSync(dir+'/contact-'+['attacker','victim','host'][i]+'.png',Buffer.from(png.split(',')[1],'base64'));
  }
- console.log(JSON.stringify({renderer,quality,loss:result.loss,hp:s.q.hp,screens}));
- fs.writeFileSync(dir+'/contact.json',JSON.stringify({renderer,quality,loss:result.loss,hp:s.q.hp,screens}));
+ console.log(JSON.stringify({renderer,quality,loss:result.loss,hp:s.q.hp,contacts,screens}));
+ fs.writeFileSync(dir+'/contact.json',JSON.stringify({renderer,quality,loss:result.loss,hp:s.q.hp,contacts,screens}));
  for(const r of screens){
   assert.equal(r.hp,s.q.hp);assert.ok(r.hit>0&&r.hurt>0&&r.max>0&&r.gold>0&&r.gold<=r.hit);
  }

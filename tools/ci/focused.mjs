@@ -21,7 +21,7 @@ for(const renderer of ['canvas','pixi']){
  focused['signature-'+renderer]=[
   scene('impact364-live',[renderer,'low']),
   ...(renderer==='pixi'?[scene('impact364-live',['pixi','balanced'])]:[]),
-  scene('signature359-identity',[renderer,quality,'all'],{SIGNATURE_TRACE:'1'})
+  ...(renderer==='canvas'?[scene('signature359-identity',[renderer,quality,'all'],{SIGNATURE_TRACE:'1'})]:[])
  ];
  focused['recovery-'+renderer]=[scene('recovery356-identity',[renderer,quality])];
  focused['drive-'+renderer]=[
@@ -30,6 +30,15 @@ for(const renderer of ['canvas','pixi']){
  ];
  focused['tiers-'+renderer]=[scene('overdrive357-identity',[renderer,quality],{OVERDRIVE_GROUP:'all'})];
 }
+// Keep the original partition boundaries for expensive software WebGL.
+const signatureParts=['first','second','third'].map(group=>{
+ const key='signature-pixi-'+group;
+ focused[key]=[scene('signature359-identity',['pixi','balanced',group],{SIGNATURE_TRACE:'1'})];
+ return key;
+});
+const tierParts=['tiers-pixi','tiers-pixi-second'];
+for(const [i,id] of tierParts.entries())focused[id]=[scene('overdrive357-identity',['pixi','balanced'],{OVERDRIVE_GROUP:i?'second':'first'})];
+
 export function focusedSelection(areas){
  const selected={};
  const include=(ids,...owners)=>{
@@ -44,10 +53,10 @@ export function focusedSelection(areas){
  include(['drive-live'],'growth','drive','dependencies');
  include(['polish-live'],'room','polish','dependencies');
  for(const r of ['canvas','pixi']){
-  include(['signature-'+r],'render','rules','shared','dependencies','signature');
+  include(r==='pixi'?['signature-pixi',...signatureParts]:['signature-canvas'],'render','rules','shared','dependencies','signature');
   include(['recovery-'+r],'render','rules','shared','dependencies','recovery');
   include(['drive-'+r],'render','rules','shared','dependencies','drive');
-  include(['tiers-'+r],'render','rules','shared','dependencies','growth');
+  include(r==='pixi'?tierParts:['tiers-canvas'],'render','rules','shared','dependencies','growth');
  }
  return selected;
 }
