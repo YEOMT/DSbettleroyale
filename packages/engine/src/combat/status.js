@@ -102,6 +102,8 @@ __brScope.brRecordDeathCause = function brRecordDeathCause(target,attacker,conte
             const receipt={v:1,match:__brScope.brRingKey(),target:String(target.remoteId||('player-'+target.id)),life:Number(target.lifeSeq||0),id:(__brScope.game.deathReceiptSeq=(__brScope.game.deathReceiptSeq||0)+1),frame:__brScope.game.frame,kind,damage,shield,lethal:true,
                 source:known?String(attacker.remoteId||('player-'+attacker.id)):'',ability:known?abilityId:'',skill:known?legendary??(basic?'기본 공격':String(skillVerified?(def?.skill?.label||attacker.ability?.n||'공격'):'공격')).slice(0,64):'',cast:String(cast?.castId||c.attackId||'').slice(0,160),shot:String(e?.id||c.projectileId||'').slice(0,160),ordinal:Number(e?.ordinal??c.ordinal??0),
                 x:point.x,y:point.y,dx:verified?direction.x/n:0,dy:verified?direction.y/n:0,impact:Math.max(1,Math.min(4,impact||1))};
+            // Private evidence for an old-life cast. Never expand the public cause.
+            target.deathSourceLife=cast?.ownerLifeSeq??attacker?.lifeSeq;
             target.lastDeathCause=receipt; // exactly one last cause per participant, retained across lives for results
         };
 }

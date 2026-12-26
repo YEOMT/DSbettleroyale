@@ -1,4 +1,5 @@
 import {impactFrameMs,impactFrameActive} from './impact-feel.js';
+import {drawRewardContact,drawXPPulse} from './reward-strokes.js';
 import {FLASH_MS,markHealthHit,drawStudentHealth,pruneHealthTrails} from './health-feedback.js';
 import {drawLegends,legendsRotation,timeStopVisible,legendsEffect} from './legends360.js';
 import {clearPortalArt,escapeScene} from './escape-scene.js';
@@ -161,7 +162,7 @@ export class Renderer{
   this.hudInsets={top,bottom,left,right};
   return this.hudInsets;
  }
- reset(){this.crateCache?.clear();this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
+ reset(){this.rewards?.reset();this.crateCache?.clear();this.frameTimes.length=0;cancelCombatTurn(this);this.legendaryStarts?.clear();this.legendMotions.clear();this.canvas.style.filter='';this.timeStopped=false;this.transientSprites?.clear();this.crateRows=null;this.crateLayer?.clear();this.danger?.clear();clearPortalArt(this);this.escapeLayout=this.escapePoints=this.escapeMiniKey=null;this.escapeMini?.remove();this.escapeMini=null;this.staticFloor.reset();this.grid?.clear();this.mapOutline?.clear();this.actorLayouts?.clear();this.labelGrid=null;clearRoster10Scene(this);this.sandSource=this.legendaryBadges=this.legendaryIcons=this.gloveSource=null;this.hostInfoSources?.clear();this.hostLayouts?.clear();this.smokeMap=null;this.base?.clear();this.smoke?.clear();this.g?.clear();this.fg?.clear();this.screen?.clear();this.actorIds?.clear();this.renderBlocked=false;this.hostNameLabels.clear();this.hostTracks.clear();this.session.capturePerf=null;this.session.captureAutoBalanced=false;this.session.captureDecorReduced=false;this.session.captureHostFPS=this.session.captureHostQuality==='balanced'?30:60;this.lastRendered=0;this.studentCamera.reset();this.poses.clear();this.cameraPose=null;this.hudInsets=null;this.drawAt=null;this.deaths.clear();this.wallImages.clear();this.camera.reset();this.cam={x:0,y:0};this.objectives.hide();this.seenFx=new Set();this.session.hitStates=new Map();this.session.sustainFeedbackAt=new Map();this.session.hitConfirm=null;this.session.killConfirm=null;this.session.studentShake=null;this.session.damageFlash=null;for(const s of this.sprites.values())s.destroy();this.sprites.clear();for(const l of this.labels.values())l.destroy();this.labels.clear();this.tracks.clear();this.hpTrails?.clear();for(const t of this.textures.values())t.destroy(true);this.textures.clear();this.session.nameSpriteCache?.clear();this.paint.BR_ACTOR_EMOJI_CACHE.clear();this.paint.BR_LEVEL_TEXTURES.clear();this.paint.brBulletSources.clear();}
  feedback(view,now){this.session.playerId=view.self?.id;this.seenFx??=new Set();for(const f of view.effects){if(!f.id||this.seenFx.has(f.id))continue;this.seenFx.add(f.id);
    if(f.kind==='hit'){
     // Tier 4 of the original painter also starts a whole-screen shake.
@@ -180,7 +181,7 @@ export class Renderer{
      }
     }
    }
-   if(f.style==='mirror-contact'&&f.sourceId===view.self?.id&&now-(this.session.lastHurtSfxAt??-1000)>110){this.session.lastHurtSfxAt=now;this.paint.brPlaySfx('shield',1);}if(f.kind==='elimination'&&f.sourceId===view.self?.id)this.session.killConfirm={until:now+240,duration:240,heavy:true,confirmed:true,elimination:true};}while(this.seenFx.size>600)this.seenFx.delete(this.seenFx.values().next().value);}
+   if(f.style==='mirror-contact'&&f.sourceId===view.self?.id&&now-(this.session.lastHurtSfxAt??-1000)>110){this.session.lastHurtSfxAt=now;this.paint.brPlaySfx('shield',1);}}while(this.seenFx.size>600)this.seenFx.delete(this.seenFx.values().next().value);}
  name(a,x,y,zoom,own,source=this.paint.brGetNameSprite(a.name,own?'#fde68a':'#f8fafc',own)){const width=Math.min(156,source._labelW||136)/zoom,height=28/zoom,key='name-'+a.id;if(this.pixi){this.image(source,x,y,1,key);const sprite=this.sprites.get(key);sprite.width=width;sprite.height=height;}else this.ctx.drawImage(source,x-width/2,y-height/2,width,height);}
  text(text,x,y,size,color,key,stableSize=false){if(this.pixi){let label=this.labels.get(key);if(!label){label=new Text({text,style:{fontFamily:'sans-serif',fontSize:size,fill:color,stroke:{color:'#06101e',width:3},fontWeight:'bold'}});label.anchor.set(.5);this.labels.set(key,label);this.world.addChild(label);}if(label.text!==text)label.text=text;
   // Camera zoom changes the displayed size continuously. Reuse the glyph
@@ -237,6 +238,7 @@ export class Renderer{
  }
  draw(view,now){
   const stopped=timeStopVisible(view.actors);if(stopped!==this.timeStopped){this.timeStopped=stopped;this.canvas.style.filter=stopped?'invert(1)':'';}
+  this.rewards?.advance(now);
   this.feedback(view,now);const map=this.timeline.static,self=view.actors.find(a=>a.id===view.self?.id),w=innerWidth,h=innerHeight;
   const dt=Math.max(0,now-(this.drawAt??now-1000/60));this.drawAt=now;this.poseTick=view.renderTick;
   this.poses.renderedTick=view.renderTick;
@@ -323,7 +325,8 @@ export class Renderer{
    }
    if(a.alive&&a.flags&64)p.circle(a.x,a.y,rad*(1.42+.05*Math.sin(now*.01)),'#ff8a32',.84,Math.max(3,5/zoom));
    if(a.alive&&a.flags&24)p.circle(a.x,a.y,rad*1.36,a.flags&16?'#fbbf24':'#67e8f9',.78,Math.max(2,4/zoom));
-   this.actorBody(this.paint.brGetEmojiSprite(a.emoji),a,a.x,a.y,rad,'actor-'+a.id,zoom,now,(a.flags&32?.42:1)*death,hitRatio*(hit?.squash||0));
+   const bodyScale=own&&a.alive&&this.rewards?drawXPPulse(this.rewards,p,a,now,zoom):1;
+   this.actorBody(this.paint.brGetEmojiSprite(a.emoji),a,a.x,a.y,rad*bodyScale,'actor-'+a.id,zoom,now,(a.flags&32?.42:1)*death,hitRatio*(hit?.squash||0));
    if(a.team)p.circle(a.x,a.y,rad,color,death,(this.teacher?3.25:4.75)/Math.max(.05,zoom));if(own&&a.team&&a.alive)p.circle(a.x,a.y,rad+9/zoom,'#fde047',1,1.5/zoom);
    if(!a.alive)continue;if(hitRatio)foreground.circle(a.x,a.y,rad*1.08,'#fff',hitRatio*hit.flash);
   }
@@ -342,6 +345,7 @@ export class Renderer{
   drawLegends(this,foreground,view,zoom);
   let gold=3,accents=this.session.roomMeta?.graphicsPreset==='low'?1:2;
   for(const fx of view.effects){
+   if(fx.style==='farm-break'||fx.kind==='elimination')drawRewardContact(this,foreground,fx,pose,view.renderTick,w,h,now);
    // The existing damage rim and life-scoped poses own these contacts. Do
    // not play the original character's signature or fallback particles too.
    if(fx.style==='gauntlet-punch'&&gold>0&&fx.geometry?.confirmed&&fx.amount>0&&!fx.preview&&!this.session.reducedMotion){
@@ -396,7 +400,8 @@ export class Renderer{
   releaseLegendaryArt(this,view);
   pruneHealthTrails(this,now);
   for(const [id,track]of this.tracks)if(!this.actorLayouts.has(id))this.paint.brLevelPose(track,0,0,now,false);
-  const hit=this.session.killConfirm||this.session.hitConfirm;if(hit&&now<hit.until){const ratio=Math.min(1,(hit.until-now)/hit.duration),r=(hit.heavy?19:14)*(1+(1-ratio)*.35)/zoom,col=hit.elimination?'#fb7185':hit.heavy?'#fde047':'#fff';for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;foreground.line(this.cam.x+Math.cos(a)*r*.42,this.cam.y+Math.sin(a)*r*.42,this.cam.x+Math.cos(a)*r,this.cam.y+Math.sin(a)*r,col,Math.min(1,ratio*1.7),(hit.heavy?4:3)/zoom,'round');}if(hit.elimination)this.text('K.O.',this.cam.x,this.cam.y+32/zoom,18/zoom,'#ffe4e6','ko');}
+  if(this.session.killConfirm&&now>=this.session.killConfirm.until)this.session.killConfirm=null;
+  const hit=this.session.killConfirm||this.session.hitConfirm;if(hit&&now<hit.until){const ratio=Math.min(1,(hit.until-now)/hit.duration),r=(hit.heavy?19:14)*(1+(1-ratio)*.35)/zoom,col=hit.elimination?'#fb7185':hit.heavy?'#fde047':'#fff';for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2;foreground.line(this.cam.x+Math.cos(a)*r*.42,this.cam.y+Math.sin(a)*r*.42,this.cam.x+Math.cos(a)*r,this.cam.y+Math.sin(a)*r,col,Math.min(1,ratio*1.7),(hit.heavy?4:3)/zoom,'round');}if(hit.elimination&&this.rewards?.chip.hidden)this.text('K.O.',this.cam.x,this.cam.y+32/zoom,18/zoom,'#ffe4e6','ko');}
   if(!this.pixi)this.ctx.restore();this.staticFloor.outline(this,map,!!(view.capture&&map.boundary));
   screenEffects(this,view,pose,self,w,h,now);
   if(this.pixi){this.world.setChildIndex(this.fg,this.world.children.length-1);this.app.render();for(const [key,l]of this.labels)if(!l.visible&&(key.startsWith('fx-')||key.startsWith('drop-'))){l.destroy();this.labels.delete(key);}for(const [key,s]of this.sprites)if(!s.visible&&(key.startsWith('shot-')||key.startsWith('rw-'))){this.transientSprites.release(s);this.sprites.delete(key);}}

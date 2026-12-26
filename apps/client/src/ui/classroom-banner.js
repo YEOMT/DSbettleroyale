@@ -27,12 +27,13 @@ export function announcementText(event, players) {
 
 // Position a single line between occupied HUD rows. Layout reads occur only
 // when a message first appears or the visible HUD/viewport changes size.
-export function positionBanner(element) {
+export function positionBanner(element,extra='',protectCenter=false) {
     const viewport = window.visualViewport;
     const width = viewport?.width || innerWidth, height = viewport?.height || innerHeight;
     const x = viewport?.offsetLeft || 0, y = viewport?.offsetTop || 0;
-    const obstacles = Array.from(document.querySelectorAll(hudSelectors), node => node.getBoundingClientRect())
+    const obstacles = Array.from(document.querySelectorAll(hudSelectors+extra), node => node.getBoundingClientRect())
         .filter(rect => rect.width && rect.height);
+    if (protectCenter) obstacles.push({left:x+width/2-65,right:x+width/2+65,top:y+height/2-72,bottom:y+height/2+58});
     for (const preferred of [352,232,168]) {
         const span = Math.min(preferred,width-16);
         for (const left of [x+(width-span)/2,x+8,x+width-span-8]) {
@@ -53,7 +54,8 @@ export function positionBanner(element) {
 }
 
 export class ClassroomBanner {
-    constructor(element, sound, place=positionBanner, allowMotion=()=>false) {
+    constructor(element, sound, place=positionBanner, allowMotion=()=>false, owner=()=>null) {
+        this.owner = owner;
         this.element = element;
         this.sound = sound;
         this.place = place;
@@ -74,7 +76,8 @@ export class ClassroomBanner {
         for (const event of block.events) {
             if (event.seq <= this.cursor || frame-event.frame >= 120) continue;
             const text = announcementText(event,players);
-            if (text) this.pending.push({seq:event.seq,priority:event.priority,text,received:now,legendary:LEGENDARY_KINDS.includes(event.supply)&&event.supply});
+            const privateSound = event.playerId && event.playerId===this.owner() && ['first-blood','streak','awakening'].includes(event.kind);
+            if (text) this.pending.push({seq:event.seq,priority:event.priority,text,privateSound,received:now,legendary:LEGENDARY_KINDS.includes(event.supply)&&event.supply});
         }
         this.cursor = block.seq;
         this.pending.sort((a,b) => b.priority-a.priority || a.seq-b.seq);
@@ -103,6 +106,6 @@ export class ClassroomBanner {
         this.animation = !this.element.hidden && this.allowMotion()
             ? this.element.animate?.([{opacity:1,offset:0},{opacity:1,offset:.88},{opacity:0}],{duration:2000})
             : null;
-        if (this.current.priority>=3 && !this.element.hidden) this.sound();
+        if (this.current.priority>=3 && !this.current.privateSound && !this.element.hidden) this.sound();
     }
 }
