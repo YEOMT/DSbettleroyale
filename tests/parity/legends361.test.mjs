@@ -53,14 +53,35 @@ __brScope.combatDashCircleTime = function combatDashCircleTime(x,y,dx,dy,r) {
   'packages/protocol/src/participation.js':'a6b24f7cdae963b5a022326d62329208a4f68ce578ecd22b6f97ecb4778cc9cb',
   'packages/protocol/src/escape.js':'dbd934d42be5a53ff52729b443668ae97f7d342321f9c8e503f8ddf289c2944a'
  };
- for(const [path,digest] of Object.entries(changed)){
-  assert.equal(createHash('sha256').update(fs.readFileSync(path,'utf8').replaceAll('\r\n','\n')).digest('hex'),digest,path);
+ // Retain all 36.4.1 byte assertions, and pin both new pure modules. Reverse
+ // exactly the three reviewed insertions before comparing room and runner.
+ const release365={
+  'apps/server/src/rooms/ceremony.js':'2587c36b0bac685d402d9417cb46c404a8b71dabd9eec69541395a8563c5993e',
+  'packages/protocol/src/ceremony.js':'72a1d391c3746c7729dc43f326dd17891eee31decf4d0f901365b51db6d403ba'
+ };
+ function original(path){
+  let text=fs.readFileSync(path,'utf8').replaceAll('\r\n','\n');
+  const edits={
+   'apps/server/src/rooms/room.js':["import {finalizeCeremony} from './ceremony.js';\n","  Object.assign(this.result,finalizeCeremony(this.result,this,natural));\n"],
+   'apps/server/src/simulation/runner.js':[`  // A personal confirmation never enters the broadcast loop, including host.
+  if(event.type==='KO'){
+   const owner=room.members.get(event.data.ownerId);
+   if(owner?.peer&&owner.role==='student'&&combatRecipient(room,owner))owner.peer.send('EVENT',event,{reliable:true});
+   return;
+  }
+`]
+  };
+  for(const item of edits[path]||[]){assert.ok(text.includes(item),path);text=text.replace(item,'');}
+  return text;
  }
- const expected=Object.keys({...changed,...additions}).sort();
+ for(const [path,digest] of Object.entries({...changed,...release365})){
+  assert.equal(createHash('sha256').update(original(path)).digest('hex'),digest,path);
+ }
+ const expected=Object.keys({...changed,...additions,...release365}).sort();
  assert.deepEqual(git(['diff','--name-only',release,'--',...protectedPaths]).trim().split('\n').sort(),expected);
  assert.deepEqual(git(['diff','--name-only',release,base364,'--',...protectedPaths]).trim().split('\n'),Object.keys(additions));
  for(const [path,changes] of Object.entries(additions)){
-  let current=path in changed?git(['show',base364+':'+path]):fs.readFileSync(path,'utf8').replaceAll('\r\n','\n');
+  let current=path in changed?git(['show',base364+':'+path]):original(path);
   for(const edit of changes){
    const [added,original='']=Array.isArray(edit)?edit:[edit];
    assert.ok(current.includes(added),path);

@@ -30,10 +30,10 @@ export function victoryField(p){
   c.rect(s.x-800,s.y-500,1600,1000);c.fillStyle='#6e52c95c';c.fill('evenodd');
  }
  c.restore();
- const r=s.radius*.68;
+ const r=Math.min(150,s.radius*.68);
+ canvas.style.setProperty('--hero-offset',(r/540*100)+'%');
  c.textAlign='center';c.textBaseline='middle';
  c.beginPath();c.arc(480,287,r+5,0,Math.PI*2);c.strokeStyle='#ffd75f';c.lineWidth=4;c.stroke();
  c.font=2*r+'px sans-serif';c.fillText(p.emoji,480,287);
- c.font='52px sans-serif';c.fillText('👑',480,287-r-45);
  return canvas;
 }
