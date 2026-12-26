@@ -9,9 +9,9 @@ import {drawRewardContact,drawXPPulse} from '../../apps/client/src/render/reward
 import {GameAudio} from '../../apps/client/src/audio/audio.js';
 
 const players=Array.from({length:8},(_,i)=>({id:'p'+i,name:'가상 학생 '+i,abilityId:'emoji-114'}));
-function make(t,mode='solo'){
+function make(t,mode='solo',abilityId='emoji-114'){
  const events=[];
- const w=createWorld(undefined,{mode,teamCount:2,matchId:'m'},'feel365',players.map((p,i)=>({...p,team:mode==='solo'?0:i?2:1})),e=>{if(e.type==='KO')events.push(e);});
+ const w=createWorld(undefined,{mode,teamCount:2,matchId:'m'},'feel365',players.map((p,i)=>({...p,abilityId,team:mode==='solo'?0:i?2:1})),e=>{if(e.type==='KO')events.push(e);});
  for(const p of w.game.participants)p.spawnProtectionUntilFrame=0;
  t.after(()=>destroyWorld(w));
  return {w,g:w.game,events,actors:w.game.participants};
@@ -97,6 +97,23 @@ test('F03 same-run accumulated XP crosses levels, health alone, Lv.6 truncation'
  w.brAwardRunXP(b,999);assert.equal(xp(b),sum(6));w.brAwardRunXP(b,900);assert.equal(xp(b),sum(6));
 });
 
+test('F03 break owner is not collector, health is not XP and death bundles give their real amount',t=>{
+ const {w,g,actors:[a,b,c]}=make(t);
+ const xp=p=>totalXP(getPrivateSelfState(w,p.remoteId).run);
+ const crate=g.farmBoxes.find(row=>row.kind==='xp');
+ b.pos=new w.Vec2(crate.pos.x,crate.pos.y);g.rebuildSpatialGrid();
+ assert.ok(w.brFarm.damage(g,crate,a,999,'test-break'));
+ g.frame+=12;w.brFarm.update(g);
+ assert.equal(xp(a),0);assert.equal(xp(b),1);
+ b.hp-=30;const hp=b.hp;w.brFarm.spawn(g,b.pos,1,2);
+ g.frame+=12;w.brFarm.update(g);
+ assert.ok(b.hp>hp);assert.equal(xp(b),1);
+ c.pos=new w.Vec2(b.pos.x,b.pos.y);kill(c,a);
+ const drop=g.xpBundles.find(row=>row.source===1);
+ assert.ok(drop);g.frame+=12;w.brFarm.update(g);
+ assert.equal(xp(b),1+drop.amount);assert.equal(xp(a),0);
+});
+
 test('F03 farm contact needs break, same visible crate, fresh tick and viewport',()=>{
  const rows=[[1,8,4,100,'xp',24]],renderer={timeline:{samples:[{state:{serverTick:10,farm:{b:rows}}}]},session:{roomMeta:{graphicsPreset:'low'}},cam:{x:0,y:0}};
  const fx={id:'m:7',kind:'impact',tick:11,receivedAt:80,x:8,y:4,style:'farm-break',geometry:{broken:1,crateId:1}};
@@ -125,4 +142,22 @@ test('F04 reward starts only from newer private revisions, life reset and stale 
  sample(3,3);assert.equal(receipt.pending.text,'⚡ RAPID III · 완성!');
  receipt.pending=null;sample(3,3);sample(4,3);assert.equal(receipt.pending,null);
  sample(5,3,1);scope.connectionEpoch++;sample(6,3,1);assert.equal(receipt.pending,null);
+});
+
+test('F04 rejected selection, old offer replay and 왕귀 III never re-trigger an awakening',t=>{
+ const {w,g,actors:[a]}=make(t,'solo','emoji-149');
+ assert.equal(a.ability.t,'F');
+ for(const tier of [1,2,3]){
+  w.brAwardRunXP(a,manifest.xp[tier]);
+  const {offer,revision}=a.run;assert.ok(offer);
+  if(!offer.cards.some(c=>c.id==='wanggui'))offer.cards[0]=w.brRunCard(a,'wanggui',tier);
+  assert.equal(w.brChooseRun(a,'rejected','wanggui'),false);
+  assert.equal(a.run.revision,revision);
+  assert.equal(w.brChooseRun(a,offer.id,'wanggui'),true);
+  assert.equal(w.brChooseRun(a,offer.id,'wanggui'),false);
+  assert.equal(a.run.revision,revision+1);
+  assert.equal(a.run.paths.wanggui,tier);
+ }
+ const notices=g.classroomAnnouncements.events.filter(e=>e.kind==='awakening');
+ assert.equal(notices.length,1);assert.equal(notices[0].playerId,a.remoteId);
 });
