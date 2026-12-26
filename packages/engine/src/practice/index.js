@@ -15,8 +15,18 @@ function startLife(entry, p, frame) {
   entry.walk = frame + (entry.cross ? 42 : 0);
   entry.sign = 1;
   entry.warning = '';
+  entry.alternate = false;
   entry.hp = p.hp;
   entry.shield = 0;
+}
+
+function release(world) {
+  destroyWorld(world);
+  const g = world.game;
+  g.refreshAliveCache();
+  g.rebuildSpatialGrid();
+  g.spatialGrid.clear();
+  for (const key of ['bodyMovedParticipants', 'swings', 'studentFx', 'retiredShots', 'pendingDashContacts']) g[key].length = 0;
 }
 
 function submit(world, actor, command, seq) {
@@ -96,7 +106,7 @@ export function createPractice(abilityId, mode = 'recommended', seed = 1) {
     const tick = previous?.game.frame || 0;
     const lives = previous?.game.participants.map(p => p.lifeSeq + 1);
     const eventSequence = previous?.eventSequence || 0;
-    if (previous) destroyWorld(previous);
+    if (previous) release(previous);
     events.length = 0;
     const room = createRuleContext({
       mode: 'team', mapIndex: 0, matchId: 'practice', seed: String(seed),
@@ -128,8 +138,9 @@ export function createPractice(abilityId, mode = 'recommended', seed = 1) {
     },
     command({ kind, aim, rawAim, aimPower, assist, castId, skillPhase } = {}) {
       if (kind !== 'attack' && kind !== 'skill') return { accepted: false, reason: 'INVALID_ACTION' };
+      const help = ['tap', 'drag'].includes(assist?.mode) ? { mode: assist.mode, id: assist.id, life: assist.life } : undefined;
       return act({ type: 'ACTION', kind, aim: vector(aim, RIGHT), rawAim: vector(rawAim),
-        assist: assist === true, aimPower: power(aimPower), castId: typeof castId === 'string' ? castId : '', skillPhase });
+        assist: help, aimPower: power(aimPower), castId: typeof castId === 'string' ? castId : '', skillPhase });
     },
     step() {
       const g = world.game;
@@ -158,6 +169,6 @@ export function createPractice(abilityId, mode = 'recommended', seed = 1) {
       return { ...state, static: layout, events: events.splice(0), matchId: world.matchId, preset, hint,
         patrol: entries[1].pattern === 'patrol' && entries[1].cross ? { x: entries[1].x, y: -154, dx: 0, dy: 308 } : undefined };
     },
-    dispose() { destroyWorld(world); events.length = 0; }
+    dispose() { release(world); events.length = 0; }
   };
 }

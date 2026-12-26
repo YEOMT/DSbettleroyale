@@ -132,12 +132,15 @@ export function place(world, entries, preset) {
   switch (preset) {
     case 'RANGE': if (close) point(1, 385); break;
     case 'NEAR': case 'WOUND': point(1, near); break;
-    case 'PAIR': point(1, 400); point(2, 215, 165); break;
+    case 'PAIR': point(1, 285); point(2, 285, 185); break;
     case 'EXEC': point(1, 320); point(2, 605, 100); enemy.hp = Math.min(20, enemy.maxHp * .15); break;
     case 'LANE': {
       const start = close ? near : 180;
       const gap = [6, 27, 33].includes(number) ? 96 : 145;
-      point(1, start); point(2, start + gap); point(3, start + 2 * gap);
+      // A perfectly centred first body pushes the entire line ahead of a
+      // piercing dash. Keep targets in the same lane at opposite edges.
+      const stagger = [19, 133].includes(number) ? 56 : 0;
+      point(1, start); point(2, start + gap, stagger); point(3, start + 2 * gap, -stagger);
       break;
     }
     case 'FAN': {
@@ -148,7 +151,9 @@ export function place(world, entries, preset) {
       break;
     }
     case 'CLUSTER':
-      if ([10, 14, 75, 94].includes(number)) {
+      if (number === 94) {
+        point(1, 121); point(2, 261, 77); point(3, 260, -75);
+      } else if ([10, 14, 75].includes(number)) {
         point(1, 385); point(2, 468, 90); point(3, 545, -94);
       } else {
         point(1, near + 8); point(2, number === 20 ? 245 : -42, -140); point(3, number === 20 ? 230 : -115, 97);
@@ -158,12 +163,13 @@ export function place(world, entries, preset) {
       if (number === 29) { wall(182, 0, 32, 305); point(1, 438); }
       else if (number === 25) { point(1, near); wall(near + 155, 0, 32, 350); }
       else if (number === 142 || number === 43) { point(1, 298); wall(350, -245, 32, 260); }
-      else { point(1, number === 54 ? near : 288, 110); wall(number === 147 ? 390 : 144, 0, 30, 130); }
+      else { point(1, number === 54 ? near : 288, number === 150 ? 222 : 110); wall(number === 147 ? 390 : 144, 0, 30, 130); }
       break;
     case 'BANK': point(1, 495); wall(247, -192, 414, 32); break;
     case 'CROSS': point(1, 318, -154); break;
     case 'MOVE': if (close) point(1, near + 3); break;
-    case 'SHOT': point(1, number === 148 ? near : 365); break;
+    // Leave enough of the *original* shot range to reach the sender again.
+    case 'SHOT': point(1, number === 148 ? near : 270); break;
     case 'MEDIC': case 'CLEANSE': case 'GUARD': case 'CHEER': case 'HASTE':
       point(1, 385); point(2, 140, -115);
       if (entries[3]) point(3, 156, 109);
