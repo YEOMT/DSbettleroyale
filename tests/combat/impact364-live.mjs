@@ -31,6 +31,10 @@ try{
   await page.evaluate(id=>{
    const r=m.renderer,painter=r.paint.brCombatPainter,paint=r.image,draw=r.draw,wrapped=new WeakSet();
    window.receipt={gold:0,hurt:0,hit:0,max:0};
+   m.net.addEventListener('event',({detail:e})=>{
+    if(e.type==='FX'&&e.data.style==='gauntlet-punch'&&e.data.targetId===id&&e.data.geometry?.confirmed)
+     receipt.contactAt=performance.now();
+   });
    r.paint.brCombatPainter=(...args)=>{
     const ink=painter(...args),line=ink.line;
     if(wrapped.has(ink))return ink;
@@ -49,7 +53,18 @@ try{
     draw.call(this,v,t);
     if(v.effects.some(e=>e.style==='gauntlet-punch'&&e.targetId===id&&e.geometry?.confirmed&&e.amount===140)){
      receipt.hit++;
-     if(!window.capture&&receipt.gold&&receipt.hurt)window.capture=r.canvas.toDataURL('image/png');
+     if(!window.capture&&receipt.gold&&receipt.hurt){
+      // Take this exact frame now. PNG encoding for one observer must not
+      // block the other two observers on a shared software GPU.
+      receipt.captureAt=performance.now();
+      window.capture=new Promise(resolve=>r.canvas.toBlob(blob=>{
+       receipt.encodedAt=performance.now();
+       if(!blob)return resolve(null);
+       const reader=new FileReader();
+       reader.onloadend=()=>resolve(reader.result);
+       reader.readAsDataURL(blob);
+      },'image/png'));
+     }
     }
     receipt.hp=v.actors.find(a=>a.id===id)?.hp;
     receipt.tick=v.renderTick;receipt.seq=m.timeline.lastSeq;
@@ -70,7 +85,7 @@ try{
  // especially while the first PNG readback is blocking the compositor.
  // Enforce the original contact checkpoint *before* awaiting the matching
  // displayed snapshot; never replay the contact or renew its lifetime.
- const contacts=await all(p=>p.evaluate(()=>receipt));
+ const contacts=await all(p=>p.evaluate(()=>({...receipt,observedAt:performance.now(),latestSeq:m.timeline.lastSeq})));
  for(const r of contacts)assert.ok(r.hit>0&&r.hurt>0&&r.max>0&&r.gold>0&&r.gold<=r.hit,JSON.stringify(r));
  await all(p=>p.waitForFunction(({tick,seq})=>receipt.tick>=tick&&receipt.seq>=seq,
   {tick:g.frame,seq:room.snapshotSeq},{timeout:7000}));
