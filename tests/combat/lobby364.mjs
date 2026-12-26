@@ -52,7 +52,7 @@ try{
  await home.addInitScript(observeAssets);await home.goto(h.url);
  await home.locator('#ws-host-secret').waitFor();
  assert.equal(await home.locator('#ws-host-secret').getAttribute('type'),'password');
- assert.match(await home.locator('.arena-footer').textContent(),/36\.4/);
+ assert.match(await home.locator('.arena-footer').textContent(),/v36\.5\s/);
  await host.waitForFunction(()=>document.querySelectorAll('#br-host-roster .br-player-row').length===2);
  await host.waitForFunction(()=>document.querySelector('#br-qr canvas,#br-qr img,#br-qr svg'));
  await student.waitForFunction(()=>document.querySelector('#br-local-status').textContent.includes('Canvas'));

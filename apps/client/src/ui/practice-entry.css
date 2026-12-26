@@ -1,0 +1,14 @@
+.br-practice-actions,.br-catalog-search{display:flex;gap:8px;justify-content:center;align-items:center}
+.br-practice-actions{margin:16px auto;flex-wrap:wrap}
+.br-catalog-search input{flex:1;min-width:0}
+.br-catalog-search button,.br-practice-actions button,#br-encyclopedia[data-practice] button,#practice-panel button{min-height:44px;min-width:44px;touch-action:manipulation}
+.br-character-card button[data-practice-id]{width:100%;margin-top:10px}
+#practice-panel{position:fixed;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;flex-direction:column;background:#071426;color:white;z-index:350;outline:none;font:700 15px/1.45 system-ui,sans-serif;text-align:center}
+@media(max-height:650px),(max-width:600px){
+ .br-encyclopedia .br-encyclopedia-panel{max-height:96dvh;overflow-y:auto;overscroll-behavior:contain}
+ .br-encyclopedia .br-encyclopedia-body{flex:none;overflow:visible}
+ .br-encyclopedia .br-encyclopedia-head{position:sticky;top:0;background:#0b1426;z-index:1;padding:8px;align-items:center}
+ .br-encyclopedia .br-encyclopedia-filters{padding:6px}
+ .br-encyclopedia .br-filter-row{flex-wrap:nowrap;overflow:auto}
+ .br-encyclopedia .br-filter-btn{flex:none}
+}

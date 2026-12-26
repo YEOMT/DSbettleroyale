@@ -11,6 +11,8 @@ function brRenderResults(result) {
             if(!result)return;
             if(brNetDebug)brNetDebug.finish(result);
             brTKResetUI();
+            // v36.5 panels and records have a single owner in ResultFlow.
+            if(result.endKind)return;
             if(result.mode==='team-capture'){brCaptureRenderResults(result);return;}
             if(result.mode==='team-respawn'){brTKRenderResults(result);return;}
             brEl('br-tk-result-teams').classList.add('br-hidden');brEl('br-tk-fun-awards').classList.add('br-hidden');
@@ -60,7 +62,7 @@ function brTKRenderResults(result) {
             teamBox.innerHTML=teams.map(function(t){const tm=brTKTeamMeta(t.team),medal=t.rank===1?'🥇':t.rank===2?'🥈':t.rank===3?'🥉':t.rank+'.';return '<div class="br-tk-team-result" style="--tk-color:'+tm.color+'"><b>'+medal+' '+tm.name+'</b><strong>'+Number(t.score||0)+'</strong> KILLS'+(teams.length===2?'<span class="br-small" style="float:right">'+(Number(result.teamWinner)===t.team?'WIN':result.teamWinner?'LOSE':'TIE')+'</span>':'')+'</div>';}).join('');
             const renderAwards=function(el,awards){el.innerHTML=(Array.isArray(awards)?awards:Object.values(awards||{})).map(function(a){const p=rows.find(function(r){return r.id===a.id;});return '<div class="br-award"><div class="br-award-icon">'+brEscape(a.icon)+'</div><div class="br-small">'+brEscape(a.label)+'</div><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+brEscape(p?p.name:'해당 없음')+'</b><span class="br-small">'+brEscape(a.detail)+'</span></div>';}).join('');};
             brEl('br-awards').classList.add('br-tk-awards');renderAwards(brEl('br-awards'),result.awards);
-            brEl('br-tk-fun-awards').classList.remove('br-hidden');renderAwards(brEl('br-tk-fun-awards'),result.funAwards);
+            brEl('br-tk-fun-awards').classList.add('br-hidden');brEl('br-tk-fun-awards').replaceChildren();
             brSetText(brEl('br-ranking-title'),'개인 전체 기록');const list=brEl('br-ranking');list.classList.add('br-tk-records');
             list.innerHTML='<table><thead><tr><th>순위</th><th>이름</th><th>Team</th><th>Character</th><th>K</th><th>D</th><th>Damage</th><th>Best Streak</th><th>Quiz 정답</th><th>Reroll</th></tr></thead><tbody>'+rows.slice().sort(function(a,b){return a.rank-b.rank;}).map(function(r){const a=brResultAbility(r,result.rosterVersion),tm=brTKTeamMeta(r.team);return '<tr><td>'+r.rank+'</td><td><b>'+brEscape(r.name)+'</b></td><td style="color:'+tm.color+'">'+tm.name+'</td><td>'+brEscape(a.e)+' '+brEscape(a.n)+' <span class="br-small">'+brEscape(r.tier)+'급</span></td><td><b>'+r.kills+'</b></td><td>'+r.deaths+'</td><td>'+Number(r.damage||0).toLocaleString()+'</td><td>'+r.bestStreak+'</td><td>'+r.quizCorrect+'</td><td>'+r.rerollCount+'</td></tr>';}).join('')+'</tbody></table>';
             brEl('br-host-result-actions').classList.toggle('br-hidden',BRMP.role!=='host');brEl('br-results-home').classList.toggle('br-hidden',BRMP.role==='host');
@@ -272,17 +274,25 @@ function brRenderEncyclopediaFilters() {
 function brEncyclopediaFilterButton(label,value,kind) {
             var button=document.createElement('button');button.type='button';button.className='br-filter-btn';button.textContent=label;button.dataset.value=value;
             var active=kind==='rank'?BRMP.encyclopediaRank===value:BRMP.encyclopediaRole===value;button.classList.toggle('active',active);
-            button.addEventListener('click',function(){if(kind==='rank')BRMP.encyclopediaRank=value;else BRMP.encyclopediaRole=value;brRenderEncyclopedia();});return button;
+            button.addEventListener('click',function(){if(kind==='rank')BRMP.encyclopediaRank=value;else BRMP.encyclopediaRole=value;brRenderEncyclopedia();brEl(kind==='rank'?'br-rank-filters':'br-role-filters').querySelector('.active')?.focus({preventScroll:true});});return button;
         }
 function brRenderEncyclopedia() {
+            if(arguments[0]===true)BRMP.encyclopediaRank=BRMP.encyclopediaRole='ALL';
             brRenderEncyclopediaFilters();
-            var list=EMOJI_DB.filter(function(ability){return (BRMP.encyclopediaRank==='ALL'||ability.t===BRMP.encyclopediaRank)&&(BRMP.encyclopediaRole==='ALL'||brAbilityCategory(ability)===BRMP.encyclopediaRole);});
-            brEl('br-encyclopedia-count').textContent='현재 조건 '+list.length+'명 · 전체 '+EMOJI_DB.length+'명';
+            const query=brEl('br-catalog-name').value.trim().toLocaleLowerCase();
+            const practice=brEl('br-encyclopedia').hasAttribute('data-practice');
+            var list=EMOJI_DB.filter(function(ability){return ability.n.toLocaleLowerCase().includes(query)&&(BRMP.encyclopediaRank==='ALL'||ability.t===BRMP.encyclopediaRank)&&(BRMP.encyclopediaRole==='ALL'||brAbilityCategory(ability)===BRMP.encyclopediaRole);});
+            brEl('br-encyclopedia-count').textContent=(list.length?'':'검색 결과가 없습니다. 필터를 초기화해 보세요. · ')+'현재 조건 '+list.length+'명 · 전체 '+EMOJI_DB.length+'명';
             var grid=brEl('br-encyclopedia-grid');grid.innerHTML='';var fragment=document.createDocumentFragment();
             list.forEach(function(ability){
                 var card=document.createElement('article');card.className='br-character-card';card.dataset.characterId=ability.id;
                 card.innerHTML='<div class="br-character-top"><div class="br-character-emoji">'+brEscape(ability.e)+'</div><div><h3 class="br-character-name">'+brEscape(ability.n)+'</h3><div class="br-character-meta">'+brEscape(ability.t)+' Rank · '+brEscape(brAbilityCategory(ability))+(ability.teamOnly?'<span class="br-team-only">팀전 전용</span>':'')+'</div></div></div>'+
                     '<p class="br-character-style">'+brEscape(brReworkDefinition(ability)?.concept||brReworkDefinition(ability)?.description||ability.concept||ability.desc||'')+'</p><div class="br-character-kit"><span><b>일반 공격</b> · '+brEscape(brEffectiveBasicText(ability))+'</span><span><b>Skill</b> · '+brEscape(brEffectiveSkillText(ability)+(brPassiveText(ability)?' · '+brPassiveText(ability):''))+'</span></div>';
+                if(practice){
+                    const play=document.createElement('button');
+                    play.type='button';play.className='br-btn br-btn-primary';play.textContent='연습하기';
+                    play.dataset.practiceId=ability.id;play.setAttribute('aria-label',ability.n+' 연습하기');card.append(play);
+                }
                 fragment.appendChild(card);
             });
             grid.appendChild(fragment);BRMP.encyclopediaBuilt=true;

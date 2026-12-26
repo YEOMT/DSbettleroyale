@@ -116,6 +116,7 @@
                     <button id="br-close-encyclopedia" class="br-btn br-btn-ghost" type="button" aria-label="이모지 도감 닫기">닫기</button>
                 </div>
                 <div class="br-encyclopedia-filters">
+                    <div class="br-catalog-search"><input class="br-input" id="br-catalog-name" type="search" placeholder="이모지 이름 검색" aria-label="이모지 이름 검색" maxlength="45"><button type="button" class="br-btn br-btn-ghost" id="br-catalog-clear">필터 초기화</button></div>
                     <div id="br-rank-filters" class="br-filter-row"></div>
                     <div id="br-role-filters" class="br-filter-row"></div>
                 </div>
@@ -164,13 +165,25 @@
         <!-- 결과 -->
         <section id="br-results" class="br-screen br-hidden">
             <div class="br-shell">
-                <div class="br-topline"><div><span class="br-pill">MATCH COMPLETE</span><h1 class="br-title" style="margin-top:9px">🏆 경기 결과</h1></div><button id="br-results-home" class="br-btn br-btn-ghost">처음 화면</button></div>
-                <div id="br-result-winner" class="br-card" style="text-align:center"></div>
-                <div id="br-tk-result-teams" class="br-tk-team-results br-hidden"></div>
-                <div id="br-awards" class="br-awards"></div>
+                <header class="br-results-bar">
+                    <nav id="br-result-tabs" aria-label="결과 화면">
+                        <button id="br-see-ceremony" aria-controls="br-ceremony">시상식</button>
+                        <button id="br-see-records" aria-controls="br-records">전체 기록</button>
+                    </nav>
+                    <div id="br-host-result-actions" class="br-actions br-hidden"><button id="br-rematch-room" class="br-btn br-btn-primary">같은 방에서 다시 하기</button><button id="br-finish-room" class="br-btn br-btn-danger">방 종료</button></div>
+                    <button id="br-results-home" class="br-btn br-btn-ghost">처음 화면</button>
+                </header>
+                <section id="br-personal-result"></section>
+                <section id="br-ceremony" aria-label="오늘의 시상식">
+                    <div id="br-result-winner"></div>
+                    <div id="br-awards"></div>
+                    <details id="br-all-awards"><summary>모든 수상 기록</summary><div id="br-award-list"></div></details>
+                </section>
                 <div id="br-tk-fun-awards" class="br-tk-fun br-hidden"></div>
-                <div class="br-card"><h2 id="br-ranking-title" style="margin-bottom:13px">전체 순위</h2><div id="br-ranking" class="br-ranking"></div></div>
-                <div id="br-host-result-actions" class="br-actions br-hidden" style="justify-content:center;margin-top:15px"><button id="br-rematch-room" class="br-btn br-btn-primary">같은 방에서 다시 하기</button><button id="br-finish-room" class="br-btn br-btn-danger">방 종료</button></div>
+                <section id="br-records" class="br-card">
+                    <div id="br-tk-result-teams" class="br-tk-team-results br-hidden"></div>
+                    <h2 id="br-ranking-title" style="margin-bottom:13px">전체 순위</h2><div id="br-ranking" class="br-ranking"></div>
+                </section>
             </div>
         </section>
     </div>
