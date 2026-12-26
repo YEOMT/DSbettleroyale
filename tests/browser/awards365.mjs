@@ -122,8 +122,15 @@ try{
  await all(p=>p.locator('#br-records').waitFor());
  assert.deepEqual(await all(p=>p.locator('#br-ceremony').isVisible()),[false,false]);
  assert.equal(await host.locator('#br-tk-fun-awards').textContent(),'');
- await host.locator('#br-finish-room').click();
+ // CLOSE_ROOM calls location.reload(). Static home markup can be visible
+ // before the new module entry has run. Wait for that actual navigation
+ // before checking the new session or closing either browser's socket.
+ await Promise.all([host.waitForEvent('load'),host.locator('#br-finish-room').click()]);
  await host.locator('#br-create-btn').waitFor();
+ assert.deepEqual(await host.evaluate(async()=>{
+  window.auditApp=await import('/src/main.js');
+  return [!!auditApp.net.token,!!auditApp.ui.room,document.querySelectorAll('.podium-card').length];
+ }),[false,false,0]);
  assert.equal(h.app.manager.rooms.has(room.code),false);
  assert.deepEqual(h.errors,[]);
  console.log('PASS R01-R04, R07: real solo/team/END, role controls, tabs, replay, reload, 20-way tie, host close');
