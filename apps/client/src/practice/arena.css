@@ -1,0 +1,24 @@
+#practice-panel:has(canvas){touch-action:none;overscroll-behavior:none;user-select:none;overflow:hidden;--safe:calc(12px + env(safe-area-inset-top));--edge:max(12px,env(safe-area-inset-left),env(safe-area-inset-right));--foot:calc(14px + env(safe-area-inset-bottom));--pad:clamp(68px,min(20vw,21vh),103px);--cyan:#71f5f6}
+#practice-panel canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#practice-panel header,#practice-panel aside{display:flex;align-items:center;gap:6px;position:absolute;top:var(--safe);left:var(--edge);right:var(--edge)}
+#practice-panel header b{color:var(--cyan);font-size:clamp(12px,3.7vw,18px);text-align:left;text-wrap:balance;margin-right:auto}
+#practice-panel aside{top:calc(var(--safe) + 51px);right:auto}
+#practice-panel button,#practice-panel select,#practice-panel p{margin:0;font:inherit;font-size:clamp(12px,2.6vw,14px);padding:6px 12px;border-radius:14px;background:#101e36ee;color:#f8fafc;border:1px solid #456189;min-height:44px;cursor:pointer}
+#practice-panel .swap,#practice-panel .tip{color:var(--cyan);border-color:#308993}
+#practice-panel p{position:absolute;top:calc(var(--safe) + 104px);max-width:90%;pointer-events:none;cursor:auto;min-height:0;color:#fce09a;line-height:1.4;text-wrap:balance}
+#practice-panel .dojo-stick,#practice-panel .dojo-attack,#practice-panel .dojo-skill,.dojo-cancel{touch-action:none;display:grid;place-content:center;position:absolute;bottom:var(--foot);right:var(--edge);border-radius:50%;width:var(--pad);height:var(--pad);padding:2px;box-sizing:border-box;box-shadow:inset 0 0 0 4px #07142670,0 5px 14px #02061066}
+#practice-panel .dojo-stick{left:var(--edge);width:calc(var(--pad)*1.38);height:calc(var(--pad)*1.38);background:#142640bd;border:2px solid #7394ba}
+#practice-panel .dojo-stick i{width:calc(var(--pad)*.52);aspect-ratio:1;border-radius:100%;background:#a8d5fb;box-shadow:inset 0 4px #fff8}
+#practice-panel .dojo-skill{bottom:calc(var(--foot) + var(--pad)*.6);background:#372971eb;border:2px solid #b69dfc}
+#practice-panel .dojo-attack{right:calc(var(--edge) + var(--pad) + 3px);background:#194b63eb;border:2px solid var(--cyan)}
+#practice-panel button[aria-pressed=true]{box-shadow:0 0 0 4px white}
+#practice-panel button.cancel{border-color:#ff677e}
+#practice-panel strong{max-width:calc(var(--pad)*.84);font-size:clamp(11px,1.8vh,14px);line-height:1.16;word-break:keep-all;overflow-wrap:anywhere}
+#practice-panel small{margin-top:3px;font-size:11px;color:#e9f4ff}
+#practice-panel footer{position:absolute;bottom:var(--foot);pointer-events:none;font-size:12px;color:#a9bedc}
+.dojo-cancel{display:none;pointer-events:none;bottom:calc(var(--foot) + var(--pad)*1.8);width:60px;height:60px;color:#ffe4e6;background:#8b1a3dee}
+#practice-panel.dragging .dojo-cancel{display:grid}
+@media(max-width:820px),(pointer:coarse){#practice-panel footer{display:none}}
+@media(min-width:770px){#practice-panel aside{left:auto;right:calc(var(--edge) + 200px);top:var(--safe)}#practice-panel p{top:calc(var(--safe) + 52px)}}
+@media(max-height:490px){#practice-panel header,#practice-panel aside{gap:4px}#practice-panel p{font-size:11px;max-width:55%}#practice-panel aside{top:calc(var(--safe) + 46px);left:var(--edge);right:auto}#practice-panel p{top:var(--safe);max-width:38%}}
+@media(max-width:420px){#practice-panel header button{padding:4px 6px}}

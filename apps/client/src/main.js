@@ -1,6 +1,8 @@
 import {releaseInfo} from './release-info.js';
 import './ui/overrides.css';
 import './ui/evolution.css';
+import './ui/practice-entry.css';
+import './ui/ceremony.css';
 import {Connection} from './net/connection.js';
 import {Timeline} from './presentation/timeline.js';
 import {Controls} from './input/controls.js';

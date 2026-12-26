@@ -146,7 +146,7 @@ __brScope.brBuildResults = function brBuildResults() {
                 {icon:'🏆',label:teamWinner?'CHAMPION ACE':'WINNER',id:champion&&champion.id,detail:teamWinner?(__brScope.BR_TEAM_LABELS[teamWinner]||('팀 '+teamWinner)):'최종 1위'},
                 {icon:'⚔️',label:'MOST KILLS',id:mostKills&&mostKills.id,detail:(mostKills?mostKills.kills:0)+' Kills'},
                 {icon:'💥',label:'MOST DAMAGE',id:mostDamage&&mostDamage.id,detail:(mostDamage?mostDamage.damage:0)+' Damage'},
-                {icon:'🛡️',label:'IRON WALL',id:ironWall&&ironWall.id,detail:(ironWall?ironWall.taken:0)+' 막아냄'}
+                {icon:'🛡️',label:'IRON WALL',id:ironWall&&ironWall.id,detail:'받은 피해 '+(ironWall?ironWall.taken:0)}
             ];
             return {matchKey:__brScope.brRingKey(),rosterVersion:__brScope.BR_ROSTER_VERSION,mode:mode,teamWinner:teamWinner,winnerId:champion&&champion.id,players:rows,awards:awards,
                 duration:Math.round(__brScope.game.frame/60),createdAt:__brScope.brNow()};

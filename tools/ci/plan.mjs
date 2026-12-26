@@ -18,6 +18,7 @@ export function classify(files, diff='') {
   // A known file must never hide a second, unknown executable in a mixed PR.
   let owned=false;
   for(const [area,pattern] of Object.entries({
+   practice:/practice/,ceremony:/ceremony|awards365/,rewards:/feel365|battle-rewards|classroom-announcements/,
    audio:/audio/,ui:/\/ui\/|quiz|lobby|apps\/client\/.*\.html/,
    render:/render|camera|presentation|impact36|attack-pose|visibility|\/fx[/.]/,
    network:/net\/|input[./-]|server\/|protocol\/|timeline|connection|controls|prediction/,
@@ -37,7 +38,7 @@ export function classify(files, diff='') {
   areas:[...areas],characters,rosterSize:manifest.roster.length,
   focused:focusedSelection([...areas]),releaseRecommended:has('network','room','shared','render','classroom','dependencies'),
   roster10:!docs&&(files.some(f=>/roster10/.test(f))||characters.some(id=>/^emoji-1(4[1-9]|50)$/.test(id))),
-  combat:!docs&&(files.some(f=>f.startsWith('tests/combat/'))||has('network','room','rules','render','ui','shared','dependencies')),
+  combat:!docs&&(files.some(f=>f.startsWith('tests/combat/'))||has('practice','ceremony','rewards','network','room','rules','render','ui','shared','dependencies')),
   common:!docs,browser:!docs,layout:has('presentation','render','shared','ui','dependencies'),
   audio:areas.has('audio'),representative:!docs,load:has('network','rules','shared','room','dependencies'),
   deep:[],notRun:['all77','full-camera','full-layout','real-time-quiz','600s-load','physical-classroom'],

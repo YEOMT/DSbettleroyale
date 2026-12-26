@@ -3,6 +3,7 @@ import {createRuleContext,exportResult,finishGauntlets,destroyWorld,applyCommand
 import {abilityAllowed,validDrawRule} from '../../../../packages/content/src/battle-rules.js';
 import {manifest} from '../../../../packages/content/src/manifest.js';
 import {finalScene} from './final-scene.js';
+import {finalizeCeremony} from './ceremony.js';
 import {initializeQuiz,publicQuiz,answer} from './quiz.js';
 import {cancelCombatInputs} from './pause.js';
 import {classroomName} from '../../../../packages/protocol/src/player-name.js';
@@ -116,6 +117,7 @@ export class Room{
   const alive=this.world.game.participants.filter(p=>p.alive&&p.id!==999),winner=alive[0],startedAt=this.manager.now();
   this.resultPresentation=natural&&this.config.mode==='solo'&&this.world.game.isGameOver&&alive.length===1&&this.result.winnerId===winner.remoteId?
    Object.freeze({scene:finalScene(this.world.game,winner),id:this.result.resultId,matchId:this.matchId,kind:'last-survivor',winnerId:winner.remoteId,winnerName:winner.name,abilityId:winner.ability.id,emoji:winner.ability.e,finalizedTick:this.world.game.frame,startedAt,showResultsAt:startedAt+3000,durationMs:3000}):null;
+  Object.assign(this.result,finalizeCeremony(this.result,this,natural));
   for(const m of this.members.values())if(m.peer)m.peer.pendingSnapshot=null;
   this.manager.onResult?.(this.matchId,this.result);
  }

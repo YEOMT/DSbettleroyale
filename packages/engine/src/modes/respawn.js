@@ -62,6 +62,7 @@ __brScope.brTeamKillResetBody = function brTeamKillResetBody(p,index,dying){
             // continue crediting the same match statistics after each short run.
             ['id','name','team','remoteId','sessionId','matchKey','rosterVersion','kills','deaths','damageDealt','damageTaken','abilityUses','survivalFrames','killTimes','rapidKillCount','lastKillFrame','placement','tkStats','tkTokens','tkQuiz','lifeSeq','warpSeq','lastInputSeq','lastRemoteAttack','lastRemoteSkill','resolvedAttackSeq','resolvedSkillSeq','firedAttackSeq','firedSkillSeq','_farmDropDeathSeq','deathFrame','deathVisualUntilFrame','deathVisualUntilAt','eliminationSeq','lastDeathCause'].forEach(function(k){if(Object.prototype.hasOwnProperty.call(p,k))keep[k]=p[k];});
             keep.deathSummary=p.deathSummary||null;
+            keep.bestBurst=p.bestBurst||0; // reset the chain, preserve the match record
             var fresh=new __brScope.Participant(p.id,p.name,__brScope.EMOJI_DB[index],new __brScope.Vec2(p.pos.x,p.pos.y),p.team);
             Object.keys(p).forEach(function(k){delete p[k];});Object.assign(p,fresh,keep);
             p.abilityIndex=index;p.abilityId=__brScope.EMOJI_DB[index].id;p.rosterVersion=__brScope.BR_ROSTER_VERSION;p.applyPlayerInput=__brScope.brApplyPlayerInput;

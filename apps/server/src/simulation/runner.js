@@ -13,6 +13,12 @@ export function attachSimulation(manager,metrics){
  function sendEvent(room,event){
   if(event.type==='TRACE')return;
   const world=room.world;if(!world)return;
+  // A personal confirmation never enters the broadcast loop, including host.
+  if(event.type==='KO'){
+   const owner=room.members.get(event.data.ownerId);
+   if(owner?.peer&&owner.role==='student'&&combatRecipient(room,owner))owner.peer.send('EVENT',event,{reliable:true});
+   return;
+  }
   const payloadJson=JSON.stringify(event);
   for(const m of room.members.values()){
    if(!m.peer)continue;

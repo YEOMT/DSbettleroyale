@@ -1,0 +1,106 @@
+/* One immutable field, a ripple and a crown. Animation delay is the elapsed
+   part of the server's 3 s window, never a new presentation timeline. */
+#br-victory{width:100%;padding:10px;margin:auto;gap:10px;line-height:1.18}
+.victory-frame{position:relative;width:min(100%,104svh);isolation:isolate}
+#br-victory .br-final-field{display:block;width:100%}
+.victory-frame::after{content:"";position:absolute;inset:2px;border-radius:18px;background:radial-gradient(circle at 50% 53%,transparent 20%,#040a24aa)}
+.victory-crown,.victory-ripple{position:absolute;left:50%;z-index:1;pointer-events:none}
+.victory-crown{top:calc(53.15% - var(--hero-offset));transform:translate(-50%,-110%);font-size:clamp(22px,min(7vw,7vh),66px)}
+.victory-ripple{top:53.15%;opacity:0;width:38%;aspect-ratio:1;border:2px solid #ffdf72;border-radius:50%}
+.victory-info{width:100%;overflow-wrap:anywhere}
+#br-victory .victory-info h1{font-size:clamp(19px,4vh,42px);margin:0 0 5px}
+#br-victory .victory-info h2{font-size:clamp(19px,3.5vh,38px);margin:0}
+#br-victory .victory-info p{font-size:clamp(14px,2.4vh,24px);color:#c8dbff;margin:4px 0}
+#br-victory .victory-info .victory-stats{font-weight:900;color:#ffdd77}
+@keyframes crown-land{0%,10%{opacity:0;transform:translate(-50%,-175%)}25%{opacity:1;transform:translate(-50%,-100%)}33%,100%{opacity:1;transform:translate(-50%,-110%)}}
+@keyframes halo{from{opacity:1;transform:translate(-50%,-50%) scale(.3)}10%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes dim-sides{0%,10%{opacity:0}30%,100%{opacity:1}}
+@keyframes victor{0%,33%{opacity:0;transform:translateY(8px)}40%,100%{opacity:1;transform:none}}
+@keyframes winner-score{0%,66%{opacity:0}73%,100%{opacity:1}}
+
+/* The host controls are outside both switchable panels and precede the table. */
+#br-results{background:radial-gradient(ellipse at 50% 0%,#28346266,transparent 75%),#090f20}
+#br-results .br-shell{padding:14px 0 30px;width:min(1200px,calc(100% - 32px))}
+.br-results-bar,#br-result-tabs,#br-host-result-actions{display:flex;align-items:center;gap:8px}
+.br-results-bar{justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+#br-results button,#br-all-awards summary,.podium-more{min-height:44px;cursor:pointer}
+#br-results button{padding:10px 16px;font-size:15px;border-radius:12px;font-weight:850}
+#br-result-tabs{padding:4px;border-radius:16px;background:#151e36;border:1px solid #ffffff21}
+#br-result-tabs button{border:0;background:transparent;color:#c1cde5}
+#br-result-tabs [aria-pressed=true]{color:#121c30;background:#ffe49a}
+#br-results :focus-visible{outline:3px solid #56edc1;outline-offset:2px}
+#br-results #br-personal-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;max-width:none;padding:12px;margin:0 0 14px;background:#101f35;border:1px solid #273c54;border-radius:15px;overflow-wrap:anywhere}
+#br-results #br-personal-result:empty{display:none}
+#br-personal-result span{font-size:14px;color:#c4d5ed}
+.podium-own{color:#6cfbdd}
+#br-result-winner{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:linear-gradient(128deg,#302348,#16234a 55%,#103d4f);border:1px solid #ffdb8880;display:flex;align-items:center;justify-content:center;text-align:center;gap:clamp(26px,5vw,75px);min-height:clamp(174px,27vh,285px);padding:24px}
+#br-result-winner::before{content:'';position:absolute;z-index:-1;inset:0;background:repeating-conic-gradient(from 10deg at 34% 100%,#ffdd6b0d 0deg 7deg,transparent 7deg 19deg);mask-image:linear-gradient(90deg,transparent,#000 28%,transparent 95%)}
+.podium-hero{position:relative;font-size:clamp(74px,10vw,132px);line-height:1.1;filter:drop-shadow(0 6px 0 #0a0e2566)}
+.podium-hero span{position:absolute;left:0;top:-.45em;transform:rotate(-20deg);font-size:.46em}
+.podium-lead{min-width:0;overflow-wrap:anywhere}
+.podium-kicker{font-size:clamp(13px,1.6vw,18px);color:#ffe699;letter-spacing:.1em;font-weight:900}
+.podium-lead h1{margin:7px 0;letter-spacing:-.04em;font-weight:950;line-height:1.15;font-size:clamp(30px,4.8vw,64px)}
+.podium-lead p{color:#d8e7ff;margin:6px 0;font-size:clamp(15px,1.75vw,22px);font-weight:750}
+#br-awards{display:flex;justify-content:center;align-items:stretch;gap:14px;margin:16px 0}
+#br-awards:empty{display:none}
+.podium-card{--h:197;position:relative;flex:1;min-width:0;max-width:380px;display:flex;flex-flow:column;align-items:center;text-align:center;border-radius:21px;padding:20px 10px 16px;overflow-wrap:anywhere;background:linear-gradient(180deg,hsl(var(--h) 45% 23%),#11192e);border:1px solid hsl(var(--h) 40% 35%);box-shadow:inset 0 3px 0 hsl(var(--h) 87% 74%)}
+.podium-card:nth-child(2){--h:339}
+.podium-card:nth-child(3){--h:262}
+.podium-card:nth-child(4){--h:161}
+.podium-card h2{font-size:clamp(17px,2vw,26px);letter-spacing:-.04em;font-weight:900;margin:10px 0;color:hsl(var(--h) 96% 82%)}
+.podium-card strong{font-size:clamp(18px,2vw,25px);line-height:1.28;max-width:100%}
+.podium-card p{color:#d2def3;font-size:clamp(14px,1.4vw,18px);margin:8px 0 0}
+.podium-figure{font-size:clamp(54px,min(7.4vw,10vh),94px);height:1.25em;position:relative;display:grid;align-items:center;line-height:1.1}
+.podium-card[data-joint] .podium-figure{font-size:clamp(33px,4.6vw,58px);height:2em}
+.podium-star{position:absolute;bottom:0;right:-10px;display:grid;place-items:center;color:#704217;background:linear-gradient(125deg,#fff5ae 32%,#ffbe46);width:30px;height:30px;line-height:1;font-size:19px;border-radius:50%;border:2px solid #ffeaa0;box-shadow:0 3px #bb7718}
+.podium-badges{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:11px}
+.podium-badges span{font-size:14px;background:#110d256e;color:#ffebac;border:1px solid #f4c35859;font-weight:800;border-radius:20px;padding:4px 9px}
+.is-mine{outline:3px solid #70ffe2;outline-offset:-3px}
+.podium-mine{position:absolute;right:9px;top:9px;color:#062328;background:#70ffe2;padding:3px 8px;font-size:12px;font-weight:900;border-radius:12px}
+.podium-more{display:inline-flex;align-items:center;color:white;font-size:14px}
+#br-all-awards{background:#10192e;border:1px solid #38405c;border-radius:14px}
+#br-all-awards summary{text-align:center;line-height:46px;font-size:16px;font-weight:800;color:#e4ecfe}
+#br-award-list>div{padding:15px;border-top:1px solid #ffffff23}
+#br-award-list small{margin-left:10px;font-size:14px;color:#c5d5ed}
+#br-award-list p{display:flex;flex-wrap:wrap;gap:6px 15px;overflow-wrap:anywhere;margin:8px 0 0}
+#br-ranking{display:block;max-width:100%}
+#br-ranking td:nth-child(4){white-space:normal;min-width:125px}
+@keyframes podium-hop{0%,100%{transform:none}40%{transform:translateY(-7px)}}
+@keyframes podium-stamp{from{transform:rotate(16deg) scale(1.45)}70%{transform:scale(.94)}to{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .victory-enter .victory-frame::after{animation:dim-sides 3s var(--elapsed) both}
+ .victory-enter .victory-crown{animation:crown-land 3s var(--elapsed) both}
+ .victory-enter .victory-ripple{animation:halo 3s var(--elapsed) both}
+ .victory-enter .victory-info{animation:victor 3s var(--elapsed) both}
+ .victory-enter .victory-stats{animation:winner-score 3s var(--elapsed) both}
+ .podium-enter .podium-figure{animation:podium-hop .36s calc(var(--order) * 85ms) ease-out}
+ .podium-enter .podium-star{animation:podium-stamp .24s calc(190ms + var(--order) * 85ms) ease-out}
+}
+@media(max-width:800px){
+ #br-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .podium-card{max-width:none;padding:20px 8px 13px}
+ .podium-card:only-child{grid-column:1/-1}
+ #br-result-winner{gap:15px;padding:20px 12px;min-height:140px}
+ .podium-hero{font-size:clamp(48px,12vw,72px)}
+ .podium-lead h1{font-size:clamp(23px,5vw,34px)}
+ .podium-kicker{letter-spacing:0}
+}
+@media(max-width:560px){
+ #br-results .br-shell{width:calc(100% - 20px);padding-top:8px}
+ #br-host-result-actions{width:100%;order:-1}
+ #br-results button{padding:9px 10px;font-size:14px;min-width:auto;width:auto;flex:0 1 auto}
+ #br-host-result-actions #br-rematch-room{flex:1}
+ .br-results-bar,#br-result-tabs{gap:3px}
+ .podium-mine{top:4px;right:6px;font-size:10px}
+ .podium-card strong{font-size:16px}
+ #br-records{padding:12px}
+}
+@media(max-width:345px){#br-awards{grid-template-columns:minmax(0,1fr)}}
+@media(max-height:500px) and (orientation:landscape){
+ #br-victory{flex-direction:row;padding:8px 15px}
+ .victory-frame{width:min(58%,145svh);flex-shrink:0}
+ #br-victory .victory-info{min-width:0}
+ #br-result-winner{min-height:112px;padding:10px}
+ .podium-hero{font-size:54px}
+ .podium-lead h1{font-size:26px}
+}

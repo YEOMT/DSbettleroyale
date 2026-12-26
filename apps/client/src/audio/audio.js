@@ -24,7 +24,7 @@ export class GameAudio{
  effect(event,selfId,life){if(!this.effects||this.seen.has(event.eventId)||event.type!=='FX')return;this.seen.add(event.eventId);while(this.seen.size>500)this.seen.delete(this.seen.values().next().value);const d=event.data,own=d.sourceId===selfId,hurt=d.targetId===selfId;if(!own&&!hurt)return;
   this.session.soundMuted=!this.effects;
   // Hit/shield audio is emitted by the original brRegisterHitFeedback throttles.
-  if(d.kind==='elimination'&&own)this.controller.sfx('elimination',true);
+  // A public elimination FX is not proof of a credited personal kill.
   // Confirmed contact audio cannot wait for a busy Canvas/Pixi first paint.
   // Connection scope/cursor checks precede this hook; no restored/old-life cue.
   if(own&&life!=null&&d.geometry?.lifeSeq===life&&d.geometry.confirmed&&['pan-contact','goblin-first'].includes(d.style)&&!document.hidden)this.action('parry',1);
@@ -68,11 +68,24 @@ export class GameAudio{
   osc.connect(gain);gain.connect(ac.destination);
   osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+duration);
  }
- victory(){
+ reward(kind,burst=1){
+  if(!this.effects||this.gamePaused||this.session.soundMuted||document.hidden||this.volume<=0)return;
+  const ac=this.controller.ensure();if(!ac||ac.state!=='running')return;
+  const tier=Math.max(1,Math.min(4,burst));
+  const pitch=kind==='ko'?420+60*(tier-1):kind==='level'?550:kind==='medal'?970:760;
+  const osc=ac.createOscillator(),gain=ac.createGain(),at=ac.currentTime;
+  osc.type=kind==='ko'?'triangle':'sine';
+  osc.frequency.setValueAtTime(pitch,at);
+  osc.frequency.exponentialRampToValueAtTime(pitch*1.62,at+.09);
+  gain.gain.setValueAtTime(this.volume*(kind==='ko'?.11+.02*tier:.1),at);
+  gain.gain.exponentialRampToValueAtTime(.001,at+.16);
+  osc.connect(gain);gain.connect(ac.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+.17);
+ }
+ victory(delay=0){
   if(!this.effects||this.session.soundMuted||document.hidden||this.volume<=0)return;
   const ac=this.controller.ensure();if(!ac||ac.state!=='running')return;
   for(const [i,hz]of [523.25,659.25,783.99,1046.5].entries()){
-   const osc=ac.createOscillator(),gain=ac.createGain(),at=ac.currentTime+i*.14;
+   const osc=ac.createOscillator(),gain=ac.createGain(),at=ac.currentTime+delay+i*.14;
    osc.type='triangle';osc.frequency.setValueAtTime(hz,at);gain.gain.setValueAtTime(.13*this.volume,at);gain.gain.exponentialRampToValueAtTime(.001,at+.27);
    osc.connect(gain);gain.connect(ac.destination);osc.onended=()=>{osc.disconnect();gain.disconnect();};osc.start(at);osc.stop(at+.28);
   }

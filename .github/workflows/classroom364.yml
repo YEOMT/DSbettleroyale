@@ -8,7 +8,7 @@ on:
         options: [all, fixed, same10, fresh, live, default20, stress, reconnect]
         default: all
   push:
-    branches: [codex/v36-4-1-player-performance]
+    branches: [codex/v36-4-1-player-performance, codex/v36-5-practice-awards]
     paths:
       - '.github/workflows/classroom364.yml'
       - 'tests/combat/classroom*.mjs'
@@ -29,7 +29,7 @@ concurrency:
   group: classroom-release-${{ github.sha }}-${{ github.run_id }}
   cancel-in-progress: false
 env:
-  BASE_SHA: 22ad2f3d3a7071438929e0726de3da32628c10ee
+  BASE_SHA: ${{ github.ref_name == 'codex/v36-5-practice-awards' && '476f18d476c442ae6ff6a854ed6d7432939badda' || '22ad2f3d3a7071438929e0726de3da32628c10ee' }}
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -39,7 +39,7 @@ jobs:
       matrix:
         arm: [control, candidate]
     env:
-      BUILD_ID: ${{ matrix.arm == 'control' && '22ad2f3d3a7071438929e0726de3da32628c10ee' || github.sha }}
+      BUILD_ID: ${{ matrix.arm == 'control' && (github.ref_name == 'codex/v36-5-practice-awards' && '476f18d476c442ae6ff6a854ed6d7432939badda' || '22ad2f3d3a7071438929e0726de3da32628c10ee') || github.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +68,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scenario: ${{ fromJSON(inputs.scenario && inputs.scenario != 'all' && format('["{0}"]',inputs.scenario) || '["fixed","same10","fresh","live","default20","stress","reconnect"]') }}
+        scenario: ${{ fromJSON(github.event_name == 'push' && github.ref_name == 'codex/v36-5-practice-awards' && '["same10","default20"]' || inputs.scenario && inputs.scenario != 'all' && format('["{0}"]',inputs.scenario) || '["fixed","same10","fresh","live","default20","stress","reconnect"]') }}
     env:
       CASE: ${{ matrix.scenario }}
       CLASSROOM_UPGRADE: '1'

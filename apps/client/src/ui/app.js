@@ -1,3 +1,4 @@
+import {PracticeEntry} from './practice-entry.js';
 import {localGraphics} from './local-graphics.js';
 import {ClassroomBanner,positionBanner} from './classroom-banner.js';
 import {ResultFlow,deathCauseText} from './result-flow.js';
@@ -17,7 +18,7 @@ function button(label,handler,cls='br-btn br-btn-primary'){const e=document.crea
 export class AppUI{
  constructor(net,timeline,renderer,controls,audio){Object.assign(this,{net,timeline,renderer,controls,audio});this.quizClock=new QuizClock();this.countdownClock=new QuizClock();controls.onStateChange=()=>{if(this.selfState)actionHud(this.selfState,controls);};this.boundQuiz='';this.offerId='';this.respawnId='';this.room=null;
   bindBattleTouch($('br-student-battle'));
-  this.resultFlow=new ResultFlow(this);this.localGraphics=localGraphics(this);
+  this.resultFlow=new ResultFlow(this);this.practice=new PracticeEntry(this);this.localGraphics=localGraphics(this);
   this.original=createOriginalUI(renderer.session,id=>this.screen(id));this.original.loadPrefs();try{renderer.focus=localStorage.getItem('dsbr-host-camera')==='combat';}catch{/* Use overview when preferences are unavailable. */}audio.effects=!renderer.session.soundMuted;controls.assist.enabled=renderer.session.aimHelpEnabled;
   this.countdownView=document.createElement('div');this.countdownView.id='br-countdown';this.countdownView.className='br-countdown br-hidden';this.countdownView.setAttribute('role','status');this.countdownView.setAttribute('aria-live','polite');document.body.append(this.countdownView);
   const classroomElement=document.createElement('div');
@@ -25,12 +26,12 @@ export class AppUI{
   document.body.append(classroomElement);
   this.classroomBanner=new ClassroomBanner(classroomElement,()=>{
    if(audio.effects&&!renderer.session.soundMuted&&!document.hidden)audio.controller.sfx('elimination',1);
-  },positionBanner,()=>!renderer.session.reducedMotion&&renderer.session.roomMeta?.graphicsPreset!=='low');
+  },positionBanner,()=>!renderer.session.reducedMotion&&renderer.session.roomMeta?.graphicsPreset!=='low',()=>this.room?.self.id);
   const reposition=()=>{if(this.classroomBanner.current&&!classroomElement.hidden)classroomElement.hidden=!positionBanner(classroomElement);};
   window.addEventListener('resize',reposition);window.visualViewport?.addEventListener('resize',reposition);window.visualViewport?.addEventListener('scroll',reposition);document.addEventListener('dsbr-hud-layout',reposition);
-  this.banner=document.createElement('div');this.banner.className='ws-connection br-hidden';document.body.append(this.banner);this.bind();this.augments=new AugmentUI(net,message=>this.toast(message));
+  this.banner=document.createElement('div');this.banner.className='ws-connection br-hidden';document.body.append(this.banner);this.bind();this.augments=new AugmentUI(net,message=>this.toast(message),this);
   for(const type of ['room_state','full_state','snapshot','private_state','participation_state','error','status','ended','event','overload','leaderboard'])net.addEventListener(type,e=>this.receive(type,e.detail));
-  net.addEventListener('static_state',e=>{this.requestedStatic=null;timeline.setStatic(e.detail);});net.addEventListener('reset',()=>{this.classroomBanner.reset();timeline.reset();renderer.reset();controls.reset();this.augments?.reset();this.offerId='';this.selfState=null;this.lastView=null;this.lastCapture=null;this.quizPending=null;this.quizSubmitting=false;this.quizUnlock=0;this.quizWrong=false;this.boundQuiz='';this.respawnId='';this.respawnPending=false;this.respawnUnlock=0;clearTimeout(this.quizNextTimer);});
+  net.addEventListener('static_state',e=>{this.requestedStatic=null;timeline.setStatic(e.detail);});net.addEventListener('reset',()=>{this.practice.leave();this.classroomBanner.reset();timeline.reset();renderer.reset();controls.reset();this.augments?.reset();this.offerId='';this.selfState=null;this.lastView=null;this.lastCapture=null;this.quizPending=null;this.quizSubmitting=false;this.quizUnlock=0;this.quizWrong=false;this.boundQuiz='';this.respawnId='';this.respawnPending=false;this.respawnUnlock=0;clearTimeout(this.quizNextTimer);});
   document.addEventListener('dsbr-render-fault',()=>{
    controls.neutral(false);controls.enabled=false;
    this.banner.replaceChildren('경기 화면을 그리지 못했습니다. ',button('경기 화면 복원',()=>this.run(async()=>{if(net.ws?.readyState===1)net.send('RESYNC',{});else await net.reconnect();})));
@@ -61,7 +62,10 @@ export class AppUI{
   $('br-copy-link').onclick=()=>this.run(async()=>{await navigator.clipboard.writeText($('br-join-link').value);this.toast('참가 링크를 복사했습니다.');});
   this.modeControls=()=>{const solo=$('br-mode').value==='solo',capture=$('br-mode').value==='team-capture';$('br-team-count').disabled=solo;$('br-match-seconds').disabled=!capture;$('br-quiz-seconds').disabled=capture;if(capture)$('br-quiz-seconds').value='60';text('br-start-quiz',$('br-quiz-seconds').value+'초 퀴즈 시작');show('br-tk-lobby-rules',capture);$('br-map').disabled=capture;};this.modeControls();
   this.quizLobby=new QuizLobby(this,$);
-  $('br-open-encyclopedia').onclick=()=>this.encyclopedia();$('br-close-encyclopedia').onclick=()=>show('br-encyclopedia',false);
+  $('br-open-encyclopedia').onclick=()=>this.practice.catalog(false);
+  $('br-close-encyclopedia').onclick=()=>this.practice.closeBook();
+  $('br-catalog-name').oninput=()=>this.original.catalog();
+  $('br-catalog-clear').onclick=()=>{$('br-catalog-name').value='';this.original.catalog(true);};
   $('br-run-ready').onclick=()=>show('br-run-panel');$('br-run-later').onclick=()=>show('br-run-panel',false);
   $('br-tk-keep').onclick=()=>this.run(()=>this.net.command('RESPAWN',{kind:'keep'}));$('br-tk-reroll').onclick=()=>this.run(()=>this.net.command('RESPAWN',{kind:'reroll'}));
   $('br-pref-music').onclick=()=>this.audio.toggle();$('br-music-volume').oninput=e=>{this.audio.volume=Number(e.target.value)/100;};
@@ -70,8 +74,8 @@ export class AppUI{
   $('br-pref-aim').onclick=()=>{this.controls.assist.enabled=!this.controls.assist.enabled;this.renderer.session.aimHelpEnabled=this.controls.assist.enabled;this.original.savePrefs();};
   $('br-focus-toggle').onclick=()=>{if(this.room?.config.mode==='team-capture')return;this.renderer.focus=!this.renderer.focus;try{localStorage.setItem('dsbr-host-camera',this.renderer.focus?'combat':'overview');}catch{/* Current selection still applies. */}this.cameraButton();};
   for(const id of ['br-tk-host-rank','br-tk-student-rank'])$(id).onclick=()=>this.openRank(true);$('br-tk-close-rank').onclick=()=>this.openRank(false);
-  $('br-rank-filters').replaceChildren(...['전체','S','A','B','C','F'].map(rank=>button(rank,()=>{this.rank=rank;this.encyclopedia();},'br-btn br-btn-ghost')));
-  $('br-role-filters').replaceChildren(...['전체',...new Set(manifest.roster.map(a=>a.ability.category))].filter(Boolean).map(role=>button(role,()=>{this.roleFilter=role;this.encyclopedia();},'br-btn br-btn-ghost')));
+
+
   if(new URLSearchParams(location.search).has('netdebug')){const panel=document.createElement('details');panel.className='ws-debug';const summary=document.createElement('summary');summary.textContent='네트워크 진단';const copy=button('진단 복사',()=>navigator.clipboard.writeText(JSON.stringify(this.diagnostics(),null,2)));this.debug=document.createElement('pre');panel.append(summary,copy,this.debug);document.body.append(panel);}
  }
  cameraButton(){
@@ -99,7 +103,9 @@ export class AppUI{
   if(this.room?.self.role==='host')this.banner.append(this.room.simulationFault?button('결과로 종료',()=>this.run(()=>this.net.command('END'))):button('계속',()=>this.run(()=>this.net.command('CONTINUE'))));
  }
  receive(type,p){
-  if(type==='participation_state'){if(this.room?.phase==='BATTLE'&&p.playerId===this.room.self.id){this.room.self.participation=p;this.resultFlow.eliminated(p);}return;}
+  if(type==='participation_state'){if(this.room?.phase==='BATTLE'&&p.playerId===this.room.self.id){this.room.self.participation=p;this.practice.sync(this.room);}return;}
+  if(type==='ended'||type==='status'&&!p.connected)this.practice.leave();
+  if(type==='event'&&p.type==='KO'&&this.room?.phase==='BATTLE'&&!this.net.combatSuspended){this.augments.rewards?.kill(p);return;}
   if(['snapshot','private_state','event','leaderboard'].includes(type)&&(this.room?.phase!=='BATTLE'||this.net.combatSuspended))return;
   if(type==='room_state')this.renderRoom(p);
   if(type==='leaderboard'){this.board=p;this.renderer.session.matchKey=p.matchKey;if(p.capture||this.room?.config.mode==='team-respawn')this.original.live(p,this.renderer.teacher);if(this.renderer.session.tkBoardOpen)this.original.board(p);}
@@ -118,11 +124,11 @@ export class AppUI{
   }
   if(type==='event'){this.timeline.event(p);this.controls.confirmShot(p);if(this.renderer.teacher)this.renderer.camera.observe(p);this.renderer.poses.accept(p,this.timeline.samples.at(-1)?.state.actors||[],performance.now());this.renderer.combatTurn(p);this.audio.effect(p,this.net.session?.playerId,this.net.restoring?null:this.net.lifeSeq);if(p.type==='DEATH'&&p.data.playerId===this.net.session?.playerId){const c=p.data.cause,a=manifest.roster.find(a=>a.id===c?.ability),suffix={zone:'위험구역 피해로 탈락',dot:'지속 피해로 탈락',reflection:'반사 피해로 탈락',environment:'환경 피해로 탈락',unknown:'탈락 · 원인 정보 없음'}[c?.kind];text('br-death-cause',suffix||(a?a.name+'의 '+c.skill+'에 탈락':'탈락 · 원인 정보 없음'));show('br-death-cause');}}
 
-  if(type==='error'&&p.code==='SIMULATION_PAUSED'){if(this.room)this.room.simulationFault=true;this.pauseWaiting=true;this.clearCombatInputs();this.syncCombatState();this.pauseBanner();}
+  if(type==='error'&&p.code==='SIMULATION_PAUSED'){if(this.room)this.room.simulationFault=true;this.pauseWaiting=true;this.clearCombatInputs();this.syncCombatState();this.pauseBanner();this.practice.pause();}
   if(type==='error'&&!['SAFE_PAUSED','SIMULATION_PAUSED','PLAYER_ELIMINATED'].includes(p.code)&&!(p.code==='BATTLE_REQUIRED'&&this.room?.phase!=='BATTLE'))this.toast(p.code==='JOIN_QUIZ_CLOSED'?'퀴즈가 끝나 새 참가가 마감됐어요. 다음 경기에 참가해 주세요.':p.code);
   if(type==='ended'){this.banner.textContent=({ROOM_EXPIRED:'경기 세션이 만료되었습니다. 새 방에 참가하세요.',VERSION_MISMATCH:'버전이 바뀌었습니다. 새로고침 후 참가하세요.',SUPERSEDED:'다른 연결에서 경기를 이어가고 있습니다.'})[p]||p||'연결이 종료되었습니다. 다시 참가하세요.';this.banner.classList.remove('br-hidden');this.controls.enabled=false;if(this.net.token)this.banner.append(button('기존 경기로 다시 연결',()=>this.run(()=>this.net.reconnect())));}
-  if(type==='status'){if(!p.connected){this.quizLobby.disconnected();this.classroomBanner.reset();this.renderer.poses.clear();this.clearCombatInputs();}this.banner.textContent=p.connected?'':'연결 복구 중 · 서버에서 경기는 계속됩니다';this.banner.classList.toggle('br-hidden',p.connected);if(p.connected){if(this.room?.self.role==='host')this.quizLobby.refresh();this.syncCombatState();this.pauseBanner();}}
-  if(type==='overload'){if(p.paused){this.pauseWaiting=true;if(this.room){this.room.safePaused=true;this.room.simulationFault=!!p.fault;}this.clearCombatInputs();}this.syncCombatState();this.banner.classList.toggle('br-hidden',!this.timeline.paused);this.pauseBanner();}
+  if(type==='status'){if(!p.connected){this.quizLobby.disconnected();this.classroomBanner.reset();this.renderer.poses.clear();this.clearCombatInputs();}this.banner.textContent=p.connected?'':'연결 복구 중 · 서버에서 경기는 계속됩니다';this.banner.classList.toggle('br-hidden',p.connected);if(p.connected){if(this.room?.self.role==='host')this.quizLobby.refresh();this.syncCombatState();this.pauseBanner();this.practice.pause();}}
+  if(type==='overload'){if(p.paused){this.pauseWaiting=true;if(this.room){this.room.safePaused=true;this.room.simulationFault=!!p.fault;}this.clearCombatInputs();}this.syncCombatState();this.practice.pause();this.banner.classList.toggle('br-hidden',!this.timeline.paused);this.pauseBanner();}
  }
  screen(id){const battle=id==='br-student-battle',host=battle&&this.room?.self.role==='host';const bannerParent=battle&&!host?$('br-student-battle'):document.body;if(this.banner.parentElement!==bannerParent)bannerParent.append(this.banner);document.querySelectorAll('.br-screen').forEach(e=>e.classList.add('br-hidden'));show('br-student-battle',battle&&!host);show('game-screen',host);show('br-host-live',host);show(id,!host);show('br-app',!battle);if(battle){const parent=host?$('canvas-wrapper'):$('br-student-battle');if(this.renderer.canvas.parentElement!==parent)parent.prepend(this.renderer.canvas);}}
 
@@ -133,8 +139,9 @@ export class AppUI{
   const host=room.self.role==='host';this.renderer.teacher=host;this.renderer.enabled=room.phase==='BATTLE'&&!this.net.combatSuspended;this.syncCombatState();this.pauseBanner();const musicVisible=host?['LOBBY','QUIZ','DRAFT','BATTLE'].includes(room.phase):room.phase==='LOBBY';show('br-music-controls',musicVisible);$('br-music-controls').classList.toggle('br-music-host',host);document.body.classList.toggle('br-host-music-visible',host&&musicVisible);
   show('br-tk-host-bar',host&&room.phase==='BATTLE'&&room.config.mode==='team-respawn');if(room.phase!=='BATTLE'){show('br-tk-leaderboard',false);captureHud(null);}
   if(changed){this.classroomBanner.reset();this.original.reset();this.board=null;clearTimeout(this.quizNextTimer);this.quizPending=null;this.boundQuiz='';if(room.phase!=='BATTLE'){this.timeline.reset();this.controls.reset();this.renderer.reset();clearDetonationHud();}}
-  if(room.phase==='RESULTS'){this.banner.classList.add('br-hidden');this.resultFlow.accept(room);return;}
-  if(room.phase==='BATTLE'){if(room.self.participation?.state==='eliminated'){this.resultFlow.eliminated(room.self.participation);return;}this.cameraButton();if(changed)this.renderer.hudInsets=null;if(room.simulationFault)this.receive('error',{code:'SIMULATION_PAUSED'});this.screen('br-student-battle');$('br-live-room').querySelector('[data-room-digits]').textContent=room.code;for(const id of ['br-attack','br-skill','br-joystick'])show(id,!host);return;}
+  this.practice.sync(room);
+  if(room.phase==='RESULTS'){clearTimeout(this.toastTimer);$('br-toast').classList.remove('show');this.banner.classList.add('br-hidden');this.resultFlow.accept(room);return;}
+  if(room.phase==='BATTLE'){if(room.self.participation?.state==='eliminated')return;this.cameraButton();if(changed)this.renderer.hudInsets=null;if(room.simulationFault)this.receive('error',{code:'SIMULATION_PAUSED'});this.screen('br-student-battle');$('br-live-room').querySelector('[data-room-digits]').textContent=room.code;for(const id of ['br-attack','br-skill','br-joystick'])show(id,!host);return;}
   if(host){this.screen('br-host-room');text('br-room-code',room.code);show('br-host-clock',room.phase==='QUIZ');show('br-host-settings',room.phase==='LOBBY'&&!room.countdown);show('br-start-quiz',room.phase==='LOBBY');show('br-skip-to-draft',room.phase==='QUIZ');show('br-start-battle',room.phase==='DRAFT');
    this.original.stage(room.phase.toLowerCase());text('br-online-pill','● ONLINE · PLAYER ONLY');$('br-online-pill').className='br-pill br-pill-live';
    const titles={LOBBY:['학생 입장 대기','설정을 확인하고 학생들이 모두 들어오면 퀴즈를 시작하세요.'],QUIZ:['영단어 퀴즈 진행 중','학생 화면에서 문제가 진행됩니다. 시간 종료 후 자동으로 뽑기 단계로 이동합니다.'],DRAFT:['이모지 뽑기 진행 중','학생들이 리롤을 마치고 이모지를 확정하는 중입니다.']};text('br-host-phase-title',titles[room.phase][0]);text('br-host-phase-desc',titles[room.phase][1]);$('br-host-summary').innerHTML=`참가자 <b>${room.players.filter(p=>p.connected).length}명</b><br>준비 완료 <b>${room.players.filter(p=>p.ready).length}명</b><br>누적 정답 <b>${room.players.reduce((n,p)=>n+p.score,0)}개</b><br>리롤권 기준 <b>${room.config.rerollEvery}문제당 1개</b>`;
@@ -172,7 +179,7 @@ export class AppUI{
  }
  results(result){if(result){this.original.results(structuredClone(result));this.resultFlow.decorate(result);}}
  openRank(open){this.renderer.session.tkBoardOpen=open;show('br-tk-leaderboard',open);for(const id of ['br-tk-host-rank','br-tk-student-rank'])$(id).setAttribute('aria-expanded',String(open));if(open&&this.board)this.original.board(this.board);}
- encyclopedia(){show('br-encyclopedia');this.original.catalog();$('br-close-encyclopedia').focus();}
+ encyclopedia(){this.practice.catalog(false);}
 
  countdown(){const active=!!this.room?.countdown,seconds=Math.max(1,Math.ceil(this.countdownClock.remaining()/1000));this.countdownView.classList.toggle('br-hidden',!active);if(active){const label='퀴즈 준비 '+seconds;if(this.countdownView.textContent!==label)this.countdownView.textContent=label;this.audio.countdown(this.room.countdown.id,seconds,this.room.self.role==='host'&&this.net.ws?.readyState===1&&!this.net.restoring);}else this.audio.countdown(null,0,false);}
  objectiveNoticeActive(){return !!(this.lastCapture&&this.renderer.session.captureNotice?.until>this.lastCapture.a);}
