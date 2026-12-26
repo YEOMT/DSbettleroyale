@@ -226,7 +226,8 @@ try{
   assert.deepEqual((await s.locator('[data-practice-id]').evaluateAll(rows=>rows.map(r=>r.dataset.practiceId))).sort(),manifest.roster.map(a=>a.id).sort());
   await role.click();assert.equal(await s.locator('[data-practice-id]').count(),filtered);
   await click(s,'#br-catalog-clear');
-  const different=manifest.roster.find(a=>a.t!==drawRule[0].toUpperCase()).id;
+  const different=manifest.roster.find(a=>a.tier===(drawRule==='f-only'?'S':'F')).id;
+  assert.notEqual(different,before.abilityId);
   await pick(s,different);await wait(s,different);
   assert.deepEqual(member.draft,before);
   await h.command('END');await end(s);
