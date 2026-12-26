@@ -82,6 +82,15 @@ try{
  await s.fill('#br-catalog-name','   핵주먹  ');assert.equal(await s.locator('[data-practice-id]').count(),1);
  await click(s,'#br-rank-filters [data-value="F"]');assert.equal(await s.locator('[data-practice-id]').count(),0);
  await click(s,'#br-catalog-clear');assert.equal(await s.locator('[data-practice-id]').count(),91);
+ const role=s.locator('#br-role-filters [data-value]:not([data-value="ALL"])').first();
+ await role.click();
+ const filtered=await s.locator('[data-practice-id]').count();
+ assert.ok(filtered>0&&filtered<91);
+ await click(s,'#br-role-filters [data-value="ALL"]');
+ await click(s,'#br-close-encyclopedia');
+ await click(s,entry);
+ assert.equal(await s.locator('[data-practice-id]').count(),91);
+ assert.equal(await s.evaluate(()=>log365.opened),0);
  const started=Date.now();
  await Promise.all(students.map(p=>pick(p,'emoji-025')));
  await Promise.all(students.map(p=>wait(p,'emoji-025')));report.firstMs=Date.now()-started;
@@ -202,6 +211,26 @@ try{
  assert.equal(await s.evaluate(()=>log365.sameTask),true);
  report.handoffMs=await s.evaluate(()=>log365.handoff);
  assert.equal(h.room.resultPresentation.winnerId,second);
+ // The draw policy belongs to the live room. Neither a catalogue filter
+ // nor an off-rank practice pick may change a real draft or reroll budget.
+ for(const drawRule of ['f-only','s-only']){
+  await h.command('REMATCH');await s.locator('#br-student-wait').waitFor();
+  h.room.fixtureFrozen=false;
+  await h.command('CONFIGURE',{drawRule});await h.battle();
+  assert.equal(h.room.config.drawRule,drawRule);
+  const member=h.room.members.get(first),avatar=h.room.world.byId.get(first);
+  const before=structuredClone(member.draft);
+  avatar.hp=0;avatar.alive=false;captureDeathSummary(h.room.world,avatar);
+  assert.equal(stopEliminatedCombat(h.room,member),true);
+  await click(s,entry);
+  assert.deepEqual((await s.locator('[data-practice-id]').evaluateAll(rows=>rows.map(r=>r.dataset.practiceId))).sort(),manifest.roster.map(a=>a.id).sort());
+  await role.click();assert.equal(await s.locator('[data-practice-id]').count(),filtered);
+  await click(s,'#br-catalog-clear');
+  const different=manifest.roster.find(a=>a.t!==drawRule[0].toUpperCase()).id;
+  await pick(s,different);await wait(s,different);
+  assert.deepEqual(member.draft,before);
+  await h.command('END');await end(s);
+ }
  assert.deepEqual(err,[]);console.log('practice365 complete',JSON.stringify(report));
 }catch(e){console.error(e,err);throw e;}
 finally{fs.writeFileSync(dir+'/report.json',JSON.stringify(report));await h.close();}
