@@ -9,7 +9,9 @@ const live=(name,mode='solo',extra={})=>scene(name,['candidate','canvas','low'],
 export const focused={
  practice:[{args:['tests/browser/practice365.mjs'],env:{}}],
  ceremony:[{args:['tests/browser/awards365.mjs'],env:{}}],
- rewards:[{args:['tests/browser/feel365.mjs'],env:{}}],
+ // Vite sets NODE_ENV=production in the building process. Isolate each
+ // fixture authority (as in the other renderer pairs) from the previous build.
+ rewards:['canvas','pixi'].map(renderer=>({args:['tests/browser/feel365.mjs',renderer],env:{}})),
  lobby:[scene('lobby364')],
  classroom:[scene('classroom364',['canvas','low','20','3','same'],{CLASSROOM_UPGRADE:'1'})],
  replay:[scene('replay3641',['60','canvas','low'])],

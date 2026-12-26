@@ -22,9 +22,21 @@ async function fit(p){
 async function rematch(){
  const round=room.round;
  room.fixtureFrozen=false;
+ // A student can receive LOBBY before the host. Inspect both DOMs on
+ // each client's own first room_state task, never after a cleanup delay.
+ await all(p=>p.evaluate(()=>{
+  window.lobbyReceipt=null;
+  const observe=event=>{
+   if(event.detail.phase!=='LOBBY')return;
+   auditApp.net.removeEventListener('room_state',observe);
+   window.lobbyReceipt={round:event.detail.round,cards:document.querySelectorAll('.podium-card').length};
+  };
+  auditApp.net.addEventListener('room_state',observe);
+ }));
  await host.locator('#br-rematch-room').click();
- await student.locator('#br-student-wait').waitFor();
+ await Promise.all([student.locator('#br-student-wait').waitFor(),host.locator('#br-host-room').waitFor()]);
  assert.equal(room.round,round+1);
+ assert.deepEqual(await all(p=>p.evaluate(()=>lobbyReceipt)),[{round:round+1,cards:0},{round:round+1,cards:0}]);
  assert.deepEqual(await all(p=>p.locator('.podium-card').count()),[0,0]);
 }
 try{
