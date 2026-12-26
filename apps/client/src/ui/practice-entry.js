@@ -1,5 +1,4 @@
 import {manifest} from '../../../../packages/content/src/manifest.js';
-import './practice-entry.css';
 
 const el=id=>document.getElementById(id);
 function button(label,click,primary=false){
