@@ -83,7 +83,7 @@ export class ArenaInput{
     if(kind==='stick'){this.stick=null;this.move=unit(0,0);this.knob.style.transform='';}
     else{
      if(this.heldSkill?.source===g.id)this.finish(cancel?'CANCEL':'RELEASE',g.aim);
-     else if(!cancel)this.fire(kind,g);
+     else if(!cancel&&!(kind==='skill'&&this.holdable()))this.fire(kind,g);
      this.gestures.delete(kind);el.setAttribute('aria-pressed','false');el.classList.remove('cancel');
      root.classList.toggle('dragging',!!this.gestures.size);
     }

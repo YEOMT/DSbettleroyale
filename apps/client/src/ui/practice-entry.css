@@ -5,10 +5,17 @@
 .br-character-card button[data-practice-id]{width:100%;margin-top:10px}
 #practice-panel{position:fixed;inset:0;display:flex;gap:14px;align-items:center;justify-content:center;flex-direction:column;background:#071426;color:white;z-index:350;outline:none;font:700 15px/1.45 system-ui,sans-serif;text-align:center}
 @media(max-height:650px),(max-width:600px){
- .br-encyclopedia .br-encyclopedia-panel{max-height:96dvh;overflow-y:auto;overscroll-behavior:contain}
- .br-encyclopedia .br-encyclopedia-body{flex:none;overflow:visible}
+ .br-encyclopedia .br-encyclopedia-panel{max-height:calc(100dvh - 28px);overscroll-behavior:contain}
+ .br-encyclopedia .br-encyclopedia-body{flex:1 1 auto;min-height:0;overflow-y:auto}
  .br-encyclopedia .br-encyclopedia-head{position:sticky;top:0;background:#0b1426;z-index:1;padding:8px;align-items:center}
  .br-encyclopedia .br-encyclopedia-filters{padding:6px}
  .br-encyclopedia .br-filter-row{flex-wrap:nowrap;overflow:auto}
  .br-encyclopedia .br-filter-btn{flex:none}
+}
+@media(max-height:520px){
+ .br-encyclopedia .br-encyclopedia-filters{grid-template-columns:minmax(195px,1fr) minmax(0,1.6fr);gap:3px}
+ .br-catalog-search{grid-row:1/3;display:grid;gap:2px}
+ .br-encyclopedia .br-encyclopedia-head h2{display:inline;font-size:16px;margin-right:8px}
+ .br-encyclopedia .br-encyclopedia-head .br-small{display:inline;font-size:11px}
+ .br-encyclopedia .br-encyclopedia-head .br-btn{flex:none}
 }

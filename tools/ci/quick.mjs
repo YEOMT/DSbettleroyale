@@ -12,7 +12,7 @@ try{
  checkStatic(plan);
  run(['--test','tests/unit/releaseops.test.mjs']);
  if(plan.common){run(['tools/check-boundaries.mjs']);run(['tools/content/generate.mjs','--check']);const tests=['unit','parity','integration','roster10'].flatMap(d=>fs.readdirSync('tests/'+d).filter(f=>f.endsWith('.test.mjs')&&!(d==='unit'&&f==='releaseops.test.mjs')).map(f=>`tests/${d}/${f}`));
-  tests.push('tests/combat/classroom-lifecycle.test.mjs');
+  tests.push('tests/combat/classroom-lifecycle.test.mjs','tests/v365-awards.test.mjs');
   run(['--test','--test-concurrency=1',...tests]);
  }
 }finally{fs.mkdirSync('artifacts',{recursive:true});fs.writeFileSync('artifacts/quick-results.json',JSON.stringify({ms:Date.now()-started,results,build:'separate',deep:'NOT_RUN'},null,2));}
