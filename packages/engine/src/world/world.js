@@ -66,12 +66,19 @@ __brScope.GameWorld = class GameWorld {
                 this.supplyDrop = null;
                 this.supplyDropSpawned = false;
                 this.supplyDropSpawnFrame = Math.round(__brScope.randRange(1050,1750));
-                initSoloSupplies(__brScope, this);
-
-                if(__brScope.brCaptureMode())__brScope.brCaptureSetupMap(this);else{this.initMap();this.scaleArenaLayout();this.addCombatCover();}this.initParticipants();__brScope.brSurvivalTerrain(this);
-                if(__brScope.session?.active&&__brScope.brProgression){
-                    this.participants.forEach(p=>__brScope.brProgression.init(p));
-                    if(__brScope.brFarm)__brScope.brFarm.init(this);
+                // Only the isolated factory sets this flag on its own rule context.
+                // Never read a practice option from room metadata or player input.
+                if (__brScope.practice) {
+                    this.practice=true;
+                    __brScope.brFarm.dispose(this);
+                    for(const p of participants)__brScope.brProgression.init(p);
+                } else {
+                    initSoloSupplies(__brScope, this);
+                    if(__brScope.brCaptureMode())__brScope.brCaptureSetupMap(this);else{this.initMap();this.scaleArenaLayout();this.addCombatCover();}this.initParticipants();__brScope.brSurvivalTerrain(this);
+                    if(__brScope.session?.active&&__brScope.brProgression){
+                        this.participants.forEach(p=>__brScope.brProgression.init(p));
+                        if(__brScope.brFarm)__brScope.brFarm.init(this);
+                    }
                 }
                 this.refreshAliveCache();
                 this.maxBodyRadius=Math.max(38,...this.activeParticipants.map(p=>p.radius));
@@ -263,6 +270,7 @@ __brScope.GameWorld = class GameWorld {
             }
 
             recordElimination(participant) {
+                if(this.practice)return;
                 if(!participant||participant.id===999||participant.eliminationSeq>0)return participant&&participant.eliminationSeq||0;
                 participant.eliminationSeq=++this.eliminationCounter;
                 if(participant.run){participant.run.offer=null;participant.run.revision++;}
@@ -507,6 +515,7 @@ __brScope.GameWorld = class GameWorld {
             }
 
             registerKillEvent(attacker, victim) {
+                if(this.practice)return;
                 if(!attacker || !victim) return;
                 if(__brScope.session?.isRespawnMode()) {
                     if(__brScope.brTKRecordKill?.(attacker,victim,this))announcePlayerKill(this,attacker,victim);
@@ -911,13 +920,13 @@ __brScope.GameWorld = class GameWorld {
                     this.maxParticipantStep=0;this.pendingDashContacts.length=0;this.deferDashContacts=true;
                     for(const p of this.activeParticipants){p.combatPreviousX=p.pos.x;p.combatPreviousY=p.pos.y;p.combatPreviousWarp=Number(p.warpSeq||0);p.combatPreviousLife=p.lifeSeq;}
                     // Sample one common time for this tick, independent of host rendering rate.
-                    __brScope.brRingHostUpdate(this);
+                    if(!this.practice)__brScope.brRingHostUpdate(this);
                     
                     if (this.shakeAmount > 0) this.shakeAmount *= 0.85; // 프레임마다 진동 서서히 감소
                     if (this.shakeAmount < 0.5) this.shakeAmount = 0;
 
                     if (this.soloSupplies) scheduleSoloSupplies(__brScope, this);
-                    else if(!this.supplyDropSpawned&&this.frame>=this.supplyDropSpawnFrame&&this.aliveRealPlayers.length>1) this.spawnSupplyDrop();
+                    else if(!this.practice&&!this.supplyDropSpawned&&this.frame>=this.supplyDropSpawnFrame&&this.aliveRealPlayers.length>1) this.spawnSupplyDrop();
 
                     // 장식 애니메이션은 성능 모드에서 20fps만 갱신한다. 충돌/전투 판정과는 무관하다.
                     if(!this.isPerformanceMode()||this.frame%3===0) {
@@ -958,7 +967,7 @@ __brScope.GameWorld = class GameWorld {
                         }
                     } finally {this.resolvingDashContacts=false;this.pendingDashContacts.length=0;}
                     if(dashRelocated)this.rebuildSpatialGrid(); // Only flight settlement changes positions here.
-                    __brScope.brFarm.update(this);
+                    if(!this.practice)__brScope.brFarm.update(this);
                     if (this.soloSupplies && (this.combatSupply || this.supplyDrop)) updateSoloSupplies(__brScope, this);
                     if(this.supplyDrop) {
                         this.supplyDrop.update(this);
@@ -1007,6 +1016,7 @@ __brScope.GameWorld = class GameWorld {
                     }
 
                     // Final coordinates (including knockback/body separation) are the damage coordinates.
+                    if(this.practice){this.refreshAliveCache();continue;}
                     for(const participant of this.participants)__brScope.brRingApplyDamage(this,participant);
                     if(this.spheres?.size)stepSpheres(__brScope,this);
                     if(this.capture)__brScope.BRCapture.tick(this);

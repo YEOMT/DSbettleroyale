@@ -36,7 +36,11 @@ export function createRuleContext({mode='solo',teamCount=2,matchSeconds=360,mapI
 export function createWorld(content=manifest,config={},seed='1',initialPlayers=[],eventSink=()=>{}){
  if(content!==manifest&&JSON.stringify(content)!==JSON.stringify(manifest))throw Error('CONTENT_MISMATCH');
  const room=createRuleContext({...config,seed,eventSink});
- const players=initialPlayers.map((entry,i)=>{
+ return assembleWorld(room,initialPlayers,eventSink);
+}
+// Same construction path for network participants and fresh local training lives.
+export function createParticipant(room,entry,i){
+  const config=room.session.roomMeta;
   const index=room.EMOJI_DB.findIndex(a=>a.id===entry.abilityId);if(index<0)throw Error('INVALID_ABILITY');
   if(config.drawRule&&config.drawRule!=='normal'&&!abilityAllowed(room.EMOJI_DB[index],room.session.roomMeta.mode,config.drawRule))throw Error('INVALID_DRAW_ASSIGNMENT');
   const p=new room.Participant(i+1,entry.name,room.EMOJI_DB[index],new room.Vec2(0,0),entry.team||0);
@@ -47,13 +51,18 @@ export function createWorld(content=manifest,config={},seed='1',initialPlayers=[
   if(room.session.respawnMode)room.brTeamKillInit(p,entry);
   room.session.players[p.remoteId]={connected:true,team:p.team,sessionId:p.sessionId};
   return p;
- });
+}
+export function assembleWorld(room,initialPlayers,eventSink){
+ const players=initialPlayers.map((entry,i)=>createParticipant(room,entry,i));
  room.game=new room.GameWorld(players);
- room.brRingInitWorld(room.game,0);
- initEscape(room);
+ if(!room.practice){
+  room.brRingInitWorld(room.game,0);
+  initEscape(room);
+ }
  room.byId=new Map(players.map(p=>[p.remoteId,p]));
  room.inputPending=new Map();room.actionPending=new Map();room.lastInputAt=new Map();room.eventSink=eventSink;
  room.eventSequence=0;room.publishEscape=data=>emit(room,'ESCAPE_STATE',data);
+ room.game.publishKO=data=>emit(room,'KO',data);
  const beginNative=room.brBeginProjectileVisual,endNative=room.brEndProjectileVisual;
  room.brBeginProjectileVisual=(g,p)=>{beginNative(g,p);if(!p._brNetId)p._brNetId='q'+(++g.visualShotSeq);if(!p._wsBorn){p._brBornFrame??=g.frame;p._wsBorn=true;emit(room,'SHOT_SPAWN',nativeShot(room,p));}};
  room.brEndProjectileVisual=(g,p)=>{endNative(g,p);if(p.life<=0&&!p._wsEnded){p._wsEnded=true;emit(room,'SHOT_END',{...nativeShot(room,p),reason:p._endReason||'expired'});}};
